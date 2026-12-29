@@ -327,6 +327,7 @@ label.boton:has(:disabled) {
 
 .apartado {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
@@ -481,7 +482,7 @@ dialog form {
   display: flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 8px;
   color: var(--tenue);
   border-bottom: 3px solid transparent;
   font-weight: 700;
@@ -561,7 +562,8 @@ button.boton-barra {
 
 .ronda {
   display: grid;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
 }
 
 .ronda h2 {
@@ -578,12 +580,18 @@ button.boton-barra {
   list-style: none;
 }
 
+.combates {
+  row-gap: 20px;
+}
+
 .elegibles {
   gap: 8px;
 }
 
 .combate {
+  position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   align-content: start;
   padding: 12px;
@@ -599,7 +607,10 @@ button.boton-barra {
 }
 
 .etiqueta {
-  justify-self: start;
+  /* Sobre el borde, sin ocupar sitio */
+  position: absolute;
+  top: -13px;
+  left: 12px;
   padding: 2px 10px;
   background: var(--ambar);
   color: var(--sobre-ambar);

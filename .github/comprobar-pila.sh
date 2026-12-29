@@ -128,6 +128,23 @@ frenadas=$(grep -o '{"detail":"Demasiadas fotos seguidas' "$fotos/muchas" | wc -
 rm -rf "$fotos"
 bien "límites de tamaño y de subidas, con su explicación"
 
+# Un torneo completo de tres robots: uno pasa de ronda y quedan dos combates
+torneos=$web/api/clubes/1/torneos
+marcar_siguiente='import json, sys
+t = json.load(sys.stdin)
+s = t["siguiente"]
+c = next(c for c in t["combates"] if (c["ronda"], c["posicion"]) == (s["ronda"], s["posicion"]))
+print(t["id"], json.dumps({**s, "ganador_id": c["rival_1_id"], "version": t["version"]}))'
+gestionar -H 'Content-Type: application/json' -d "{\"nombre\":\"Copa\",\"robot_ids\":[$id],\"nuevos\":[\"Uno\",\"Dos\"]}" "$torneos" >/dev/null
+for _ in 1 2; do
+  read -r torneo marca < <(curl -fsS "$torneos/en-directo" | python3 -c "$marcar_siguiente") || fallo "No se puede crear o seguir un torneo"
+  gestionar -f -o /dev/null -H 'Content-Type: application/json' -d "$marca" "$torneos/$torneo/marcar" || fallo "No se puede marcar un ganador"
+done
+gestionar -f -o /dev/null -H 'Content-Type: application/json' -d '{"version":3}' "$torneos/$torneo/finalizar" || fallo "No se puede finalizar un torneo"
+[ "$(curl -fsS "$torneos/en-directo")" = null ] || fallo "El torneo finalizado sigue en directo"
+curl -fsS "$torneos" | grep -qE '"nombre":"Copa".*"campeon":"(Babe01|Uno|Dos)"' || fallo "El torneo finalizado no aparece con su campeón"
+bien "un torneo se crea, se juega y se finaliza"
+
 "${local_[@]}" stop robots-db >/dev/null
 [ "$(curl -s -o /dev/null -w '%{http_code}' $web/api/health)" = 503 ] || fallo "Sin base de datos no da 503"
 bien "sin base de datos, 503"
@@ -162,11 +179,20 @@ bash "$despliegue/robots/deploy.sh" || fallo "El primer despliegue falla"
 [ ! -e "$ROBOTS_COPIAS" ] || fallo "Hay una copia de una base que no existía"
 
 en_base() { "${produccion[@]}" exec -T robots-db sh -c 'psql -v ON_ERROR_STOP=1 -qtAU "$POSTGRES_USER" "$POSTGRES_DB"' <<<"$1"; }
-en_base "INSERT INTO clubes VALUES (77, 'Copiado', NULL, true, now())"
+en_base "INSERT INTO clubes VALUES (77, 'Copiado', NULL, true, now());
+INSERT INTO torneos (id, club_id, nombre, nombre_clave, estado, version, fecha_creacion, fecha_actualizacion)
+VALUES (1, 77, 'Copa', 'copa', 'en_directo', 1, now(), now());
+INSERT INTO participantes (id, torneo_id, club_id, nombre) VALUES (1, 1, 77, 'Uno'), (2, 1, 77, 'Dos');
+INSERT INTO combates VALUES (1, 1, 0, 1, 2, 2)"
+hay_torneo() {
+  [ "$(en_base 'SELECT nombre FROM combates JOIN participantes ON id = ganador_id')" = Dos ]
+}
+hay_torneo || fallo "No se ha guardado el torneo de prueba"
 en_api() { "${produccion[@]}" exec -T robots-api "$@"; }
 en_api sh -c 'echo una-foto >/datos/fotos/prueba.webp'
 bash "$despliegue/robots/deploy.sh" || fallo "El segundo despliegue falla"
 [ "$(en_base 'SELECT nombre FROM clubes WHERE id = 77')" = Copiado ] || fallo "Desplegar borra datos"
+hay_torneo || fallo "Desplegar borra los torneos"
 [ "$(en_api cat /datos/fotos/prueba.webp)" = una-foto ] || fallo "Desplegar borra las fotos"
 copia=$(find "$ROBOTS_COPIAS" -name 'robots-*.dump')
 [ "$(wc -l <<<"$copia")" = 1 ] && [ -s "$copia" ] || fallo "deploy.sh no ha hecho la copia"
@@ -174,13 +200,15 @@ copia_fotos=${copia%.dump}-fotos.tar
 [ -s "$copia_fotos" ] || fallo "deploy.sh no ha copiado las fotos"
 
 # La restauración que explica docs/despliegue.md
-en_base "DELETE FROM clubes"
+en_base "DELETE FROM torneos; DELETE FROM clubes"
+hay_torneo && fallo "La prueba de la copia no comprueba nada"
 en_api sh -c 'rm /datos/fotos/prueba.webp; echo posterior >/datos/fotos/otra.webp'
 "${produccion[@]}" stop robots-api
 "${produccion[@]}" exec -T robots-db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --single-transaction' <"$copia"
 "${produccion[@]}" run --rm --no-deps -T robots-api sh -c 'rm -f /datos/fotos/*.webp && tar -C /datos/fotos -xf -' <"$copia_fotos"
 "${produccion[@]}" up -d --wait
 [ "$(en_base 'SELECT nombre FROM clubes WHERE id = 77')" = Copiado ] || fallo "La copia no se puede recuperar"
+hay_torneo || fallo "La copia no recupera los torneos"
 [ "$(en_api sh -c 'cat /datos/fotos/*.webp')" = una-foto ] || fallo "Las fotos no se pueden recuperar"
 bien "deploy.sh despliega, conserva los datos y las fotos, y hace copias que se recuperan"
 docker ps --filter label=com.docker.compose.project=robots --format '{{.Names}} {{.Ports}}' | grep -- '->' && fallo "Producción publica puertos"

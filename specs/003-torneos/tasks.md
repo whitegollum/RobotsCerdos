@@ -30,18 +30,18 @@
 
 ## D. Pantallas
 
-- [ ] **T312** Tipos regenerados y `lib/cuadro.ts`, con pruebas
-- [ ] **T313** Menú de gestión y entrada donde toca (HU-3.5)
-- [ ] **T314** Nuevo torneo: elegir, escribir, contar, nombre propuesto y confirmación (HU-3.1)
-- [ ] **T315** Cuadro: marcar, corregir con confirmación, campeón y finalizar (HU-3.2 a HU-3.4, RF-314)
-- [ ] **T316** Torneos finalizados: lista y borrado (HU-3.6)
-- [ ] **T317** Recorrido en el navegador a 375 px y en escritorio, con 3, 9 y 64 robots: fallos de red, doble pulsación, dos pestañas, teclado y contraste AA
+- [x] **T312** Tipos regenerados y `lib/cuadro.ts`, con pruebas
+- [x] **T313** Menú de gestión y entrada donde toca (HU-3.5)
+- [x] **T314** Nuevo torneo: elegir, escribir, contar, nombre propuesto y confirmación (HU-3.1)
+- [x] **T315** Cuadro: marcar, corregir con confirmación, campeón y finalizar (HU-3.2 a HU-3.4, RF-314)
+- [x] **T316** Torneos finalizados: lista y borrado (HU-3.6)
+- [x] **T317** Recorrido en el navegador a 375 px y en escritorio, con 3, 9 y 64 robots: fallos de red, doble pulsación, dos pestañas, teclado y contraste AA
 
 **Control:** puedes probarlo tú en local con las personas de ejemplo.
 
 ## E. Antes de desplegar
 
-- [ ] **T318** CI: crear, marcar y finalizar un torneo a través de nginx, y comprobar que sigue tras desplegar y tras recuperar la copia
+- [x] **T318** CI: crear, marcar y finalizar un torneo a través de nginx, y comprobar que sigue tras desplegar y tras recuperar la copia
 
 **Control:** CI en verde. Te enseño el resultado antes de desplegar.
 

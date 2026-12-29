@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Confirmar } from '../components/Confirmar'
 import { Carga } from '../components/ui'
 import { api } from '../lib/api'
@@ -16,15 +16,20 @@ export default function GestionFinalizados() {
   const ruta = `/clubes/${club.id}/torneos`
   const titulo = useRef<HTMLHeadingElement>(null)
   const [elegido, setElegido] = useState<TorneoResumen>()
-  // Tras borrar uno se vuelve a empezar por la primera página
-  const [vez, setVez] = useState(0)
+  const [borrados, setBorrados] = useState(0)
+
+  // El botón que abrió el diálogo desaparece con el torneo
+  useEffect(() => {
+    if (borrados > 0) titulo.current?.focus()
+  }, [borrados])
 
   return (
     <section className="apartado">
       <h1 ref={titulo} tabIndex={-1}>
         Torneos finalizados
       </h1>
-      <Pagina key={vez} ruta={ruta} alElegir={setElegido} />
+      {/* Tras borrar uno se vuelve a empezar por la primera página */}
+      <Pagina key={borrados} ruta={ruta} alElegir={setElegido} />
       {elegido && (
         <Confirmar
           titulo={`¿Borrar ${elegido.nombre}?`}
@@ -34,9 +39,7 @@ export default function GestionFinalizados() {
             await api.delete(`${ruta}/${elegido.id}`)
             avisar(`Torneo borrado: ${elegido.nombre}`)
             setElegido(undefined)
-            setVez((n) => n + 1)
-            // El botón que abrió el diálogo desaparece con el torneo
-            setTimeout(() => titulo.current?.focus())
+            setBorrados((n) => n + 1)
           }}
           alCerrar={() => {
             setElegido(undefined)
