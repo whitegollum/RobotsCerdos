@@ -1,6 +1,6 @@
 # Especificaciones de Robots Cerdos Voladores
 
-> **Fecha:** 2026-12-29 · **Estado:** especificaciones aprobadas; planes de 000 y 001 aprobados, el de 002 pendiente de aprobar; 000 y 001 construidas · **Reglas:** [CONSTITUTION.md](../CONSTITUTION.md)
+> **Fecha:** 2026-12-29 · **Estado:** especificaciones aprobadas; planes de 000 a 002 aprobados; 000 y 001 construidas, 002 en construcción · **Reglas:** [CONSTITUTION.md](../CONSTITUTION.md)
 
 ## Qué se construye
 
@@ -17,7 +17,7 @@ La misma web de sorteos que hay hoy en `cerdosvoladores.pages.dev`, rehecha con 
 
 ## Cómo seguimos
 
-1. Cuando se apruebe su [plan](002-robots/plan.md), se construye [002](002-robots/tasks.md).
+1. Se construye [002](002-robots/tasks.md).
 2. Los planes de 003 a 005 se escriben al llegar a cada una, con lo aprendido en las anteriores (`SDD-2`).
 
 ## Decisiones tomadas (2026-12-29)
@@ -34,12 +34,7 @@ La misma web de sorteos que hay hoy en `cerdosvoladores.pages.dev`, rehecha con 
 | D-8 | Cerdos Voladores es el club 1. Allí van los robots y torneos actuales | 005 |
 | D-9 | La portada muestra los clubes con robots o torneos. Si solo hay uno, su zona | 004 |
 | D-10 | La aplicación nueva tiene repositorio propio. La web actual no se toca hasta la migración | 000, 005 |
-
-## Decisiones pendientes
-
-| N.º | Pregunta | Propuesta | Afecta a |
-|---|---|---|---|
-| D-11 | ¿Cuántos robots puede tener un club como mucho? | 500. Hoy hay 21 | 002 |
+| D-11 | Un club puede tener 500 robots como mucho | 002 |
 
 ## De la web actual a esta
 

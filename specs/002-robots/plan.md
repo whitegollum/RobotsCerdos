@@ -1,6 +1,6 @@
 # 002 · Plan de los robots
 
-> **Estado:** pendiente de aprobar · **Escrito:** 2026-12-29 · **Especificación:** [spec.md](spec.md) · **Tareas:** [tasks.md](tasks.md)
+> **Estado:** aprobado · **Aprobado:** 2026-12-29 · **Especificación:** [spec.md](spec.md) · **Tareas:** [tasks.md](tasks.md)
 
 ## Enfoque
 
@@ -60,7 +60,7 @@ Migración `0003_robots`:
 ### Lista
 
 - La API devuelve la lista entera, sin páginas: hoy son 21 robots. La ordena el frontal con las reglas del español (`Intl.Collator`): «Álvaro» va con la A y «Babe2» antes que «Babe10». El PostgreSQL de la imagen Alpine ordena las tildes al final.
-- **Límite de 500 robots por club** (`API-9`), comprobado al crear. Así la lista nunca se corta en silencio. Es la decisión D-11, pendiente de tu visto bueno.
+- **Límite de 500 robots por club** (`API-9`), comprobado al crear. Así la lista nunca se corta en silencio. Es la decisión D-11.
 
 ### Recibir la foto
 
