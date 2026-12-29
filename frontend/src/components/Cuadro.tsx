@@ -94,7 +94,7 @@ function Rival({ robot, gana = false, alElegir }: PropsRival) {
       </span>
       {gana && (
         <span className="ganador">
-          <Trophy aria-hidden="true" /> <span>Ganador</span>
+          <Trophy aria-hidden="true" /> <span className="solo-lectores">Ganador</span>
         </span>
       )}
     </>

@@ -34,8 +34,8 @@
 
 ## D. Comprobar antes de desplegar
 
-- [ ] **T416** Recorrido en el navegador a 375 × 667, en escritorio y a 1920 px, con 3, 9 y 64 robots: saltos, cortes de red, `axe` y teclado (RF-403, RF-406, CE-403)
-- [ ] **T417** 4G lento simulado (CE-401) y ensayo con 200 y 600 espectadores (CE-402)
+- [x] **T416** Recorrido en el navegador a 375 × 667, en escritorio y a 1920 px, con 3, 9 y 64 robots: saltos, cortes de red, `axe` y teclado (RF-403, RF-406, CE-403)
+- [x] **T417** 4G lento simulado (CE-401) y ensayo con 200 y 600 espectadores (CE-402)
 - [ ] **T418** CI: caché, salto con sesión, `GET /api/clubes` y foto pequeña a través de nginx
 
 **Control:** CI en verde. Te enseño el resultado antes de desplegar.

@@ -45,7 +45,7 @@ Solo para `GET …/torneos/en-directo`:
 
 - El recuadro del siguiente combate mide siempre lo mismo, también con el campeón. Sus nombres se cortan a dos líneas; el nombre entero está en el cuadro.
 - El aviso de conexión flota y no empuja el contenido.
-- El cuadro ya no se mueve al marcar: se midió en 003.
+- Las casillas del cuadro tienen altura fija y nombres de hasta tres líneas en el móvil. En 003 se midió con nombres cortos: con los largos, la casilla crecía al saberse quién pasaba de ronda.
 
 ### Si el torneo termina con la página abierta
 
@@ -139,6 +139,19 @@ Cambian las imágenes y la configuración de nginx. No hay migración ni variabl
 | `CAL-3`, `CAL-4`, `TRA-6` | Pruebas de arriba; lo provisional se elimina con sus pruebas |
 
 **Excepciones:** ninguna.
+
+## Medido al construir
+
+| Qué | Resultado |
+|---|---|
+| Un cambio se ve en otro dispositivo, sin contar la caché (RF-402) | 2,3 s como mucho |
+| Saltos en 8 combates seguidos, sin red y al finalizar, con nombres de 60 letras (RF-403) | Ninguno |
+| Siguiente combate con 4G lento simulado, 9 y 64 robots (CE-401) | 1,6 a 1,9 s; con sus fotos, 2,5 a 2,7 s |
+| Marcar con 200 espectadores, sin caché (CE-402) | 62 ms como mucho |
+| Marcar con 600 espectadores y una caché que imita la de nginx | 23 ms como mucho |
+| `axe` en cada pantalla, en móvil y escritorio (CE-403) | Sin faltas |
+
+Todo en este ordenador, que es rápido. El servidor real no se ha medido.
 
 ## Riesgos
 

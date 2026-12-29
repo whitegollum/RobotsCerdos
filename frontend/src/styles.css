@@ -625,7 +625,16 @@ button.boton-barra {
   font-weight: 700;
 }
 
+.destacado-vacio {
+  grid-row: 1 / -1;
+  align-self: center;
+  text-align: center;
+}
+
 .duelo {
+  /* En pantalla ancha, los dos juntos */
+  width: min(100%, 560px);
+  margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
@@ -749,8 +758,9 @@ button.boton-barra {
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 60px;
-  padding: 6px 12px 6px 6px;
+  /* Fija: al saberse quién pasa de ronda, el cuadro no se mueve (RF-403) */
+  height: 70px;
+  padding: 4px 12px 4px 6px;
   background: var(--fondo);
   color: inherit;
   border: 1px solid var(--linea);
@@ -778,7 +788,13 @@ button.rival:hover,
 }
 
 .rival .nombre {
+  display: -webkit-box;
   flex: 1;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  line-height: 1.25;
 }
 
 .ganador {
@@ -831,21 +847,8 @@ button.rival:hover,
   }
 
   .rival .nombre {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
-    line-height: 1.25;
-  }
-
-  /* Queda el trofeo; la palabra sigue para los lectores de pantalla */
-  .ganador span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 }
 

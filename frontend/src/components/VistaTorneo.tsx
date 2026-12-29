@@ -11,10 +11,13 @@ export function VistaTorneo({ torneo }: { torneo: Torneo }) {
     <section className="apartado">
       <div className="titulo-torneo">
         <Titulo texto={torneo.nombre} />
-        <p className="tenue">
-          {enCurso(torneo) ? 'En directo' : `Finalizado, ${fecha(torneo.fecha_creacion)}`} ·{' '}
-          {torneo.disputados} de {torneo.total} combates
-        </p>
+        {/* En dos líneas también en directo: al terminar, el cuadro no se mueve */}
+        <div className="tenue">
+          <p>{enCurso(torneo) ? 'En directo' : `Finalizado, ${fecha(torneo.fecha_creacion)}`}</p>
+          <p>
+            {torneo.disputados} de {torneo.total} combates
+          </p>
+        </div>
       </div>
       <Destacado torneo={torneo} />
       <Cuadro torneo={torneo} />
@@ -59,7 +62,7 @@ function Destacado({ torneo }: { torneo: Torneo }) {
           </div>
         </>
       ) : (
-        <p className="destacado-titulo">Sin campeón</p>
+        <p className="destacado-vacio tenue">Se finalizó sin campeón</p>
       )}
     </div>
   )

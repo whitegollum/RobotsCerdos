@@ -84,7 +84,7 @@ describe('directo (HU-4.1)', () => {
     await titulo('Nochebuena')
     expect(document.title).toBe('Nochebuena · Cerdos')
     expect(destacado()).toBe('Siguiente combateAnacontraBob')
-    expect(screen.getByText('En directo · 0 de 3 combates')).toBeTruthy()
+    expect(screen.getByText('0 de 3 combates')).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Semifinales' })).toBeTruthy()
     expect(within(screen.getByRole('main')).queryAllByRole('button')).toEqual([])
     expect(screen.getByRole('link', { name: 'Entrar' })).toBeTruthy()
@@ -93,7 +93,7 @@ describe('directo (HU-4.1)', () => {
   it('los pases no cuentan como combates (RF-405)', async () => {
     enDirecto = torneoDeTres()
     abrir()
-    expect(await screen.findByText('En directo · 0 de 2 combates')).toBeTruthy()
+    expect(await screen.findByText('0 de 2 combates')).toBeTruthy()
   })
 
   it('el cuadro usa las fotos pequeñas, y el campeón la grande', async () => {
@@ -174,7 +174,7 @@ describe('directo (HU-4.1)', () => {
     enDirecto = null
     await sondeo()
     expect(screen.getByRole('heading', { name: 'Nochebuena' })).toBeTruthy()
-    expect(screen.getByText('Finalizado, 24 de diciembre de 2026 · 3 de 3 combates')).toBeTruthy()
+    expect(screen.getByText('Finalizado, 24 de diciembre de 2026')).toBeTruthy()
     expect(destacado()).toBe('CampeónCid')
     // Y si empieza otro, se pasa a él
     enDirecto = { ...torneoDeCuatro(), id: 8, nombre: 'Reyes' }
@@ -208,7 +208,7 @@ describe('histórico (HU-4.2)', () => {
     fireEvent.click(await screen.findByRole('link', { name: 'Nochebuena' }))
     await titulo('Nochebuena')
     expect(direccion()).toBe('/clubes/1/historico/7')
-    expect(destacado()).toBe('Sin campeón')
+    expect(destacado()).toBe('Se finalizó sin campeón')
     expect(screen.getByRole('heading', { name: 'Final' })).toBeTruthy()
   })
 
