@@ -19,6 +19,8 @@ Para arrancarla hace falta un PostgreSQL 16 y un `.env` en la raíz, copiado de 
 .venv\Scripts\python -m uvicorn app.main:app --reload --port 8010
 ```
 
+Las fotos se guardan en `uploads/`, que no se sube al repositorio. Se cambia con `CARPETA_FOTOS`.
+
 ## Frontal
 
 Con Node 26, desde `frontend/`. Se abre en http://localhost:5190 y espera la API en el puerto 8010 (el 8000 es el de PiarApp):

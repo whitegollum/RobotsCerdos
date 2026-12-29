@@ -1,6 +1,6 @@
 # 001 · Acceso con PiarApp
 
-> **Estado:** aprobada · **Fecha:** 2026-12-29 · **Aprobada:** 2026-12-29 · [plan](plan.md) · [tareas](tasks.md) · **Contratos:** [petición a PiarApp](contracts/peticion-piarapp.md) · [lado de Robots](contracts/robots-auth.md)
+> **Estado:** construida · **Fecha:** 2026-12-29 · **Aprobada:** 2026-12-29 · [plan](plan.md) · [tareas](tasks.md) · **Contratos:** [petición a PiarApp](contracts/peticion-piarapp.md) · [lado de Robots](contracts/robots-auth.md)
 
 ## Por qué
 

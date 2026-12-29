@@ -2,6 +2,7 @@ import asyncio
 import os
 from collections.abc import AsyncIterator, Callable, Iterator
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pytest
 
@@ -26,6 +27,7 @@ from httpx import ASGITransport, AsyncClient  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
 from alembic import command  # noqa: E402
+from app.config import settings  # noqa: E402
 from app.database.sesion import engine, get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.schemas.piarapp import Identidad  # noqa: E402
@@ -73,6 +75,13 @@ def piarapp(monkeypatch: pytest.MonkeyPatch) -> PiarAppSimulado:
     monkeypatch.setattr(cliente_piarapp, "_ultima_llamada_correcta", None)
     monkeypatch.setattr(club_service, "_ultimo_intento", None)
     return simulado
+
+
+@pytest.fixture(autouse=True)
+def fotos(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    """Carpeta de fotos propia de cada prueba."""
+    monkeypatch.setattr(settings, "carpeta_fotos", tmp_path)
+    return tmp_path
 
 
 @pytest.fixture

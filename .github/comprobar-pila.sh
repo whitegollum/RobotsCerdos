@@ -69,7 +69,7 @@ bien "dirección de quien llama"
 # PiarApp no está: se vuelve a la web con una explicación
 donde() { curl -sS -o /dev/null -w '%{redirect_url}' "$@"; }
 donde "$web/api/auth/entrar?volver=/clubes/1" | grep -q '/entrar?error=no-disponible&volver=%2Fclubes%2F1$' || fallo "Sin PiarApp no se explica"
-curl -sSI $web/ | grep -qi "img-src 'self' data: http://localhost:8100;" || fallo "No se pueden cargar los logos de PiarApp"
+curl -sSI $web/ | grep -qi "img-src 'self' data: blob: http://localhost:8100;" || fallo "No se pueden cargar los logos de PiarApp"
 bien "sin PiarApp, la web lo explica"
 
 curl -sS -o /dev/null "$web/api/auth/vuelta?code=CODIGO_DE_PRUEBA&state=x"
@@ -85,6 +85,48 @@ frenadas=$(seq 60 | xargs -P 20 -I{} sh -c 'curl -sS -o /dev/null -w "%{redirect
 [ "$frenadas" -ge 30 ] || fallo "Solo se han frenado $frenadas de 60 entradas seguidas"
 donde -H 'X-Forwarded-For: 203.0.113.10' "$web/api/auth/entrar" | grep -q 'no-disponible' || fallo "El límite afecta a otras direcciones"
 bien "límite de intentos por dirección: $frenadas de 60 frenadas"
+
+# Una sesión de administrador puesta a mano: aquí no hay PiarApp con quien entrar
+testigo=testigo-de-prueba
+"${local_[@]}" exec -T robots-db sh -c 'psql -v ON_ERROR_STOP=1 -qU "$POSTGRES_USER" "$POSTGRES_DB"' <<SQL
+INSERT INTO clubes VALUES (1, 'De prueba', NULL, true, now());
+INSERT INTO sesiones (id, token_hash, usuario_id, nombre, es_superadmin, fecha_inicio, fecha_caducidad, ultima_comprobacion)
+VALUES (1, encode(sha256('$testigo'), 'hex'), 1, 'Prueba', false, now(), now() + interval '1 day', now());
+INSERT INTO sesion_clubes VALUES (1, 1, 'administrador');
+SQL
+robots=$web/api/clubes/1/robots
+fotos=$(mktemp -d)
+gestionar() { curl -sS -H "Cookie: __Host-sesion=$testigo" -H 'Origin: http://localhost:5190' "$@"; }
+"${local_[@]}" exec -T robots-api python -c "
+import sys
+from PIL import Image
+Image.effect_noise((3000, 2000), 80).convert('RGB').save(sys.stdout.buffer, 'JPEG', quality=90)" >"$fotos/buena.jpg"
+[ "$(stat -c %s "$fotos/buena.jpg")" -gt 1500000 ] || fallo "La foto de prueba es tan pequeña que no comprueba nada"
+id=$(gestionar -H 'Content-Type: application/json' -d '{"nombre":"Babe01"}' "$robots" | grep -oE '"id":[0-9]+' | cut -d: -f2)
+[ -n "$id" ] || fallo "No se puede añadir un robot"
+foto=$(gestionar -T "$fotos/buena.jpg" "$robots/$id/foto" | grep -oE '/uploads/robots/[0-9a-f]{32}\.webp') || fallo "No se puede subir una foto"
+curl -fsS -D "$fotos/cabeceras" -o "$fotos/recibida" "$web$foto" || fallo "La foto no se ve"
+tr -d '\r' <"$fotos/cabeceras" >"$fotos/limpias"
+for c in 'content-type: image/webp' 'content-security-policy: sandbox' 'x-content-type-options: nosniff' \
+  'x-frame-options: DENY' 'cache-control: public, max-age=31536000, immutable'; do
+  [ "$(grep -ic "^${c%%:*}:" "$fotos/limpias")" = 1 ] && grep -qi "^$c$" "$fotos/limpias" || fallo "La foto no lleva «$c» una vez"
+done
+bien "una foto se sube y se ve, con sus cabeceras"
+
+subir() { gestionar -w ' %{http_code}' -T "$1" "$robots/$id/foto"; }
+truncate -s 10600000 "$fotos/algo-grande"
+subir "$fotos/algo-grande" | grep -q 'más de 10 MB.* 400$' || fallo "La API no rechaza una foto de más de 10 MB"
+truncate -s 12000000 "$fotos/grande"
+subir "$fotos/grande" | grep -q '^{"detail":"La foto pesa más de 10 MB.*} 413$' || fallo "nginx no explica que la foto es demasiado grande"
+[ "$(gestionar -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data-binary "@$fotos/algo-grande" "$robots")" = 413 ] || fallo "Las demás operaciones admiten envíos enormes"
+curl -fsS "$robots" | grep -q "$foto" || fallo "Un rechazo cambia la foto anterior"
+export robots
+seq 60 | xargs -P 20 -I{} sh -c 'curl -sS -X PUT -H "Origin: http://localhost:5190" -H "X-Forwarded-For: 203.0.113.11" "$robots/1/foto"; echo' >"$fotos/muchas"
+# Las respuestas llegan mezcladas: se cuentan apariciones y no líneas
+frenadas=$(grep -o '{"detail":"Demasiadas fotos seguidas' "$fotos/muchas" | wc -l)
+[ "$frenadas" -ge 30 ] || fallo "Solo se han frenado $frenadas de 60 subidas seguidas: $(head -c 300 "$fotos/muchas")"
+rm -rf "$fotos"
+bien "límites de tamaño y de subidas, con su explicación"
 
 "${local_[@]}" stop robots-db >/dev/null
 [ "$(curl -s -o /dev/null -w '%{http_code}' $web/api/health)" = 503 ] || fallo "Sin base de datos no da 503"
@@ -121,18 +163,26 @@ bash "$despliegue/robots/deploy.sh" || fallo "El primer despliegue falla"
 
 en_base() { "${produccion[@]}" exec -T robots-db sh -c 'psql -v ON_ERROR_STOP=1 -qtAU "$POSTGRES_USER" "$POSTGRES_DB"' <<<"$1"; }
 en_base "INSERT INTO clubes VALUES (77, 'Copiado', NULL, true, now())"
+en_api() { "${produccion[@]}" exec -T robots-api "$@"; }
+en_api sh -c 'echo una-foto >/datos/fotos/prueba.webp'
 bash "$despliegue/robots/deploy.sh" || fallo "El segundo despliegue falla"
 [ "$(en_base 'SELECT nombre FROM clubes WHERE id = 77')" = Copiado ] || fallo "Desplegar borra datos"
+[ "$(en_api cat /datos/fotos/prueba.webp)" = una-foto ] || fallo "Desplegar borra las fotos"
 copia=$(find "$ROBOTS_COPIAS" -name 'robots-*.dump')
 [ "$(wc -l <<<"$copia")" = 1 ] && [ -s "$copia" ] || fallo "deploy.sh no ha hecho la copia"
+copia_fotos=${copia%.dump}-fotos.tar
+[ -s "$copia_fotos" ] || fallo "deploy.sh no ha copiado las fotos"
 
 # La restauración que explica docs/despliegue.md
 en_base "DELETE FROM clubes"
+en_api sh -c 'rm /datos/fotos/prueba.webp; echo posterior >/datos/fotos/otra.webp'
 "${produccion[@]}" stop robots-api
 "${produccion[@]}" exec -T robots-db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --single-transaction' <"$copia"
+"${produccion[@]}" run --rm --no-deps -T robots-api sh -c 'rm -f /datos/fotos/*.webp && tar -C /datos/fotos -xf -' <"$copia_fotos"
 "${produccion[@]}" up -d --wait
 [ "$(en_base 'SELECT nombre FROM clubes WHERE id = 77')" = Copiado ] || fallo "La copia no se puede recuperar"
-bien "deploy.sh despliega, conserva los datos y hace una copia que se recupera"
+[ "$(en_api sh -c 'cat /datos/fotos/*.webp')" = una-foto ] || fallo "Las fotos no se pueden recuperar"
+bien "deploy.sh despliega, conserva los datos y las fotos, y hace copias que se recuperan"
 docker ps --filter label=com.docker.compose.project=robots --format '{{.Names}} {{.Ports}}' | grep -- '->' && fallo "Producción publica puertos"
 en_proxy=$(docker network inspect "$RED_PROXY" --format '{{range .Containers}}{{.Name}} {{end}}')
 [ "$en_proxy" = "robots-robots-web-1 " ] || fallo "En la red del proxy hay de más: $en_proxy"

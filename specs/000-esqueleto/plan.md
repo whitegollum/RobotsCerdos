@@ -39,7 +39,7 @@ Consultadas el 2026-12-29 en PyPI, npm y Docker Hub.
 | nginx-unprivileged | 1.30.6 | Serie estable |
 | @fontsource-variable/inter | 6.0.1 | La letra que pide la web actual, servida desde la aplicación |
 
-Las dependencias de Python van en `requirements.txt` (producción) y `requirements-dev.txt`, con versiones exactas también para las indirectas. Pillow y `python-multipart` entran con 002, cuando se usen (`TEC-2`).
+Las dependencias de Python van en `requirements.txt` (producción) y `requirements-dev.txt`, con versiones exactas también para las indirectas. Pillow entra con 002, cuando se use (`TEC-2`).
 
 ## Estructura
 

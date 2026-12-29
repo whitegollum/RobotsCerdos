@@ -4,7 +4,7 @@
 
 ## En paralelo, en PiarApp
 
-Hecho: PiarApp lo integró el 2026-12-29 (`whitegollum/PiarApp#9`) y coincide con la petición. Falta desplegarlo y probarlo junto, en el bloque E.
+Hecho: PiarApp lo integró el 2026-12-29 (`whitegollum/PiarApp#9`) y coincide con la petición. Está desplegado y Robots ya entra con él.
 
 - [x] **T101** **Tú:** entregar [la petición](contracts/peticion-piarapp.md) al proyecto PiarApp
 - [x] **T102** Resolver sus dudas. Si cambia el contrato, corregir primero los documentos de `contracts/`
@@ -51,14 +51,14 @@ Hecho: PiarApp lo integró el 2026-12-29 (`whitegollum/PiarApp#9`) y coincide co
 
 ## E. Con el PiarApp real
 
-Necesita que PiarApp haya terminado su parte.
+El usuario dio 001 por construida el 2026-12-29, tras entrar en producción. Lo que sigue sin marcar no se ha hecho.
 
-- [ ] **T127** Probar en local contra un PiarApp local: contraseña, cambio de rol y baja
-- [ ] **T128** Pasar los ejemplos compartidos en los dos proyectos (`CAL-10`)
-- [ ] **T129** **Tú:** crear el DNS de `robots.cerdosvoladores.org` hacia el servidor
-- [ ] **T130** **Tú:** generar el secreto y ponerlo en los dos `.env` del servidor
-- [ ] **T131** **Tú:** desplegar, o autorizarme a hacerlo contigo
-- [ ] **T132** En producción: entrada con contraseña y con Google, y tiempos de CE-101 y CE-103
-- [ ] **T133** Actualizar `docs/` y marcar 001 como construida
+- [ ] **T127** Probar en local contra un PiarApp local: contraseña, cambio de rol y baja. *Sin hacer: con el simulado sí está probado*
+- [ ] **T128** Pasar los ejemplos compartidos en los dos proyectos (`CAL-10`). *Sin hacer en PiarApp: allí solo se han pasado sus propias pruebas de acceso, en verde*
+- [x] **T129** **Tú:** crear el DNS de `robots.cerdosvoladores.org` hacia el servidor
+- [x] **T130** **Tú:** generar el secreto y ponerlo en los dos `.env` del servidor
+- [x] **T131** **Tú:** desplegar, o autorizarme a hacerlo contigo
+- [x] **T132** En producción: entrada con la sesión ya abierta en PiarApp, sin ella y con Google. *Sin medir: los tiempos de CE-101 y CE-103*
+- [x] **T133** Actualizar `docs/` y marcar 001 como construida
 
 **Control final:** entras en `robots.cerdosvoladores.org/clubes/1/gestion` con tu cuenta de PiarApp.

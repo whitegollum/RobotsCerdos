@@ -30,8 +30,8 @@ desplegar() {
   # Si falla, sigue en marcha la versión anterior
   docker compose build --pull
 
-  echo ">> [4/6] Copia de la base de datos"
-  copiar_base
+  echo ">> [4/6] Copia de los datos"
+  copiar_datos
 
   echo ">> [5/6] Arrancar"
   # Espera a que los tres servicios estén sanos. Las migraciones se aplican solas
@@ -57,7 +57,7 @@ desplegar() {
   fi
 }
 
-copiar_base() {
+copiar_datos() {
   if ! docker volume inspect robots_datos >/dev/null 2>&1; then
     echo "Es la primera vez: aún no hay datos"
     return
@@ -66,15 +66,20 @@ copiar_base() {
   mkdir -p "$COPIAS"
   chmod 700 "$COPIAS"
   local copia
-  copia="$COPIAS/robots-$(date +%Y%m%d-%H%M%S).dump"
+  copia="$COPIAS/robots-$(date +%Y%m%d-%H%M%S)"
   # Se escribe con otro nombre para que una copia a medias no parezca buena
   (umask 077 && docker compose exec -T robots-db \
-    sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' >"$copia.parcial") \
+    sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' >"$copia.dump.parcial" \
+    && docker compose run --rm --no-deps -T robots-api tar -C /datos/fotos -cf - . >"$copia-fotos.tar.parcial") \
     || error "no se ha podido hacer la copia. No se ha cambiado la versión en marcha"
-  mv "$copia.parcial" "$copia"
-  echo "Guardada en $copia"
+  mv "$copia.dump.parcial" "$copia.dump"
+  mv "$copia-fotos.tar.parcial" "$copia-fotos.tar"
+  echo "Guardada en $copia.dump y $copia-fotos.tar"
   # El nombre lleva la fecha: orden alfabético inverso es de más nueva a más antigua
-  find "$COPIAS" -maxdepth 1 -name 'robots-*.dump' | sort -r | tail -n "+$((COPIAS_A_CONSERVAR + 1))" | xargs -r rm --
+  local tipo
+  for tipo in 'robots-*.dump' 'robots-*-fotos.tar'; do
+    find "$COPIAS" -maxdepth 1 -name "$tipo" | sort -r | tail -n "+$((COPIAS_A_CONSERVAR + 1))" | xargs -r rm --
+  done
 }
 
 desplegar

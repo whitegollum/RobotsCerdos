@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useMatch } from 'react-router'
-import { ApiError } from '../lib/api'
+import { mensajeDe } from '../lib/api'
 import { rolEnClub } from '../lib/permisos'
 import { idDeClub, rutaInterna, rutaParaEntrar } from '../lib/rutas'
 import { useSesion } from '../lib/sesion'
@@ -52,7 +52,7 @@ export function Persona() {
     try {
       await salir()
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'No se ha podido salir.')
+      setError(mensajeDe(e))
     } finally {
       setSaliendo(false)
     }

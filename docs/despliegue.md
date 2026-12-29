@@ -24,7 +24,7 @@ Edita `.env`:
 | `POSTGRES_PASSWORD` | Lo que ha escrito `openssl`. Solo letras y números, porque va dentro de una dirección |
 | `ROBOTS_HOST` | `robots.cerdosvoladores.org` |
 | `PIARAPP_URL` | `https://app2.cerdosvoladores.org` |
-| `PIARAPP_API_URL` | Vacía |
+| `PIARAPP_API_URL` | Vacía. `http://piar_backend:8000` no sirve: Robots no está en la red interna de PiarApp |
 | `PIARAPP_CLIENT_SECRET` | Otro valor de `openssl rand -hex 32`, el mismo que `SSO_ROBOTS_CLIENT_SECRET` en PiarApp |
 | `RED_PROXY` | La red de Docker que usa Traefik. En PiarApp se llama `proxy` |
 
@@ -46,13 +46,22 @@ Con la contraseña o el secreto de ejemplo, la API no arranca. Para ver el motiv
 
 La contraseña de la base de datos se fija la primera vez. Cambiarla después en `.env` no la cambia dentro de PostgreSQL.
 
+## Si algo falla
+
+| Qué se ve | Causa probable |
+|---|---|
+| La página sale a medias, o una de cada dos peticiones da 404 | Otro contenedor publica el mismo dominio y Traefik reparte las visitas. Para ver cuáles publica: `docker ps --filter label=traefik.enable=true` |
+| «PiarApp no está disponible ahora mismo», aunque PiarApp funciona | `PIARAPP_API_URL` no está vacía. Corrígela en `.env` y ejecuta `docker compose up -d --wait` |
+
+`https://robots.cerdosvoladores.org/api/health` dice en `piarapp` si la última llamada a PiarApp salió bien. Es `null` si aún no ha habido ninguna.
+
 ## Actualizar
 
 ```bash
 ./deploy.sh
 ```
 
-Trae `main`, construye las imágenes, guarda una copia de la base de datos en `../robots-copias` y arranca. Conserva las 10 últimas copias. Descarta los cambios hechos a mano en los archivos del repositorio, pero no toca `.env`.
+Trae `main`, construye las imágenes, guarda en `../robots-copias` una copia de la base de datos y otra de las fotos, y arranca. Conserva las 10 últimas copias. Descarta los cambios hechos a mano en los archivos del repositorio, pero no toca `.env`.
 
 Si las imágenes no se construyen o la copia falla, sigue en marcha la versión anterior.
 
@@ -62,16 +71,18 @@ Si las imágenes no se construyen o la copia falla, sigue en marcha la versión 
 
 ```bash
 docker compose exec -T robots-db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > ../robots-$(date +%F).dump
+docker compose exec -T robots-api tar -C /datos/fotos -cf - . > ../robots-$(date +%F)-fotos.tar
 ```
 
-Recuperarla. **Sustituye los datos actuales:**
+Recuperar la base de datos y las fotos, siempre las dos de la misma fecha. **Sustituye los datos actuales:**
 
 ```bash
 docker compose stop robots-api
 docker compose exec -T robots-db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --single-transaction' < ../robots-copias/robots-AAAAMMDD-HHMMSS.dump
+docker compose run --rm --no-deps -T robots-api sh -c 'rm -f /datos/fotos/*.webp && tar -C /datos/fotos -xf -' < ../robots-copias/robots-AAAAMMDD-HHMMSS-fotos.tar
 docker compose up -d --wait
 ```
 
 Aún no hay copias diarias automáticas.
 
-`docker compose down` conserva los datos. `docker compose down -v` **los borra**.
+`docker compose down` conserva los datos. `docker compose down -v` **los borra**, también las fotos.

@@ -8,7 +8,9 @@ RUN python -m venv /venv \
 
 FROM python:3.12.16-slim-trixie
 ENV PATH=/venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
-RUN useradd --system --uid 10001 --no-create-home robots
+# El volumen de las fotos nace con el dueño de esta carpeta
+RUN useradd --system --uid 10001 --no-create-home robots \
+    && install -d -o robots /datos/fotos
 WORKDIR /servicio
 COPY --from=dependencias /venv /venv
 COPY . .
