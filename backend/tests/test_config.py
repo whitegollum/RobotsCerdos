@@ -1,7 +1,9 @@
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
-from app.config import Settings
+from app.config import RAIZ, Settings
 
 BUENA = {
     "entorno": "produccion",
@@ -71,3 +73,9 @@ def test_direccion_de_piarapp_entre_servidores(monkeypatch: pytest.MonkeyPatch) 
     assert crear().piarapp_api_url == "https://app2.example.org"
     # Un nombre interno de Docker no sale a Internet
     assert crear(piarapp_api_url="http://piar_backend:8000").piarapp_api_url == "http://piar_backend:8000"
+
+
+def test_la_carpeta_de_fotos_relativa_parte_del_repositorio(tmp_path: Path) -> None:
+    assert crear().carpeta_fotos == RAIZ / "uploads"
+    assert crear(carpeta_fotos="otra").carpeta_fotos == RAIZ / "otra"
+    assert crear(carpeta_fotos=str(tmp_path)).carpeta_fotos == tmp_path

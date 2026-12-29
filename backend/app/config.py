@@ -11,8 +11,10 @@ from sqlalchemy.exc import ArgumentError
 
 CLAVE_DE_EJEMPLO = "cambiame"
 LARGO_MINIMO_DEL_SECRETO = 32
-# En la raíz del repositorio, se arranque desde donde se arranque. En Docker no existe y no se usa
-ARCHIVO_ENV = Path(__file__).parents[2] / ".env"
+# La del repositorio, se arranque desde donde se arranque
+RAIZ = Path(__file__).parents[2]
+# En Docker no existe y no se usa
+ARCHIVO_ENV = RAIZ / ".env"
 
 
 class Settings(BaseSettings):
@@ -23,6 +25,9 @@ class Settings(BaseSettings):
     entorno: Literal["local", "pruebas", "produccion"] = "produccion"
     database_url: str = Field(repr=False)
     public_url: str
+
+    # Una ruta relativa parte de la raíz del repositorio
+    carpeta_fotos: Path = Path("uploads")
 
     # Dirección pública de PiarApp, para redirigir y enlazar
     piarapp_url: str
@@ -40,6 +45,11 @@ class Settings(BaseSettings):
         if url.get_backend_name() != "postgresql":
             raise ValueError("solo se admite PostgreSQL")
         return url.set(drivername="postgresql+psycopg").render_as_string(hide_password=False)
+
+    @field_validator("carpeta_fotos")
+    @classmethod
+    def _desde_la_raiz(cls, valor: Path) -> Path:
+        return RAIZ / valor
 
     @field_validator("public_url", "piarapp_url", "piarapp_api_url")
     @classmethod
