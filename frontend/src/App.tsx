@@ -7,12 +7,16 @@ import { AvisosProvider } from './lib/avisos'
 import { SesionProvider } from './lib/sesion'
 import Entrar from './pages/Entrar'
 import Gestion from './pages/Gestion'
+import Historico from './pages/Historico'
 import InicioClub from './pages/InicioClub'
+import Liga from './pages/Liga'
 import NoEncontrada from './pages/NoEncontrada'
 import Portada from './pages/Portada'
 import Robots from './pages/Robots'
+import TorneoFinalizado from './pages/TorneoFinalizado'
 import ZonaClub from './pages/ZonaClub'
 
+const Cartel = lazy(() => import('./pages/Cartel'))
 const GestionClub = lazy(() => import('./pages/GestionClub'))
 const GestionFinalizados = lazy(() => import('./pages/GestionFinalizados'))
 const GestionRobots = lazy(() => import('./pages/GestionRobots'))
@@ -31,6 +35,9 @@ export default function App() {
             <Route path="clubes/:clubId" element={<ZonaClub />}>
               <Route index element={<InicioClub />} />
               <Route path="robots" element={<Robots />} />
+              <Route path="liga" element={<Liga />} />
+              <Route path="historico" element={<Historico />} />
+              <Route path="historico/:torneoId" element={<TorneoFinalizado />} />
               <Route path="gestion" element={<SoloAdmin />}>
                 <Route element={<MenuGestion />}>
                   <Route index element={<GestionClub />} />
@@ -38,6 +45,8 @@ export default function App() {
                   <Route path="torneo/nuevo" element={<NuevoTorneo />} />
                   <Route path="torneos" element={<GestionFinalizados />} />
                   <Route path="robots" element={<GestionRobots />} />
+                  <Route path="liga" element={<Liga />} />
+                  <Route path="cartel" element={<Cartel />} />
                 </Route>
               </Route>
               <Route path="*" element={<NoEncontrada />} />

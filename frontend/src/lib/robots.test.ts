@@ -8,6 +8,7 @@ it('ordena como en español, sin tocar la lista recibida', () => {
     id,
     nombre,
     foto_url: null,
+    foto_mini_url: null,
   }))
   expect(enOrden(robots).map((r) => r.nombre)).toEqual([
     'Álvaro',

@@ -1,14 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Confirmar } from '../components/Confirmar'
-import { Carga } from '../components/ui'
+import { ListaTorneos } from '../components/ListaTorneos'
+import { Titulo } from '../components/Titulo'
 import { api } from '../lib/api'
 import { useAvisar } from '../lib/avisos'
 import { useClub } from '../lib/club'
 import type { TorneoResumen } from '../lib/cuadro'
-import { fecha } from '../lib/fechas'
-import { useApi } from '../lib/useApi'
-
-const POR_PAGINA = 20
 
 export default function GestionFinalizados() {
   const club = useClub()
@@ -25,11 +22,23 @@ export default function GestionFinalizados() {
 
   return (
     <section className="apartado">
-      <h1 ref={titulo} tabIndex={-1}>
-        Torneos finalizados
-      </h1>
+      <Titulo ref={titulo} texto="Torneos finalizados" />
       {/* Tras borrar uno se vuelve a empezar por la primera página */}
-      <Pagina key={borrados} ruta={ruta} alElegir={setElegido} />
+      <ListaTorneos
+        key={borrados}
+        acciones={(torneo) => (
+          <button
+            type="button"
+            className="boton boton-suave"
+            aria-label={`Borrar ${torneo.nombre}`}
+            onClick={() => {
+              setElegido(torneo)
+            }}
+          >
+            Borrar
+          </button>
+        )}
+      />
       {elegido && (
         <Confirmar
           titulo={`¿Borrar ${elegido.nombre}?`}
@@ -49,67 +58,5 @@ export default function GestionFinalizados() {
         </Confirmar>
       )}
     </section>
-  )
-}
-
-interface PropsPagina {
-  ruta: string
-  antesDe?: number
-  alElegir: (torneo: TorneoResumen) => void
-}
-
-/** Una página y, si se pide, las siguientes. */
-function Pagina({ ruta, antesDe, alElegir }: PropsPagina) {
-  const desde = antesDe === undefined ? '' : `&antes_de=${antesDe}`
-  const recurso = useApi<TorneoResumen[]>(`${ruta}?limite=${POR_PAGINA}${desde}`)
-  const [mas, setMas] = useState(false)
-  const ultimo = recurso.datos?.length === POR_PAGINA ? recurso.datos.at(-1) : undefined
-  return (
-    <>
-      <Carga
-        recurso={recurso}
-        vacio={antesDe === undefined ? 'Aún no se ha finalizado ningún torneo.' : 'No hay más.'}
-      >
-        {(torneos) => (
-          <ul className="lista">
-            {torneos.map((torneo) => (
-              <li key={torneo.id} className="fila">
-                <div className="nombre">
-                  {torneo.nombre}
-                  <p className="tenue">
-                    {fecha(torneo.fecha_creacion)} ·{' '}
-                    {torneo.campeon ? `Campeón: ${torneo.campeon}` : 'Sin campeón'}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="boton boton-suave"
-                  aria-label={`Borrar ${torneo.nombre}`}
-                  onClick={() => {
-                    alElegir(torneo)
-                  }}
-                >
-                  Borrar
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Carga>
-      {ultimo &&
-        (mas ? (
-          <Pagina ruta={ruta} antesDe={ultimo.id} alElegir={alElegir} />
-        ) : (
-          <button
-            type="button"
-            className="boton boton-suave"
-            onClick={() => {
-              setMas(true)
-            }}
-          >
-            Ver más
-          </button>
-        ))}
-    </>
   )
 }

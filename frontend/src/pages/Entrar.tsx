@@ -1,4 +1,5 @@
 import { Link, Navigate, useSearchParams } from 'react-router'
+import { Titulo } from '../components/Titulo'
 import { rutaInterna, rutaParaEntrar } from '../lib/rutas'
 import { useSesion } from '../lib/sesion'
 
@@ -28,7 +29,7 @@ export default function Entrar() {
   if (usuario) return <Navigate to={volver.startsWith('/entrar') ? '/' : volver} replace />
   return (
     <section className="tarjeta">
-      <h1>{error?.titulo ?? 'Entrar'}</h1>
+      <Titulo texto={error?.titulo ?? 'Entrar'} />
       <p className="tenue">
         {error?.texto ?? 'Para dirigir los torneos de tu club, usa tu cuenta de PiarApp.'}
       </p>

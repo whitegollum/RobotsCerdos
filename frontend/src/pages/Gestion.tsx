@@ -1,4 +1,5 @@
 import { Link, Navigate } from 'react-router'
+import { Titulo } from '../components/Titulo'
 import { Carga } from '../components/ui'
 import { clubesQueAdministra } from '../lib/permisos'
 import { useSesion } from '../lib/sesion'
@@ -18,7 +19,7 @@ export default function Gestion() {
         const lista = unico ? clubes : usuario.clubes
         return (
           <section className="tarjeta">
-            <h1>{unico ? '¿Qué club quieres gestionar?' : 'No administras ningún club'}</h1>
+            <Titulo texto={unico ? '¿Qué club quieres gestionar?' : 'No administras ningún club'} />
             {!unico && (
               <p className="tenue">
                 Para gestionar uno, pide a quien lo administra que te haga administrador desde

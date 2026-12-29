@@ -5,6 +5,7 @@ const robots = ['Babe01', 'Álvaro', 'Ñu'].map((nombre, i) => ({
   id: i + 1,
   nombre,
   foto_url: null,
+  foto_mini_url: null,
 }))
 
 describe('selección de robots', () => {

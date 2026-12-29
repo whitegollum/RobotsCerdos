@@ -3,6 +3,7 @@ import type { SyntheticEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Confirmar } from '../components/Confirmar'
 import { FotoRobot } from '../components/FotoRobot'
+import { Titulo } from '../components/Titulo'
 import { Carga, Fallo } from '../components/ui'
 import { api, ApiError, mensajeDe } from '../lib/api'
 import { useAvisar } from '../lib/avisos'
@@ -84,7 +85,7 @@ export default function NuevoTorneo() {
 
   return (
     <form className="apartado" onSubmit={enviar}>
-      <h1>Nuevo torneo</h1>
+      <Titulo texto="Nuevo torneo" />
       {enDirecto.error && (
         <Fallo mensaje={enDirecto.error.message} reintentar={enDirecto.recargar} />
       )}
@@ -140,7 +141,7 @@ export default function NuevoTorneo() {
                             alternar(robot.id)
                           }}
                         />
-                        <FotoRobot url={robot.foto_url} />
+                        <FotoRobot url={robot.foto_mini_url} />
                         <span className="nombre">{robot.nombre}</span>
                       </label>
                     </li>

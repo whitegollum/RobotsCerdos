@@ -13,22 +13,22 @@
 
 ## B. Directo
 
-- [ ] **T405** Sondeo en `useApi`: intervalo, página oculta, vuelta, reconexión, versiones antiguas y hora de los datos (RF-402, RF-407)
-- [ ] **T406** Pantalla del directo: siguiente combate, progreso, cuadro y campeón (HU-4.1, RF-404, RF-405)
-- [ ] **T407** Torneo que termina, se borra o se sustituye con la página abierta; sin torneo en directo y club sin actividad
-- [ ] **T408** Actualización automática en la gestión, detenida mientras se confirma algo
-- [ ] **T409** Caché de 1 segundo en nginx, que quien tiene sesión se salta (CE-402)
+- [x] **T405** Sondeo en `useApi`: intervalo, página oculta, vuelta, reconexión, versiones antiguas y hora de los datos (RF-402, RF-407)
+- [x] **T406** Pantalla del directo: siguiente combate, progreso, cuadro y campeón (HU-4.1, RF-404, RF-405)
+- [x] **T407** Torneo que termina, se borra o se sustituye con la página abierta; sin torneo en directo y club sin actividad
+- [x] **T408** Actualización automática en la gestión. Lo que se confirma es lo que se leyó
+- [x] **T409** Caché de 1 segundo en nginx, que quien tiene sesión se salta (CE-402)
 
 **Control:** marcar en un dispositivo y verlo en otro.
 
 ## C. El resto de la zona
 
-- [ ] **T410** Menú de la zona, títulos de página y «Entrar» discreto (HU-4.6, RF-410)
-- [ ] **T411** Portada (HU-4.6, RF-413)
-- [ ] **T412** Histórico y cuadro de un finalizado, con la lista compartida con la gestión (HU-4.2)
-- [ ] **T413** Robots con fotos pequeñas, y Liga en la zona y en la gestión (HU-4.3, HU-4.7, RF-414)
-- [ ] **T414** Cuadro en columnas desde 900 px (HU-4.4)
-- [ ] **T415** Cartel con QR (HU-4.5, RF-411)
+- [x] **T410** Menú de la zona, títulos de página y «Entrar» discreto (HU-4.6, RF-410)
+- [x] **T411** Portada (HU-4.6, RF-413)
+- [x] **T412** Histórico y cuadro de un finalizado, con la lista compartida con la gestión (HU-4.2)
+- [x] **T413** Robots con fotos pequeñas, y Liga en la zona y en la gestión (HU-4.3, HU-4.7, RF-414)
+- [x] **T414** Cuadro en columnas desde 900 px (HU-4.4)
+- [x] **T415** Cartel con QR (HU-4.5, RF-411)
 
 **Control:** puedes recorrerlo tú en local con las personas de ejemplo.
 

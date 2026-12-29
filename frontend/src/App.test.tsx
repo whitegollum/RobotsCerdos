@@ -15,7 +15,8 @@ let respuestas: Record<string, () => [number, unknown]>
 beforeEach(() => {
   quien = null
   respuestas = {
-    'GET /api/health': () => [200, { estado: 'bien', base_de_datos: true, piarapp: null }],
+    'GET /api/clubes': () => [200, []],
+    'GET /api/clubes/1/torneos?limite=1': () => [200, []],
     'GET /api/auth/sesion': () => [200, { usuario: quien, piarapp_url: PIARAPP }],
     'GET /api/clubes/1': () => [200, { id: 1, nombre: 'Cerdos Voladores', logo_url: null }],
     'GET /api/clubes/4': () => [200, { id: 4, nombre: 'Club de ejemplo', logo_url: null }],
@@ -57,15 +58,35 @@ const enlace = async (name: string) =>
   (await screen.findByRole('link', { name })).getAttribute('href')
 
 describe('portada', () => {
-  it('confirma que la API responde', async () => {
-    abrir('/')
-    expect(await screen.findByText('Todo funciona.')).toBeTruthy()
+  const club = (id: number, nombre: string, en_directo = false) => ({
+    id,
+    nombre,
+    logo_url: null,
+    en_directo,
   })
 
-  it('no da por buena cualquier respuesta', async () => {
-    respuestas['GET /api/health'] = () => [200, { status: 'healthy' }]
+  it('con varios clubes se elige, y se señala el que está en directo', async () => {
+    respuestas['GET /api/clubes'] = () => [200, [club(4, 'Zorros', true), club(1, 'Bielas')]]
     abrir('/')
-    expect(await screen.findByText('La web no está disponible ahora mismo.')).toBeTruthy()
+    await titulo('Torneos de robots')
+    expect(screen.getAllByRole('listitem').map((l) => l.textContent)).toEqual([
+      'ZorrosEn directo',
+      'Bielas',
+    ])
+    expect(await enlace('Bielas')).toBe('/clubes/1')
+    expect(document.title).toBe('Torneos de robots · Robots Cerdos Voladores')
+  })
+
+  it('con uno solo se va a su zona', async () => {
+    respuestas['GET /api/clubes'] = () => [200, [club(1, 'Cerdos Voladores')]]
+    abrir('/')
+    await titulo('Este club aún no ha publicado torneos')
+    expect(direccion()).toBe('/clubes/1')
+  })
+
+  it('sin ninguno, lo dice', async () => {
+    abrir('/')
+    expect(await screen.findByText(/Aún no hay ningún club/)).toBeTruthy()
   })
 
   it('una dirección desconocida lleva de vuelta al inicio', async () => {
@@ -126,7 +147,7 @@ describe('zona del club', () => {
 
   it('un socio la ve con su nombre y sin gestión', async () => {
     abrir('/clubes/1', luis)
-    await titulo('Torneos')
+    await titulo('Este club aún no ha publicado torneos')
     await screen.findByText('Luis Ortega')
     expect(screen.queryByRole('link', { name: 'Gestionar' })).toBeNull()
     expect(screen.queryByText(/No perteneces a este club/)).toBeNull()
@@ -186,7 +207,7 @@ describe('salir y perder la sesión', () => {
     fireEvent.click(screen.getByText('Ana García'))
     fireEvent.click(screen.getByRole('button', { name: 'Salir' }))
     expect(await screen.findByText(/Tu sesión de PiarApp sigue abierta/)).toBeTruthy()
-    await titulo('Torneos')
+    await titulo('Este club aún no ha publicado torneos')
     expect(direccion()).toBe('/clubes/1')
     expect(await screen.findByRole('link', { name: 'Entrar' })).toBeTruthy()
   })

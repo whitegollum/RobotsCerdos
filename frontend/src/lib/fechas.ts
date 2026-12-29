@@ -6,3 +6,8 @@ const dia = new Intl.DateTimeFormat('es-ES', {
 })
 
 export const fecha = (instante: string): string => dia.format(new Date(instante))
+
+const reloj = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' })
+
+/** La del móvil de quien mira. */
+export const hora = (instante: number): string => reloj.format(instante)

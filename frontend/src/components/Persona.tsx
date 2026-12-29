@@ -3,14 +3,14 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation, useMatch } from 'react-router'
 import { mensajeDe } from '../lib/api'
 import { rolEnClub } from '../lib/permisos'
-import { idDeClub, rutaInterna, rutaParaEntrar } from '../lib/rutas'
+import { idDeRuta, rutaInterna, rutaParaEntrar } from '../lib/rutas'
 import { useSesion } from '../lib/sesion'
 
 /** «Entrar», o el nombre de quien ha entrado con su menú. */
 export function Persona() {
   const { usuario, recurso, piarappUrl, salir } = useSesion()
   const { pathname, search } = useLocation()
-  const clubId = idDeClub(useMatch('/clubes/:clubId/*')?.params.clubId)
+  const clubId = idDeRuta(useMatch('/clubes/:clubId/*')?.params.clubId)
   const menu = useRef<HTMLDetailsElement>(null)
   const [saliendo, setSaliendo] = useState(false)
   const [error, setError] = useState<string>()
@@ -40,7 +40,7 @@ export function Persona() {
     // Desde la portada se va a elegir club; desde cualquier otra pantalla se vuelve a ella
     const volver = pathname === '/' ? '/gestion' : rutaInterna(pathname + search)
     return (
-      <a className="boton" href={rutaParaEntrar(volver)}>
+      <a className="boton boton-suave" href={rutaParaEntrar(volver)}>
         Entrar
       </a>
     )

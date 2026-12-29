@@ -26,7 +26,8 @@ El público ya puede seguir los torneos en la web nueva. El QR del pabellón y l
 
 `useApi` admite una opción para repetir la lectura (`WEB-5`, `WEB-12`):
 
-- Pregunta 3 segundos después de cada respuesta. Con el segundo de nginx, un cambio se ve en menos de 5 (RF-402).
+- Pregunta 2,5 segundos después de cada respuesta. nginx la guarda 2 como mucho: un cambio se ve en menos de 5 (RF-402). El plan aprobado decía 3; al construir se vio que nginx cuenta segundos enteros, y «1 segundo» puede ser casi 2.
+- Una lectura repetida espera 8 segundos como mucho, y no los 15 de las demás.
 - Solo con la página visible. Al volver a ella, o al recuperar la conexión, pregunta en el momento.
 - Si falla, conserva lo que había y sigue intentándolo.
 - Guarda la hora de los últimos datos. Si la lectura falla o pasan 15 segundos sin datos nuevos, aparece «Sin conexión, datos de las 18:42» (RF-407).
@@ -52,7 +53,7 @@ La API contesta que no hay torneo en directo. La pantalla pide entonces el que e
 
 ### En la gestión
 
-El cuadro de quien dirige se actualiza igual, como se anunció en 003: así dos administradores ven lo mismo. Se detiene mientras hay una confirmación abierta, para que lo confirmado sea exactamente lo que se leyó.
+El cuadro de quien dirige se actualiza igual, como se anunció en 003: así dos administradores ven lo mismo. Una confirmación abierta conserva el torneo tal como estaba al abrirla y envía esa versión: si otra persona lo ha cambiado, la API lo rechaza. El plan aprobado detenía la actualización; así se consigue lo mismo y el cuadro de detrás sigue al día.
 
 ## Fotos pequeñas
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { idDeClub, rutaInterna, rutaParaEntrar } from './rutas'
+import { idDeRuta, rutaInterna, rutaParaEntrar } from './rutas'
 
 describe('rutaInterna', () => {
   it.each([
@@ -39,6 +39,6 @@ it.each([
   ['1.5', null],
   ['x', null],
   [undefined, null],
-])('idDeClub(%j) es %j', (texto, id) => {
-  expect(idDeClub(texto)).toBe(id)
+])('idDeRuta(%j) es %j', (texto, id) => {
+  expect(idDeRuta(texto)).toBe(id)
 })

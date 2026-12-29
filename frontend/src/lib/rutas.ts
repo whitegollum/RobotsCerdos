@@ -10,6 +10,6 @@ export function rutaInterna(ruta: string | null): string {
 export const rutaParaEntrar = (volver: string) =>
   `/api/auth/entrar?volver=${encodeURIComponent(volver)}`
 
-/** Los clubes se identifican con un entero positivo, como en PiarApp. */
-export const idDeClub = (texto: string | undefined): number | null =>
+/** El identificador de un club o de un torneo: un entero positivo. */
+export const idDeRuta = (texto: string | undefined): number | null =>
   /^[1-9]\d{0,9}$/.test(texto ?? '') && Number(texto) <= 2_147_483_647 ? Number(texto) : null

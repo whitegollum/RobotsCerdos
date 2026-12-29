@@ -113,7 +113,8 @@ async function pedir<T>(
 const json = (datos: unknown) => ({ tipo: 'application/json', cuerpo: JSON.stringify(datos) })
 
 export const api = {
-  get: <T>(ruta: string, cancelar?: AbortSignal) => pedir<T>('GET', ruta, undefined, cancelar),
+  get: <T>(ruta: string, cancelar?: AbortSignal, espera?: number) =>
+    pedir<T>('GET', ruta, undefined, cancelar, espera),
   post: <T = void>(ruta: string, datos?: unknown) =>
     pedir<T>('POST', ruta, datos === undefined ? undefined : json(datos)),
   patch: <T>(ruta: string, datos: unknown) => pedir<T>('PATCH', ruta, json(datos)),

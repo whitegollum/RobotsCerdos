@@ -2,7 +2,8 @@ import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Confirmar } from '../components/Confirmar'
 import { Cuadro, idDeCombate } from '../components/Cuadro'
-import { Carga } from '../components/ui'
+import { Titulo } from '../components/Titulo'
+import { EnVivo } from '../components/EnVivo'
 import { api, mensajeDe } from '../lib/api'
 import { useAvisar } from '../lib/avisos'
 import { useClub } from '../lib/club'
@@ -16,58 +17,67 @@ import {
   type Participante,
   type Torneo,
 } from '../lib/cuadro'
-import { useApi } from '../lib/useApi'
+import { useDirecto } from '../lib/directo'
 
 export default function GestionTorneo() {
   const club = useClub()
-  const recurso = useApi<Torneo | null>(`/clubes/${club.id}/torneos/en-directo`)
+  const recurso = useDirecto(club.id)
   return (
-    <Carga recurso={recurso}>
+    <EnVivo recurso={recurso}>
       {(torneo) =>
         torneo ? (
           <Dirigir
             key={torneo.id}
             torneo={torneo}
-            cargando={recurso.cargando}
             recargar={recurso.recargar}
             alCambiar={recurso.poner}
           />
         ) : (
           <section className="tarjeta">
-            <h1>No hay ningún torneo en directo</h1>
+            <Titulo texto="No hay ningún torneo en directo" />
             <Link className="boton" to="nuevo">
               Nuevo torneo
             </Link>
           </section>
         )
       }
-    </Carga>
+    </EnVivo>
   )
 }
 
 interface Props {
   torneo: Torneo
-  cargando: boolean
   recargar: () => void
   alCambiar: (torneo: Torneo) => void
 }
 
-function Dirigir({ torneo, cargando, recargar, alCambiar }: Props) {
+function Dirigir({ torneo, recargar, alCambiar }: Props) {
   const club = useClub()
   const avisar = useAvisar()
   const navegar = useNavigate()
   const ruta = `/clubes/${club.id}/torneos/${torneo.id}`
-  const [corrigiendo, setCorrigiendo] = useState<{ combate: Combate; robot: Participante }>()
-  const [finalizando, setFinalizando] = useState(false)
+  // Con el torneo tal como estaba al preguntar: si otra persona lo cambia mientras se decide, la API
+  // rechaza la versión y no se confirma algo distinto de lo leído
+  const [corrigiendo, setCorrigiendo] = useState<{
+    torneo: Torneo
+    combate: Combate
+    robot: Participante
+  }>()
+  const [finalizando, setFinalizando] = useState<Torneo>()
   const [error, setError] = useState<string>()
   const [anuncio, setAnuncio] = useState('')
   // Una referencia, porque la segunda pulsación puede llegar antes de volver a pintar
   const enviando = useRef(false)
 
   const siguiente = combateEn(torneo, torneo.siguiente)
-  const campeon = campeonDe(torneo)
+  const campeon = campeonDe(torneo)?.nombre
 
-  const marcar = async (combate: Combate, robot: Participante, confirmado: boolean) => {
+  const marcar = async (
+    { version }: Torneo,
+    combate: Combate,
+    robot: Participante,
+    confirmado: boolean,
+  ) => {
     if (enviando.current) return
     enviando.current = true
     setError(undefined)
@@ -76,11 +86,11 @@ function Dirigir({ torneo, cargando, recargar, alCambiar }: Props) {
         ronda: combate.ronda,
         posicion: combate.posicion,
         ganador_id: robot.id,
-        version: torneo.version,
+        version,
         confirmado,
       })
       alCambiar(nuevo)
-      const gana = campeonDe(nuevo)
+      const gana = campeonDe(nuevo)?.nombre
       if (gana && !campeon) avisar(`¡${gana} gana el torneo!`)
       else setAnuncio(`Ganador: ${robot.nombre}`)
     } catch (fallo) {
@@ -93,9 +103,9 @@ function Dirigir({ torneo, cargando, recargar, alCambiar }: Props) {
   }
 
   const elegir = (combate: Combate, robot: Participante) => {
-    if (cargando || robot.id === combate.ganador_id) return
-    if (combate.se_perderian.length > 0) setCorrigiendo({ combate, robot })
-    else void marcar(combate, robot, false)
+    if (robot.id === combate.ganador_id) return
+    if (combate.se_perderian.length > 0) setCorrigiendo({ torneo, combate, robot })
+    else void marcar(torneo, combate, robot, false)
   }
 
   const irAlSiguiente = () => {
@@ -108,7 +118,7 @@ function Dirigir({ torneo, cargando, recargar, alCambiar }: Props) {
   return (
     <section className="apartado">
       <div className="titulo-torneo">
-        <h1>{torneo.nombre}</h1>
+        <Titulo texto={torneo.nombre} />
         <p className="tenue">
           {torneo.disputados} de {torneo.total} combates disputados
         </p>
@@ -116,7 +126,7 @@ function Dirigir({ torneo, cargando, recargar, alCambiar }: Props) {
           type="button"
           className={campeon ? 'boton' : 'boton boton-suave'}
           onClick={() => {
-            setFinalizando(true)
+            setFinalizando(torneo)
           }}
         >
           Finalizar torneo
@@ -147,7 +157,7 @@ function Dirigir({ torneo, cargando, recargar, alCambiar }: Props) {
           accion="Sí, corregir"
           haciendo="Corrigiendo…"
           alConfirmar={async () => {
-            await marcar(corrigiendo.combate, corrigiendo.robot, true)
+            await marcar(corrigiendo.torneo, corrigiendo.combate, corrigiendo.robot, true)
             setCorrigiendo(undefined)
           }}
           alCerrar={() => {
@@ -156,7 +166,7 @@ function Dirigir({ torneo, cargando, recargar, alCambiar }: Props) {
         >
           <p>Se perderán estos resultados, y habrá que volver a disputarlos:</p>
           <ul className="perdidos">
-            {resultadosPerdidos(torneo, corrigiendo.combate).map((texto) => (
+            {resultadosPerdidos(corrigiendo.torneo, corrigiendo.combate).map((texto) => (
               <li key={texto}>{texto}</li>
             ))}
           </ul>
@@ -169,22 +179,24 @@ function Dirigir({ torneo, cargando, recargar, alCambiar }: Props) {
           haciendo="Finalizando…"
           alConfirmar={async () => {
             try {
-              await api.post<Torneo>(`${ruta}/finalizar`, { version: torneo.version })
+              await api.post<Torneo>(`${ruta}/finalizar`, { version: finalizando.version })
             } catch (fallo) {
+              setFinalizando(undefined)
+              setError(mensajeDe(fallo))
               recargar()
-              throw fallo
+              return
             }
             avisar(`Torneo finalizado: ${torneo.nombre}`)
             await navegar(`/clubes/${club.id}/gestion/torneo/nuevo`)
           }}
           alCerrar={() => {
-            setFinalizando(false)
+            setFinalizando(undefined)
           }}
         >
           <p>
-            {campeon
-              ? `Campeón: ${campeon}.`
-              : `${quedan(torneo.total - torneo.disputados)}. El torneo se quedará sin campeón.`}
+            {campeonDe(finalizando)
+              ? `Campeón: ${campeonDe(finalizando)?.nombre}.`
+              : `${quedan(finalizando.total - finalizando.disputados)}. El torneo se quedará sin campeón.`}
           </p>
           <p>Ya no se podrá cambiar nada.</p>
         </Confirmar>

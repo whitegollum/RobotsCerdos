@@ -1,16 +1,24 @@
-import { useState } from 'react'
 import { Link, Outlet, useMatch, useParams } from 'react-router'
+import { Apartados } from '../components/Apartados'
+import { LogoClub } from '../components/LogoClub'
 import { Carga } from '../components/ui'
 import type { Club } from '../lib/club'
 import { rolEnClub } from '../lib/permisos'
-import { idDeClub } from '../lib/rutas'
+import { idDeRuta } from '../lib/rutas'
 import { useSesion } from '../lib/sesion'
 import { useApi } from '../lib/useApi'
 import NoEncontrada from './NoEncontrada'
 
+const APARTADOS = [
+  ['', 'Torneo', true],
+  ['/robots', 'Robots'],
+  ['/liga', 'Liga'],
+  ['/historico', 'Histórico'],
+] as const
+
 /** Marco de todo lo que cuelga de /clubes/:clubId. */
 export default function ZonaClub() {
-  const clubId = idDeClub(useParams().clubId)
+  const clubId = idDeRuta(useParams().clubId)
   return clubId === null ? <NoEncontrada que="este club" /> : <Zona clubId={clubId} />
 }
 
@@ -32,20 +40,11 @@ function Zona({ clubId }: { clubId: number }) {
 function Cabecera({ club }: { club: Club }) {
   const { usuario } = useSesion()
   const enGestion = useMatch('/clubes/:clubId/gestion/*') !== null
-  const [sinLogo, setSinLogo] = useState(false)
   const rol = rolEnClub(usuario, club.id)
   return (
     <>
       <div className="club">
-        <img
-          src={sinLogo || !club.logo_url ? '/logo.webp' : club.logo_url}
-          alt=""
-          width="56"
-          height="56"
-          onError={() => {
-            setSinLogo(true)
-          }}
-        />
+        <LogoClub url={club.logo_url} />
         <Link to={`/clubes/${club.id}`}>{club.nombre}</Link>
         {rol === 'administrador' && !enGestion && (
           <Link className="boton" to={`/clubes/${club.id}/gestion`}>
@@ -59,6 +58,7 @@ function Cabecera({ club }: { club: Club }) {
           PiarApp.
         </p>
       )}
+      {!enGestion && <Apartados nombre="Club" base={`/clubes/${club.id}`} apartados={APARTADOS} />}
     </>
   )
 }

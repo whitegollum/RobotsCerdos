@@ -1,21 +1,40 @@
+import { Link, Navigate } from 'react-router'
+import { LogoClub } from '../components/LogoClub'
+import { Titulo } from '../components/Titulo'
 import { Carga } from '../components/ui'
 import type { components } from '../lib/api-tipos'
 import { useApi } from '../lib/useApi'
 
-type Salud = components['schemas']['SaludResponse']
+type ClubConActividad = components['schemas']['ClubConActividad']
 
-/** Provisional: comprueba que frontal, API y base de datos se entienden. La definitiva es de 004. */
+/** Los clubes con actividad. Con uno solo no hay nada que elegir. */
 export default function Portada() {
-  const salud = useApi<Salud>('/health')
+  const clubes = useApi<ClubConActividad[]>('/clubes')
   return (
-    <section className="tarjeta">
-      <h1>Torneos de robots</h1>
-      <p className="tenue">Estamos construyendo la nueva web de los torneos.</p>
-      <Carga recurso={salud}>
-        {({ base_de_datos }) => (
-          <p>{base_de_datos ? 'Todo funciona.' : 'La web no está disponible ahora mismo.'}</p>
-        )}
-      </Carga>
-    </section>
+    <Carga recurso={clubes}>
+      {(lista) => {
+        const [unico] = lista
+        if (unico && lista.length === 1) return <Navigate to={`/clubes/${unico.id}`} replace />
+        return (
+          <section className="apartado">
+            <Titulo texto="Torneos de robots" />
+            {lista.length === 0 && (
+              <p className="tenue">Aún no hay ningún club con torneos publicados.</p>
+            )}
+            <ul className="lista">
+              {lista.map((club) => (
+                <li key={club.id}>
+                  <Link to={`/clubes/${club.id}`} className="club-de-lista">
+                    <LogoClub url={club.logo_url} />
+                    <span className="nombre">{club.nombre}</span>
+                    {club.en_directo && <span className="marca-directo">En directo</span>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }}
+    </Carga>
   )
 }
