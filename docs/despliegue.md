@@ -11,8 +11,8 @@ Tres contenedores en el servidor de PiarApp: base de datos, API y frontal. Es un
 ## Primera vez
 
 ```bash
-git clone https://github.com/whitegollum/RobotsCerdos.git robots
-cd robots
+git clone https://github.com/whitegollum/RobotsCerdos.git
+cd RobotsCerdos
 cp .env.example .env
 openssl rand -hex 32
 ```
@@ -31,7 +31,7 @@ Edita `.env`:
 `ENTORNO`, `DATABASE_URL` y `PUBLIC_URL` no se usan aquí: Compose los calcula. Después:
 
 ```bash
-docker compose up -d --build --wait
+./deploy.sh
 ```
 
 En el `.env` de PiarApp, y volviendo a arrancarlo después:
@@ -48,16 +48,17 @@ La contraseña de la base de datos se fija la primera vez. Cambiarla después en
 
 ## Actualizar
 
-Haz antes una copia, porque las migraciones se aplican solas al arrancar:
-
 ```bash
-git pull
-docker compose up -d --build --wait
+./deploy.sh
 ```
+
+Trae `main`, construye las imágenes, guarda una copia de la base de datos en `../robots-copias` y arranca. Conserva las 10 últimas copias. Descarta los cambios hechos a mano en los archivos del repositorio, pero no toca `.env`.
+
+Si las imágenes no se construyen o la copia falla, sigue en marcha la versión anterior.
 
 ## Copias de seguridad
 
-Guardar una copia, fuera de la carpeta del proyecto:
+`deploy.sh` hace una en cada despliegue. Para guardar otra, fuera de la carpeta del proyecto:
 
 ```bash
 docker compose exec -T robots-db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > ../robots-$(date +%F).dump
@@ -67,10 +68,10 @@ Recuperarla. **Sustituye los datos actuales:**
 
 ```bash
 docker compose stop robots-api
-docker compose exec -T robots-db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --single-transaction' < ../robots-AAAA-MM-DD.dump
+docker compose exec -T robots-db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --single-transaction' < ../robots-copias/robots-AAAAMMDD-HHMMSS.dump
 docker compose up -d --wait
 ```
 
-Aún no hay copias automáticas.
+Aún no hay copias diarias automáticas.
 
 `docker compose down` conserva los datos. `docker compose down -v` **los borra**.

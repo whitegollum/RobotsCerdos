@@ -105,7 +105,34 @@ grep -q 'PIARAPP_CLIENT_SECRET' <<<"$salida" || { echo "$salida"; fallo "Producc
 bien "producción rechaza el secreto de ejemplo"
 
 sed -i "s/^PIARAPP_CLIENT_SECRET=.*/PIARAPP_CLIENT_SECRET=$(openssl rand -hex 32)/" .env
-"${produccion[@]}" up -d --build --wait --wait-timeout 180 || fallo "Producción no arranca"
+# Se despliega como en el servidor: un clon con su .env y el propio deploy.sh
+despliegue=$(mktemp -d)
+export ROBOTS_COPIAS="$despliegue/copias"
+cp -r . "$despliegue/origen"
+rm -rf "$despliegue/origen/.git"
+git -C "$despliegue/origen" init -q -b main
+git -C "$despliegue/origen" add -A
+git -C "$despliegue/origen" -c user.name=ci -c user.email=ci@example.org commit -qm prueba
+git clone -q "$despliegue/origen" "$despliegue/robots"
+bash "$despliegue/robots/deploy.sh" >/dev/null 2>&1 && fallo "deploy.sh sigue sin .env"
+cp .env "$despliegue/robots/.env"
+bash "$despliegue/robots/deploy.sh" || fallo "El primer despliegue falla"
+[ ! -e "$ROBOTS_COPIAS" ] || fallo "Hay una copia de una base que no existía"
+
+en_base() { "${produccion[@]}" exec -T robots-db sh -c 'psql -v ON_ERROR_STOP=1 -qtAU "$POSTGRES_USER" "$POSTGRES_DB"' <<<"$1"; }
+en_base "INSERT INTO clubes VALUES (77, 'Copiado', NULL, true, now())"
+bash "$despliegue/robots/deploy.sh" || fallo "El segundo despliegue falla"
+[ "$(en_base 'SELECT nombre FROM clubes WHERE id = 77')" = Copiado ] || fallo "Desplegar borra datos"
+copia=$(find "$ROBOTS_COPIAS" -name 'robots-*.dump')
+[ "$(wc -l <<<"$copia")" = 1 ] && [ -s "$copia" ] || fallo "deploy.sh no ha hecho la copia"
+
+# La restauración que explica docs/despliegue.md
+en_base "DELETE FROM clubes"
+"${produccion[@]}" stop robots-api
+"${produccion[@]}" exec -T robots-db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --single-transaction' <"$copia"
+"${produccion[@]}" up -d --wait
+[ "$(en_base 'SELECT nombre FROM clubes WHERE id = 77')" = Copiado ] || fallo "La copia no se puede recuperar"
+bien "deploy.sh despliega, conserva los datos y hace una copia que se recupera"
 docker ps --filter label=com.docker.compose.project=robots --format '{{.Names}} {{.Ports}}' | grep -- '->' && fallo "Producción publica puertos"
 en_proxy=$(docker network inspect "$RED_PROXY" --format '{{range .Containers}}{{.Name}} {{end}}')
 [ "$en_proxy" = "robots-robots-web-1 " ] || fallo "En la red del proxy hay de más: $en_proxy"
