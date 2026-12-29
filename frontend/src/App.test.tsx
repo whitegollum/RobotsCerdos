@@ -19,6 +19,7 @@ beforeEach(() => {
     'GET /api/auth/sesion': () => [200, { usuario: quien, piarapp_url: PIARAPP }],
     'GET /api/clubes/1': () => [200, { id: 1, nombre: 'Cerdos Voladores', logo_url: null }],
     'GET /api/clubes/4': () => [200, { id: 4, nombre: 'Club de ejemplo', logo_url: null }],
+    'GET /api/clubes/1/torneos/en-directo': () => [200, null],
     'POST /api/auth/salir': () => {
       quien = null
       return [204, null]
@@ -117,7 +118,7 @@ describe('zona del club', () => {
   it('quien administra ve la gestión y los enlaces a PiarApp', async () => {
     abrir('/clubes/1', ana)
     fireEvent.click(await screen.findByRole('link', { name: 'Gestionar' }))
-    await titulo('Gestión')
+    await titulo('Nuevo torneo')
     fireEvent.click(screen.getByText('Ana García'))
     expect(await enlace('Mi cuenta en PiarApp')).toBe(`${PIARAPP}/perfil`)
     expect(await enlace('Gestionar administradores')).toBe(`${PIARAPP}/clubes/1/miembros`)
@@ -161,8 +162,8 @@ describe('zona del club', () => {
 describe('elegir club', () => {
   it('con uno solo se va directo', async () => {
     abrir('/gestion', ana)
-    await titulo('Gestión')
-    expect(direccion()).toBe('/clubes/1/gestion')
+    await titulo('Nuevo torneo')
+    expect(direccion()).toBe('/clubes/1/gestion/torneo/nuevo')
   })
 
   it('con varios se elige', async () => {
@@ -181,7 +182,7 @@ describe('elegir club', () => {
 describe('salir y perder la sesión', () => {
   it('salir quita la gestión y avisa de que PiarApp sigue abierta', async () => {
     abrir('/clubes/1/gestion', ana)
-    await titulo('Gestión')
+    await titulo('Nuevo torneo')
     fireEvent.click(screen.getByText('Ana García'))
     fireEvent.click(screen.getByRole('button', { name: 'Salir' }))
     expect(await screen.findByText(/Tu sesión de PiarApp sigue abierta/)).toBeTruthy()
@@ -201,10 +202,12 @@ describe('salir y perder la sesión', () => {
 
   it('un 401 avisa sin perder la pantalla', async () => {
     abrir('/clubes/1/gestion', ana)
-    await titulo('Gestión')
+    await titulo('Nuevo torneo')
     respuestas['POST /api/clubes/1/algo'] = () => [401, { detail: 'Tu sesión ha terminado.' }]
     await expect(api.post('/clubes/1/algo')).rejects.toThrow('Tu sesión ha terminado.')
-    expect(await enlace('Volver a entrar')).toBe('/api/auth/entrar?volver=%2Fclubes%2F1%2Fgestion')
-    expect(screen.getByRole('heading', { name: 'Gestión' })).toBeTruthy()
+    expect(await enlace('Volver a entrar')).toBe(
+      '/api/auth/entrar?volver=%2Fclubes%2F1%2Fgestion%2Ftorneo%2Fnuevo',
+    )
+    expect(screen.getByRole('heading', { name: 'Nuevo torneo' })).toBeTruthy()
   })
 })

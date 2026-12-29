@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import type { SyntheticEvent } from 'react'
-import { Link } from 'react-router'
 import { ElegirFoto } from '../components/ElegirFoto'
 import { FichaRobot } from '../components/FichaRobot'
 import { FotoRobot } from '../components/FotoRobot'
@@ -39,9 +38,6 @@ export default function GestionRobots() {
 
   return (
     <section className="apartado">
-      <p>
-        <Link to="..">Volver a la gestión</Link>
-      </p>
       <h1 ref={titulo} tabIndex={-1}>
         Robots
       </h1>

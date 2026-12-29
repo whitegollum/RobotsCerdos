@@ -21,7 +21,7 @@ interface ErrorDeCampo {
 }
 
 // Los nombres de campo que ve la persona. Se amplía con cada formulario
-const CAMPOS: Record<string, string> = { nombre: 'Nombre' }
+const CAMPOS: Record<string, string> = { nombre: 'Nombre', nuevos: 'Robot nuevo' }
 
 // Pydantic explica los errores en inglés: se traducen por su tipo
 const MOTIVOS: Record<string, string> = {
@@ -37,8 +37,11 @@ export function mensajeDeError(cuerpo: unknown, estado: number): string {
   if (Array.isArray(detalle) && detalle.length > 0) {
     return (detalle as ErrorDeCampo[])
       .map(({ loc, type }) => {
-        const campo = String(loc.at(-1) ?? '')
-        return `${CAMPOS[campo] ?? campo}: ${MOTIVOS[type] ?? 'no es válido'}`
+        const ultimo = loc.at(-1) ?? ''
+        // En una lista, lo último es el lugar que ocupa
+        const campo = String(typeof ultimo === 'number' ? loc.at(-2) : ultimo)
+        const lugar = typeof ultimo === 'number' ? ` ${ultimo + 1}` : ''
+        return `${CAMPOS[campo] ?? campo}${lugar}: ${MOTIVOS[type] ?? 'no es válido'}`
       })
       .join('. ')
   }

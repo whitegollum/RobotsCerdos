@@ -1,10 +1,9 @@
-import { lazy, Suspense } from 'react'
-import { Outlet, Route, Routes } from 'react-router'
+import { lazy } from 'react'
+import { Route, Routes } from 'react-router'
 import { Marco } from './components/Marco'
+import { MenuGestion } from './components/MenuGestion'
 import { SoloAdmin } from './components/SoloAdmin'
-import { Cargando } from './components/ui'
 import { AvisosProvider } from './lib/avisos'
-import { useClub } from './lib/club'
 import { SesionProvider } from './lib/sesion'
 import Entrar from './pages/Entrar'
 import Gestion from './pages/Gestion'
@@ -15,15 +14,10 @@ import Robots from './pages/Robots'
 import ZonaClub from './pages/ZonaClub'
 
 const GestionClub = lazy(() => import('./pages/GestionClub'))
+const GestionFinalizados = lazy(() => import('./pages/GestionFinalizados'))
 const GestionRobots = lazy(() => import('./pages/GestionRobots'))
-
-function CargaDiferida() {
-  return (
-    <Suspense fallback={<Cargando />}>
-      <Outlet context={useClub()} />
-    </Suspense>
-  )
-}
+const GestionTorneo = lazy(() => import('./pages/GestionTorneo'))
+const NuevoTorneo = lazy(() => import('./pages/NuevoTorneo'))
 
 export default function App() {
   return (
@@ -38,8 +32,11 @@ export default function App() {
               <Route index element={<InicioClub />} />
               <Route path="robots" element={<Robots />} />
               <Route path="gestion" element={<SoloAdmin />}>
-                <Route element={<CargaDiferida />}>
+                <Route element={<MenuGestion />}>
                   <Route index element={<GestionClub />} />
+                  <Route path="torneo" element={<GestionTorneo />} />
+                  <Route path="torneo/nuevo" element={<NuevoTorneo />} />
+                  <Route path="torneos" element={<GestionFinalizados />} />
                   <Route path="robots" element={<GestionRobots />} />
                 </Route>
               </Route>

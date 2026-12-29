@@ -7,6 +7,8 @@ export interface Recurso<T> {
   error: ApiError | undefined
   cargando: boolean
   recargar: () => void
+  /** Para lo que devuelve una operación: ahorra volver a pedirlo. No llamar mientras carga. */
+  poner: (datos: T) => void
 }
 
 interface Resultado<T> {
@@ -48,6 +50,13 @@ export function useApi<T>(ruta: string): Recurso<T> {
     setIntento((n) => n + 1)
   }, [])
 
+  const poner = useCallback(
+    (datos: T) => {
+      setResultado({ ruta, intento, datos })
+    },
+    [ruta, intento],
+  )
+
   const deEstaRuta = resultado?.ruta === ruta ? resultado : undefined
   const cargando = deEstaRuta?.intento !== intento
   return {
@@ -55,5 +64,6 @@ export function useApi<T>(ruta: string): Recurso<T> {
     error: cargando ? undefined : deEstaRuta.error,
     cargando,
     recargar,
+    poner,
   }
 }
