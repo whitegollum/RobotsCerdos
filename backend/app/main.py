@@ -20,6 +20,7 @@ logging.getLogger("uvicorn.access").addFilter(SinParametros())
 @asynccontextmanager
 async def arranque(_: FastAPI) -> AsyncIterator[None]:
     foto_service.comprobar_carpeta()
+    foto_service.completar_minis()
     yield
 
 

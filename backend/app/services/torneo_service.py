@@ -273,9 +273,9 @@ def _participantes(db: Session, torneo_id: int) -> list[ParticipanteResponse]:
         .order_by(Participante.id)
     )
     return [
-        ParticipanteResponse(id=id_, nombre=guardado, foto_url=foto_guardada)
+        ParticipanteResponse(id=id_, nombre=guardado, foto_url=foto_guardada, foto_mini_url=foto_guardada)
         if guardado is not None
-        else ParticipanteResponse(id=id_, nombre=nombre, foto_url=foto)
+        else ParticipanteResponse(id=id_, nombre=nombre, foto_url=foto, foto_mini_url=foto)
         for id_, guardado, foto_guardada, nombre, foto in filas
     ]
 

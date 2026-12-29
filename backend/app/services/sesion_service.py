@@ -62,7 +62,7 @@ def obtener(db: Session, token: str) -> Sesion | None:
 
 def usuario(db: Session, sesion: Sesion) -> UsuarioDeSesion:
     clubes = []
-    for club in club_service.visibles(db):
+    for club in club_service.visibles(db, [c.club_id for c in sesion.clubes]):
         rol = Rol.ADMINISTRADOR if sesion.es_superadmin else sesion.rol_en(club.id)
         if rol:
             clubes.append(ClubDeSesion(club_id=club.id, nombre=club.nombre, rol=rol))

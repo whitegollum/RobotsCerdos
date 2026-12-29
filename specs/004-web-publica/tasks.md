@@ -4,10 +4,10 @@
 
 ## A. API
 
-- [ ] **T401** `GET /api/clubes`: pruebas y código. Actividad, orden, clubes ocultos y límite (RF-413)
-- [ ] **T402** Renovar la copia de los clubes en segundo plano, con pruebas de PiarApp lento y caído
-- [ ] **T403** Fotos pequeñas: crear, eliminar, completar al arrancar y `foto_mini_url`
-- [ ] **T404** Campos exactos de las respuestas públicas (RF-408) y tipos del frontal
+- [x] **T401** `GET /api/clubes`: pruebas y código. Actividad, orden, clubes ocultos y límite (RF-413)
+- [x] **T402** Renovar la copia de los clubes en segundo plano, con pruebas de PiarApp lento y caído
+- [x] **T403** Fotos pequeñas: crear, eliminar, completar al arrancar y `foto_mini_url`
+- [x] **T404** Campos exactos de las respuestas públicas (RF-408) y tipos del frontal
 
 **Control:** `pytest` en verde.
 

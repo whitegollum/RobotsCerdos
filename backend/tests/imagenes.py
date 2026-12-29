@@ -1,6 +1,7 @@
 """Fotos de prueba, hechas al momento."""
 
 import io
+from pathlib import Path
 
 from PIL import Image
 
@@ -20,6 +21,14 @@ def bytes_de(imagen: Image.Image, formato: str = "JPEG", **opciones: object) -> 
     salida = io.BytesIO()
     imagen.save(salida, formato, **opciones)
     return salida.getvalue()
+
+
+def guardadas(carpeta: Path) -> set[str]:
+    """Las fotos de la carpeta, tras comprobar que cada una tiene su versión pequeña y no sobra nada."""
+    archivos = {f.name for f in carpeta.iterdir()}
+    originales = {a for a in archivos if "-mini" not in a}
+    assert archivos == originales | {a.replace(".webp", "-mini.webp") for a in originales}
+    return originales
 
 
 def abrir(contenido: bytes) -> Image.Image:

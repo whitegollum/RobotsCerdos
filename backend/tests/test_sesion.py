@@ -160,3 +160,15 @@ def test_dos_peticiones_simultaneas_no_usan_el_rol_antiguo(
         with SessionLocal() as db:
             db.execute(delete(Sesion))
             db.commit()
+
+
+async def test_un_club_recien_creado_se_ve_al_entrar(
+    usuario: Consulta, cliente: AsyncClient, entrar_como: EntrarComo, piarapp: PiarAppSimulado, hora: Reloj
+) -> None:
+    assert await usuario() == INICIAL
+    hora.avanzar(minutes=2)
+    piarapp.clubes.append({"club_id": 9, "nombre": "Nuevo", "logo_url": None})
+    piarapp.personas[12]["clubes"].append({"club_id": 9, "rol": "administrador"})
+    # La copia de los clubes aún es reciente, pero no lo tiene
+    entrar_como(12)
+    assert await usuario() == INICIAL | {9: "administrador"}

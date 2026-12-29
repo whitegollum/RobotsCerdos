@@ -14,7 +14,7 @@ from app.errores import Conflicto, ErrorDeDominio, NoEncontrado, ReglaIncumplida
 from app.models import Participante, Robot, Torneo
 from app.schemas.torneo import TorneoCreate, TorneoMarcar, TorneoResponse
 from app.services import cuadro, robot_service, torneo_service
-from tests.imagenes import bytes_de, cuadrantes
+from tests.imagenes import bytes_de, cuadrantes, guardadas
 
 QUIEN = 12
 NOMBRES = ["Uno", "Dos", "Tres", "Cuatro"]
@@ -261,8 +261,8 @@ def test_la_foto_no_se_elimina_mientras_se_copia_al_historico(
     (guardada,) = [p.foto_url for p in leer(club_real, torneo.id).participantes if p.nombre == "Uno"]
     assert guardada
     # La del histórico y la nueva de la ficha
-    assert guardada.rpartition("/")[2] in {f.name for f in fotos.iterdir()}
-    assert len(list(fotos.iterdir())) == 2
+    assert guardada.rpartition("/")[2] in guardadas(fotos)
+    assert len(guardadas(fotos)) == 2
 
 
 def test_un_robot_elegido_no_se_borra_antes_de_entrar(

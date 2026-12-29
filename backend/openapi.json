@@ -201,6 +201,55 @@
         }
       }
     },
+    "/api/clubes": {
+      "get": {
+        "tags": [
+          "Clubes"
+        ],
+        "summary": "Listar Clubes",
+        "operationId": "listar_clubes_api_clubes_get",
+        "parameters": [
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limite"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClubConActividad"
+                  },
+                  "title": "Response Listar Clubes Api Clubes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/clubes/{club_id}": {
       "get": {
         "tags": [
@@ -1045,6 +1094,41 @@
   },
   "components": {
     "schemas": {
+      "ClubConActividad": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Url"
+          },
+          "en_directo": {
+            "type": "boolean",
+            "title": "En Directo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "logo_url",
+          "en_directo"
+        ],
+        "title": "ClubConActividad"
+      },
       "ClubDeSesion": {
         "properties": {
           "club_id": {
@@ -1218,13 +1302,25 @@
               }
             ],
             "title": "Foto Url"
+          },
+          "foto_mini_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Foto Mini Url"
           }
         },
         "type": "object",
         "required": [
           "id",
           "nombre",
-          "foto_url"
+          "foto_url",
+          "foto_mini_url"
         ],
         "title": "ParticipanteResponse"
       },
@@ -1261,13 +1357,25 @@
               }
             ],
             "title": "Foto Url"
+          },
+          "foto_mini_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Foto Mini Url"
           }
         },
         "type": "object",
         "required": [
           "id",
           "nombre",
-          "foto_url"
+          "foto_url",
+          "foto_mini_url"
         ],
         "title": "RobotResponse"
       },

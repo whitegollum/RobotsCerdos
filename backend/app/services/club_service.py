@@ -1,15 +1,18 @@
 """Copia local de los clubes de PiarApp (ORG-11)."""
 
 import logging
+from collections.abc import Collection
 from datetime import datetime, timedelta
-from threading import Lock
+from threading import Lock, Thread
 
-from sqlalchemy import func, select
+from sqlalchemy import exists, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.database.sesion import SessionLocal
 from app.errores import NoEncontrado, PiarAppNoDisponible
-from app.models import Club
+from app.models import Club, EstadoTorneo, Robot, Torneo
+from app.schemas.club import ClubConActividad
 from app.services import piarapp
 from app.utils import reloj
 
@@ -25,7 +28,7 @@ _ultimo_intento: datetime | None = None
 
 def obtener(db: Session, club_id: int) -> Club:
     club = db.get(Club, club_id)
-    renovar_si_hace_falta(db, urgente=club is None)
+    _renovar_si_hace_falta(db, urgente=club is None)
     club = db.get(Club, club_id, populate_existing=True)
     if club and club.visible:
         return club
@@ -35,29 +38,66 @@ def obtener(db: Session, club_id: int) -> Club:
     raise NoEncontrado("No encontramos este club")
 
 
-def visibles(db: Session) -> list[Club]:
-    renovar_si_hace_falta(db)
+def con_actividad(db: Session, limite: int) -> list[ClubConActividad]:
+    """Los clubes con algún robot o torneo. Los demás no se publican (RF-413)."""
+    _renovar_si_hace_falta(db)
+    en_directo = exists().where(Torneo.club_id == Club.id, Torneo.estado == EstadoTorneo.EN_DIRECTO)
+    activo = or_(exists().where(Robot.club_id == Club.id), exists().where(Torneo.club_id == Club.id))
+    filas = db.execute(
+        select(Club, en_directo.label("en_directo"))
+        .where(Club.visible, activo)
+        .order_by(en_directo.desc(), Club.nombre, Club.id)
+        .limit(limite)
+    )
+    return [
+        ClubConActividad(id=club.id, nombre=club.nombre, logo_url=club.logo_url, en_directo=directo)
+        for club, directo in filas
+    ]
+
+
+def visibles(db: Session, propios: Collection[int] = ()) -> list[Club]:
+    """Los de «propios» son de quien pregunta: si alguno aún no está en la copia, se espera a tenerlo."""
+    copiados = db.scalars(select(Club.id).where(Club.id.in_(propios))).all()
+    _renovar_si_hace_falta(db, urgente=len(copiados) < len(set(propios)))
     return list(db.scalars(select(Club).where(Club.visible).order_by(Club.nombre, Club.id)))
 
 
-def renovar_si_hace_falta(db: Session, urgente: bool = False) -> None:
-    """Si es urgente, no basta con que la copia sea reciente y se espera a quien la esté renovando."""
-    if not urgente and _es_reciente(db):
-        return
-    if not _renovando.acquire(blocking=urgente):
+def _renovar_si_hace_falta(db: Session, urgente: bool = False) -> None:
+    """Solo se espera a PiarApp si es urgente. Si no, sirve la copia y se renueva aparte: lo público no
+    se detiene aunque PiarApp esté caído."""
+    if urgente:
+        with _renovando:
+            _renovar(db)
+    elif not _es_reciente(db) and _toca_intentarlo():
+        _en_segundo_plano()
+
+
+def _en_segundo_plano() -> None:
+    Thread(target=_renovar_aparte, name="renovar-clubes", daemon=True).start()
+
+
+def _renovar_aparte() -> None:
+    if not _renovando.acquire(blocking=False):
         return
     try:
-        _renovar(db)
+        with SessionLocal() as db:
+            _renovar(db)
+    except Exception:
+        # Es la frontera del hilo: nadie más lo anotaría
+        logger.exception("No se ha podido renovar la copia de los clubes")
     finally:
         _renovando.release()
 
 
+def _toca_intentarlo() -> bool:
+    return _ultimo_intento is None or reloj.ahora() - _ultimo_intento >= ESPERA_ENTRE_INTENTOS
+
+
 def _renovar(db: Session) -> None:
     global _ultimo_intento
-    ahora = reloj.ahora()
-    if _ultimo_intento and ahora - _ultimo_intento < ESPERA_ENTRE_INTENTOS:
+    if not _toca_intentarlo():
         return
-    _ultimo_intento = ahora
+    _ultimo_intento = ahora = reloj.ahora()
     try:
         recibidos = {c.club_id: c for c in piarapp.clubes()}
     except PiarAppNoDisponible:

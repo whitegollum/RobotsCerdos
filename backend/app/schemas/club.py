@@ -7,3 +7,7 @@ class ClubResponse(BaseModel):
     id: int
     nombre: str
     logo_url: str | None
+
+
+class ClubConActividad(ClubResponse):
+    en_directo: bool

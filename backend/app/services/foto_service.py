@@ -14,19 +14,23 @@ from PIL import Image, ImageCms, ImageOps, UnidentifiedImageError
 
 from app.config import settings
 from app.errores import NoEncontrado, ReglaIncumplida
+from app.utils import fotos
 
 logger = logging.getLogger(__name__)
 
 PESO_MAXIMO = 10 * 1024 * 1024
 PIXELES_MAXIMOS = 70_000_000
 LADO_MAXIMO = 1024
+# Para el cuadro y las listas: con mala cobertura, varias grandes a la vez tardarían demasiado (CE-401)
+LADO_MINI = 384
 
 DEMASIADO_PESO = "La foto pesa más de 10 MB. Elige una más pequeña."
 NO_ES_FOTO = "Este archivo no es una foto JPEG, PNG o WebP"
 
 # Con JPEG también se abren las que llevan otra imagen dentro (MPO), habituales en los móviles
 _FORMATOS = ("JPEG", "PNG", "WEBP")
-_NOMBRE = re.compile(r"[0-9a-f]{32}\.webp")
+_ORIGINAL = re.compile(r"[0-9a-f]{32}\.webp")
+_NOMBRE = re.compile(r"[0-9a-f]{32}(-mini)?\.webp")
 # Abrir una foto grande ocupa cientos de megas: de una en una
 _una_cada_vez = Lock()
 
@@ -50,15 +54,12 @@ def preparar(original: bytes) -> bytes:
 
 
 def guardar(foto: bytes) -> str:
-    """Guarda una foto ya preparada y devuelve su nombre."""
+    """Guarda una foto ya preparada, con su versión pequeña, y devuelve su nombre."""
     nombre = f"{secrets.token_hex(16)}.webp"
-    ruta = settings.carpeta_fotos / nombre
     completa = False
     try:
-        with ruta.open("xb") as archivo:
-            archivo.write(foto)
-            archivo.flush()
-            os.fsync(archivo.fileno())
+        _escribir(nombre, foto)
+        _escribir(fotos.mini(nombre), _reducir(foto))
         completa = True
     finally:
         if not completa:
@@ -68,10 +69,11 @@ def guardar(foto: bytes) -> str:
 
 def eliminar(nombre: str) -> None:
     """Si no se puede, se anota: lo peor que queda es un archivo que nadie usa."""
-    try:
-        (settings.carpeta_fotos / nombre).unlink(missing_ok=True)
-    except OSError:
-        logger.exception("No se ha podido eliminar la foto %s", nombre)
+    for archivo in (nombre, fotos.mini(nombre)):
+        try:
+            (settings.carpeta_fotos / archivo).unlink(missing_ok=True)
+        except OSError:
+            logger.exception("No se ha podido eliminar la foto %s", archivo)
 
 
 def ruta_de(nombre: str) -> Path:
@@ -88,6 +90,46 @@ def comprobar_carpeta() -> None:
         pass
 
 
+def completar_minis() -> None:
+    """Crea las versiones pequeñas que falten: de fotos anteriores a ellas o de una copia restaurada."""
+    for ruta in sorted(settings.carpeta_fotos.glob("*.webp")):
+        mini = fotos.mini(ruta.name)
+        if not _ORIGINAL.fullmatch(ruta.name) or (settings.carpeta_fotos / mini).exists():
+            continue
+        try:
+            _escribir(mini, _reducir(ruta.read_bytes()))
+        except (OSError, SyntaxError, ValueError):
+            # Una foto dañada no debe impedir que arranque la web
+            logger.exception("No se ha podido reducir la foto %s", ruta.name)
+        else:
+            logger.info("Creada la versión pequeña de la foto %s", ruta.name)
+
+
+def _escribir(nombre: str, contenido: bytes) -> None:
+    """Con su nombre definitivo solo cuando está completa: un corte a mitad no deja una foto rota."""
+    provisional = settings.carpeta_fotos / f"{nombre}.tmp"
+    try:
+        with provisional.open("wb") as archivo:
+            archivo.write(contenido)
+            archivo.flush()
+            os.fsync(archivo.fileno())
+        provisional.replace(settings.carpeta_fotos / nombre)
+    finally:
+        provisional.unlink(missing_ok=True)
+
+
+def _reducir(foto: bytes) -> bytes:
+    with Image.open(io.BytesIO(foto), formats=("WEBP",)) as imagen:
+        imagen.thumbnail((LADO_MINI, LADO_MINI), Image.Resampling.LANCZOS)
+        return _a_webp(imagen)
+
+
+def _a_webp(imagen: Image.Image) -> bytes:
+    salida = io.BytesIO()
+    imagen.save(salida, "WEBP", quality=82)
+    return salida.getvalue()
+
+
 def _rehacer(imagen: Image.Image) -> bytes:
     # Un JPEG se puede abrir ya reducido, con mucha menos memoria. En los demás no hace nada
     imagen.draft("RGB", (LADO_MAXIMO, LADO_MAXIMO))
@@ -95,10 +137,7 @@ def _rehacer(imagen: Image.Image) -> bytes:
     if nueva.mode not in {"RGB", "RGBA", "CMYK"}:
         nueva = nueva.convert("RGBA" if nueva.has_transparency_data else "RGB")
     nueva.thumbnail((LADO_MAXIMO, LADO_MAXIMO), Image.Resampling.LANCZOS)
-    nueva = _a_srgb(nueva)
-    salida = io.BytesIO()
-    nueva.save(salida, "WEBP", quality=82)
-    return salida.getvalue()
+    return _a_webp(_a_srgb(nueva))
 
 
 def _a_srgb(imagen: Image.Image) -> Image.Image:

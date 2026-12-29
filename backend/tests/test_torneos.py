@@ -9,7 +9,7 @@ from httpx import AsyncClient
 
 from app.services import robot_service
 from tests.conftest import EntrarComo, Reloj
-from tests.imagenes import bytes_de, cuadrantes
+from tests.imagenes import bytes_de, cuadrantes, guardadas
 from tests.piarapp_simulado import PiarAppSimulado
 
 VISITANTE, ANA, LUIS, MARTA, PABLO, EVA = None, 12, 13, 14, 15, 16
@@ -564,7 +564,7 @@ async def test_las_fotos_se_eliminan_cuando_no_las_usa_nadie(
     """RF-210"""
 
     def archivos() -> set[str]:
-        return {f"/uploads/robots/{f.name}" for f in fotos.iterdir()}
+        return {f"/uploads/robots/{f}" for f in guardadas(fotos)}
 
     entrar_como(ANA)
     uno = await crear(cliente, 3)
@@ -595,3 +595,32 @@ async def test_borrar_un_torneo_no_quita_la_foto_a_la_ficha(
     await finalizar(cliente, torneo)
     assert (await cliente.delete(f"{TORNEOS}/{torneo['id']}")).status_code == 204
     assert (await cliente.get(foto)).status_code == 200
+
+
+async def test_lo_publico_no_dice_quien_gestiona(cliente: AsyncClient, entrar_como: EntrarComo) -> None:
+    """RF-408: justo estos campos. Uno nuevo hay que decidir si puede ser público."""
+    entrar_como(ANA)
+    torneo = await crear(cliente, 3)
+    entrar_como(VISITANTE)
+    recibido = (await cliente.get(f"{TORNEOS}/en-directo")).json()
+    assert recibido == torneo
+    assert set(recibido) == {
+        "id",
+        "nombre",
+        "estado",
+        "version",
+        "fecha_creacion",
+        "fecha_finalizacion",
+        "participantes",
+        "combates",
+        "siguiente",
+        "campeon_id",
+        "disputados",
+        "total",
+    }
+    assert set(recibido["participantes"][0]) == {"id", "nombre", "foto_url", "foto_mini_url"}
+    entrar_como(ANA)
+    await finalizar(cliente, torneo)
+    entrar_como(VISITANTE)
+    (resumen,) = (await cliente.get(TORNEOS)).json()
+    assert set(resumen) == {"id", "nombre", "fecha_creacion", "fecha_finalizacion", "campeon"}
