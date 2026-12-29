@@ -1,12 +1,14 @@
 import logging
+from collections.abc import Collection, Sequence
 
 from psycopg.errors import UniqueViolation
-from sqlalchemy import func, select
+from sqlalchemy import exists, func, or_, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.errores import Conflicto, NoEncontrado, ReglaIncumplida
-from app.models import Robot
+from app.models import EstadoTorneo, Participante, Robot, Torneo
 from app.schemas.robot import RobotCreate, RobotUpdate
 from app.services import club_service, foto_service
 from app.utils import nombres, reloj
@@ -15,6 +17,8 @@ logger = logging.getLogger(__name__)
 
 # La lista se devuelve entera: este es su límite (API-9, D-11)
 MAXIMO_POR_CLUB = 500
+
+_YA_NO_ESTA = "Alguno de los robots elegidos ya no existe. Revisa la lista."
 
 
 def listar(db: Session, club_id: int) -> list[Robot]:
@@ -66,18 +70,86 @@ def cambiar_foto(db: Session, club_id: int, robot_id: int, original: bytes) -> R
         if not en_uso:
             foto_service.eliminar(nueva)
     if anterior:
-        foto_service.eliminar(anterior)
+        retirar_foto(db, anterior)
     return robot
 
 
 def borrar(db: Session, club_id: int, robot_id: int, usuario_id: int) -> None:
     robot = obtener(db, club_id, robot_id, bloquear=True)
+    # Con la fila bloqueada: un torneo que lo estuviera sorteando ya ha terminado de guardarse
+    if db.scalar(
+        select(Participante.id)
+        .join(Torneo, Torneo.id == Participante.torneo_id)
+        .where(Participante.robot_id == robot_id, Torneo.estado == EstadoTorneo.EN_DIRECTO)
+    ):
+        raise ReglaIncumplida(
+            f"«{robot.nombre}» compite en el torneo en directo. Podrás borrarlo cuando termine."
+        )
     foto = robot.foto
     db.delete(robot)
     db.commit()
     logger.info("El usuario %s ha borrado el robot %s del club %s", usuario_id, robot_id, club_id)
     if foto:
+        retirar_foto(db, foto)
+
+
+def retirar_foto(db: Session, foto: str) -> None:
+    """Elimina el archivo si ya no lo usa ninguna ficha ni ningún torneo (RF-210)."""
+    en_uso = or_(exists().where(Robot.foto == foto), exists().where(Participante.foto == foto))
+    if not db.scalar(select(en_uso)):
         foto_service.eliminar(foto)
+
+
+def reunir(
+    db: Session, club_id: int, ids: Collection[int], nuevos: Sequence[str], *, minimo: int, maximo: int
+) -> list[Robot]:
+    """Los robots de un torneo, sin repetir y bloqueados para que no se borren.
+
+    Crea las fichas que falten, sin commit: lo hace quien llama.
+    """
+    por_clave = {nombres.clave(n): n for n in reversed(nuevos)}
+    existentes = select(Robot.nombre_clave, Robot.id).where(Robot.club_id == club_id)
+    todas = {clave: id_ for clave, id_ in db.execute(existentes)}
+    elegidos = set(ids) | {todas[c] for c in por_clave if c in todas}
+    faltan = {clave: nombre for clave, nombre in por_clave.items() if clave not in todas}
+    cuantos = len(elegidos) + len(faltan)
+    if not minimo <= cuantos <= maximo:
+        raise ReglaIncumplida(f"Un torneo necesita entre {minimo} y {maximo} robots. Has elegido {cuantos}.")
+    if len(todas) + len(faltan) > MAXIMO_POR_CLUB:
+        raise ReglaIncumplida(f"Un club puede tener {MAXIMO_POR_CLUB} robots como mucho")
+    if not elegidos <= set(todas.values()):
+        raise NoEncontrado(_YA_NO_ESTA)
+
+    if faltan:
+        ahora = reloj.ahora()
+        db.execute(
+            insert(Robot)
+            .values(
+                [
+                    {
+                        "club_id": club_id,
+                        "nombre": nombre,
+                        "nombre_clave": clave,
+                        "fecha_creacion": ahora,
+                        "fecha_actualizacion": ahora,
+                    }
+                    for clave, nombre in faltan.items()
+                ]
+            )
+            # Si alguien acaba de crear esa ficha, se usa la suya
+            .on_conflict_do_nothing(index_elements=[Robot.club_id, Robot.nombre_clave])
+        )
+    robots = list(
+        db.scalars(
+            select(Robot)
+            .where(Robot.club_id == club_id, or_(Robot.id.in_(elegidos), Robot.nombre_clave.in_(faltan)))
+            .order_by(Robot.id)
+            .with_for_update(read=True, key_share=True)
+        )
+    )
+    if len(robots) != cuantos:
+        raise NoEncontrado(_YA_NO_ESTA)
+    return robots
 
 
 def _guardar_con_nombre(db: Session, robot: Robot, nombre: str) -> None:

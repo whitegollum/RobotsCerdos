@@ -24,6 +24,9 @@ PUBLICAS = {
     "POST /api/auth/salir",
     "GET /api/clubes/{club_id}",
     "GET /api/clubes/{club_id}/robots",
+    "GET /api/clubes/{club_id}/torneos",
+    "GET /api/clubes/{club_id}/torneos/en-directo",
+    "GET /api/clubes/{club_id}/torneos/{torneo_id}",
     "GET /uploads/robots/{archivo}",
 }
 

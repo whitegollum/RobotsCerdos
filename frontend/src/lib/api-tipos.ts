@@ -159,6 +159,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/clubes/{club_id}/torneos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar Finalizados */
+        get: operations["listar_finalizados_api_clubes__club_id__torneos_get"];
+        put?: never;
+        /** Crear Torneo */
+        post: operations["crear_torneo_api_clubes__club_id__torneos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/clubes/{club_id}/torneos/en-directo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Obtener En Directo */
+        get: operations["obtener_en_directo_api_clubes__club_id__torneos_en_directo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/clubes/{club_id}/torneos/nombre-libre": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Proponer Nombre */
+        get: operations["proponer_nombre_api_clubes__club_id__torneos_nombre_libre_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/clubes/{club_id}/torneos/{torneo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Obtener Torneo */
+        get: operations["obtener_torneo_api_clubes__club_id__torneos__torneo_id__get"];
+        put?: never;
+        post?: never;
+        /** Borrar Torneo */
+        delete: operations["borrar_torneo_api_clubes__club_id__torneos__torneo_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/clubes/{club_id}/torneos/{torneo_id}/marcar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marcar Ganador */
+        post: operations["marcar_ganador_api_clubes__club_id__torneos__torneo_id__marcar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/clubes/{club_id}/torneos/{torneo_id}/finalizar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finalizar Torneo */
+        post: operations["finalizar_torneo_api_clubes__club_id__torneos__torneo_id__finalizar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/uploads/robots/{archivo}": {
         parameters: {
             query?: never;
@@ -197,10 +301,46 @@ export interface components {
             /** Logo Url */
             logo_url: string | null;
         };
+        /** CombateResponse */
+        CombateResponse: {
+            /** Ronda */
+            ronda: number;
+            /** Posicion */
+            posicion: number;
+            /** Rival 1 Id */
+            rival_1_id: number | null;
+            /** Rival 2 Id */
+            rival_2_id: number | null;
+            /** Ganador Id */
+            ganador_id: number | null;
+            /** Es Pase */
+            es_pase: boolean;
+            /** Se Perderian */
+            se_perderian: components["schemas"]["Sitio"][];
+        };
+        /**
+         * EstadoTorneo
+         * @enum {string}
+         */
+        EstadoTorneo: "en_directo" | "finalizado";
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** NombreLibre */
+        NombreLibre: {
+            /** Nombre */
+            nombre: string;
+        };
+        /** ParticipanteResponse */
+        ParticipanteResponse: {
+            /** Id */
+            id: number;
+            /** Nombre */
+            nombre: string;
+            /** Foto Url */
+            foto_url: string | null;
         };
         /** RobotCreate */
         RobotCreate: {
@@ -247,6 +387,98 @@ export interface components {
             usuario: components["schemas"]["UsuarioDeSesion"] | null;
             /** Piarapp Url */
             piarapp_url: string;
+        };
+        /** Sitio */
+        Sitio: {
+            /** Ronda */
+            ronda: number;
+            /** Posicion */
+            posicion: number;
+        };
+        /** TorneoCreate */
+        TorneoCreate: {
+            /** Nombre */
+            nombre?: string | null;
+            /**
+             * Robot Ids
+             * @default []
+             */
+            robot_ids: number[];
+            /**
+             * Nuevos
+             * @default []
+             */
+            nuevos: string[];
+            /** Finalizar Id */
+            finalizar_id?: number | null;
+        };
+        /** TorneoFinalizar */
+        TorneoFinalizar: {
+            /** Version */
+            version: number;
+        };
+        /** TorneoMarcar */
+        TorneoMarcar: {
+            /** Ronda */
+            ronda: number;
+            /** Posicion */
+            posicion: number;
+            /** Ganador Id */
+            ganador_id: number;
+            /** Version */
+            version: number;
+            /**
+             * Confirmado
+             * @default false
+             */
+            confirmado: boolean;
+        };
+        /** TorneoResponse */
+        TorneoResponse: {
+            /** Id */
+            id: number;
+            /** Nombre */
+            nombre: string;
+            estado: components["schemas"]["EstadoTorneo"];
+            /** Version */
+            version: number;
+            /**
+             * Fecha Creacion
+             * Format: date-time
+             */
+            fecha_creacion: string;
+            /** Fecha Finalizacion */
+            fecha_finalizacion: string | null;
+            /** Participantes */
+            participantes: components["schemas"]["ParticipanteResponse"][];
+            /** Combates */
+            combates: components["schemas"]["CombateResponse"][];
+            siguiente: components["schemas"]["Sitio"] | null;
+            /** Campeon Id */
+            campeon_id: number | null;
+            /** Disputados */
+            disputados: number;
+            /** Total */
+            total: number;
+        };
+        /** TorneoResumen */
+        TorneoResumen: {
+            /** Id */
+            id: number;
+            /** Nombre */
+            nombre: string;
+            /**
+             * Fecha Creacion
+             * Format: date-time
+             */
+            fecha_creacion: string;
+            /**
+             * Fecha Finalizacion
+             * Format: date-time
+             */
+            fecha_finalizacion: string;
+            /** Campeon */
+            campeon: string | null;
         };
         /** UsuarioDeSesion */
         UsuarioDeSesion: {
@@ -612,6 +844,273 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RobotResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_finalizados_api_clubes__club_id__torneos_get: {
+        parameters: {
+            query?: {
+                limite?: number;
+                antes_de?: number | null;
+            };
+            header?: never;
+            path: {
+                club_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TorneoResumen"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crear_torneo_api_clubes__club_id__torneos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TorneoCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TorneoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    obtener_en_directo_api_clubes__club_id__torneos_en_directo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TorneoResponse"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    proponer_nombre_api_clubes__club_id__torneos_nombre_libre_get: {
+        parameters: {
+            query?: {
+                nombre?: string | null;
+            };
+            header?: never;
+            path: {
+                club_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NombreLibre"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    obtener_torneo_api_clubes__club_id__torneos__torneo_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: number;
+                torneo_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TorneoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    borrar_torneo_api_clubes__club_id__torneos__torneo_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: number;
+                torneo_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    marcar_ganador_api_clubes__club_id__torneos__torneo_id__marcar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: number;
+                torneo_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TorneoMarcar"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TorneoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    finalizar_torneo_api_clubes__club_id__torneos__torneo_id__finalizar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: number;
+                torneo_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TorneoFinalizar"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TorneoResponse"];
                 };
             };
             /** @description Validation Error */

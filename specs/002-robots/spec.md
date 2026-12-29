@@ -1,6 +1,6 @@
 # 002 · Robots
 
-> **Estado:** aprobada · **Fecha:** 2026-12-29 · **Aprobada:** 2026-12-29 · **Depende de:** 001 · [plan](plan.md) · [tareas](tasks.md)
+> **Estado:** construida · **Fecha:** 2026-12-29 · **Aprobada:** 2026-12-29 · **Depende de:** 001 · [plan](plan.md) · [tareas](tasks.md)
 
 ## Por qué
 

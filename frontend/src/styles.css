@@ -327,6 +327,7 @@ label.boton:has(:disabled) {
 
 .apartado {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
@@ -338,7 +339,8 @@ label.boton:has(:disabled) {
   font-weight: 700;
 }
 
-.campo input {
+.campo input,
+.campo textarea {
   width: 100%;
   min-height: 48px;
   padding: 8px 12px;
@@ -467,6 +469,247 @@ dialog form {
 
 .ficha-foto .foto {
   width: min(100%, 240px);
+}
+
+.apartados {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+
+.apartados a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  color: var(--tenue);
+  border-bottom: 3px solid transparent;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.apartados a[aria-current] {
+  color: inherit;
+  border-color: var(--ambar);
+}
+
+/* El contorno del foco no cabe fuera: la lista se desplaza */
+.apartados a:focus-visible {
+  outline-offset: -3px;
+}
+
+.titulo-torneo {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.titulo-torneo h1 {
+  overflow-wrap: anywhere;
+}
+
+.barra {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  padding: 8px 0;
+  background: var(--fondo);
+}
+
+.boton-barra {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  overflow: hidden;
+  background: var(--panel);
+  color: inherit;
+  border: 1px solid var(--ambar);
+  border-radius: var(--radio-boton);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.boton-barra {
+  cursor: pointer;
+}
+
+.barra-pie {
+  position: sticky;
+  z-index: 5;
+  bottom: 0;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 12px 0;
+  background: var(--fondo);
+  border-top: 1px solid var(--linea);
+  font-weight: 700;
+}
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ronda {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.ronda h2 {
+  color: var(--ambar);
+}
+
+.combates,
+.elegibles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.combates {
+  row-gap: 20px;
+}
+
+.elegibles {
+  gap: 8px;
+}
+
+.combate {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-content: start;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+}
+
+/* Sin cambiar de tamaño: el cuadro no debe moverse al marcar */
+.combate.siguiente {
+  border-color: var(--ambar);
+  box-shadow: 0 0 0 2px var(--ambar);
+}
+
+.etiqueta {
+  /* Sobre el borde, sin ocupar sitio */
+  position: absolute;
+  top: -13px;
+  left: 12px;
+  padding: 2px 10px;
+  background: var(--ambar);
+  color: var(--sobre-ambar);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.rival {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 6px 12px 6px 6px;
+  background: var(--fondo);
+  color: inherit;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-boton);
+  font: inherit;
+  text-align: left;
+}
+
+.rival.tenue {
+  padding-left: 12px;
+  color: var(--tenue);
+}
+
+button.rival {
+  cursor: pointer;
+}
+
+button.rival:hover,
+.rival.gana {
+  border-color: var(--ambar);
+}
+
+.rival .foto {
+  width: 46px;
+}
+
+.rival .nombre {
+  flex: 1;
+}
+
+.ganador {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--ambar);
+  font-weight: 700;
+}
+
+.ganador svg {
+  width: 18px;
+}
+
+.perdidos {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+
+fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.elegibles .fila {
+  cursor: pointer;
+}
+
+.elegibles .fila:has(:checked) {
+  border-color: var(--ambar);
+}
+
+.elegibles .foto {
+  width: 46px;
+}
+
+.elegibles input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0 0 0 4px;
+  accent-color: var(--ambar);
 }
 
 .resultado {

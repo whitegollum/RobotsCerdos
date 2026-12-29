@@ -11,8 +11,11 @@ def _nombre(texto: str) -> str:
     return nombres.limpiar(texto, LARGO_MAXIMO)
 
 
+NombreRobot = Annotated[str, AfterValidator(_nombre)]
+
+
 class RobotCreate(BaseModel):
-    nombre: Annotated[str, AfterValidator(_nombre)]
+    nombre: NombreRobot
 
 
 class RobotUpdate(RobotCreate):
@@ -23,9 +26,13 @@ def _direccion(foto: str | None) -> str | None:
     return f"/uploads/robots/{foto}" if foto else None
 
 
+# Se rellena con el nombre del archivo
+FotoUrl = Annotated[str | None, AfterValidator(_direccion)]
+
+
 class RobotResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     nombre: str
-    foto_url: Annotated[str | None, Field(validation_alias="foto"), AfterValidator(_direccion)]
+    foto_url: Annotated[FotoUrl, Field(validation_alias="foto")]

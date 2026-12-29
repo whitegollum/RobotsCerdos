@@ -10,7 +10,7 @@ from app.config import settings
 from app.errores import registrar_errores
 from app.origen import ComprobarOrigen
 from app.registro import SinParametros
-from app.routes import auth, clubes, robots, salud
+from app.routes import auth, clubes, robots, salud, torneos
 from app.services import foto_service
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -37,4 +37,5 @@ app.include_router(salud.router, prefix="/api")
 app.include_router(auth.router, prefix="/api/auth")
 app.include_router(clubes.router, prefix="/api/clubes")
 app.include_router(robots.router, prefix="/api/clubes/{club_id}/robots")
+app.include_router(torneos.router, prefix="/api/clubes/{club_id}/torneos")
 app.include_router(robots.router_fotos)

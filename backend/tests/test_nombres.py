@@ -1,7 +1,7 @@
 import pytest
 from pydantic_core import PydanticCustomError
 
-from app.utils.nombres import clave, limpiar
+from app.utils.nombres import clave, limpiar, numerar
 
 
 @pytest.mark.parametrize(
@@ -47,3 +47,10 @@ def test_la_clave_no_distingue_mayusculas_y_si_tildes() -> None:
     assert clave("ÁLVARO Ñ") == clave("álvaro ñ")
     assert clave("STRASSE") == clave("straße")
     assert clave("Álvaro") != clave("Alvaro")
+
+
+def test_numerar() -> None:
+    ocupadas = {"copa", "copa (2)", "x" * 10}
+    assert numerar("Liga", ocupadas, 10) == "Liga"
+    assert numerar("COPA", ocupadas, 10) == "COPA (3)"
+    assert numerar("X" * 10, ocupadas, 10) == "XXXXXX (2)"

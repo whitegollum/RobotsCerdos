@@ -1,6 +1,6 @@
 import asyncio
 import logging
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Barrier
@@ -8,17 +8,16 @@ from threading import Barrier
 import pytest
 from fastapi import Response
 from httpx import AsyncClient
-from sqlalchemy import delete, func, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database.sesion import SessionLocal
 from app.errores import Conflicto
 from app.main import app, arranque
-from app.models import Club, Robot
+from app.models import Robot
 from app.schemas.robot import RobotCreate
 from app.services import foto_service, robot_service
-from app.utils import reloj
 from tests.conftest import EntrarComo, Reloj
 from tests.imagenes import abrir, bytes_de, cuadrantes, esquinas
 from tests.piarapp_simulado import PiarAppSimulado
@@ -308,21 +307,6 @@ def test_no_arranca_si_no_puede_guardar_fotos(fotos: Path, monkeypatch: pytest.M
 
 
 # ---------- A la vez, con conexiones reales ----------
-
-CLUB = 1000
-
-
-@pytest.fixture
-def club_real(base_migrada: None) -> Iterator[int]:
-    """Lo que hacen dos conexiones a la vez no cabe en la transacción de «db»: se limpia a mano."""
-    with SessionLocal() as db:
-        db.add(Club(id=CLUB, nombre="De paso", visible=True, fecha_actualizacion=reloj.ahora()))
-        db.commit()
-    yield CLUB
-    with SessionLocal() as db:
-        db.execute(delete(Robot).where(Robot.club_id == CLUB))
-        db.execute(delete(Club).where(Club.id == CLUB))
-        db.commit()
 
 
 def test_dos_altas_a_la_vez_solo_una_vale(club_real: int) -> None:
