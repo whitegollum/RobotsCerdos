@@ -96,8 +96,6 @@ def _rehacer(imagen: Image.Image) -> bytes:
         nueva = nueva.convert("RGBA" if nueva.has_transparency_data else "RGB")
     nueva.thumbnail((LADO_MAXIMO, LADO_MAXIMO), Image.Resampling.LANCZOS)
     nueva = _a_srgb(nueva)
-    # Al guardar, Pillow copiaría de aquí el perfil de color y otros datos
-    nueva.info = {}
     salida = io.BytesIO()
     nueva.save(salida, "WEBP", quality=82)
     return salida.getvalue()

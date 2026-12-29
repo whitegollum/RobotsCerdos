@@ -54,6 +54,19 @@ describe('api', () => {
     })
   })
 
+  it('sube un archivo tal cual, con más tiempo', async () => {
+    const doble = responder('{}', 200)
+    const limite = vi.spyOn(AbortSignal, 'timeout')
+    const foto = new File(['foto'], 'x.jpg', { type: 'image/jpeg' })
+    await api.subir('/robots/1/foto', foto)
+    expect(doble.mock.calls[0]?.[1]).toMatchObject({
+      method: 'PUT',
+      body: foto,
+      headers: { 'Content-Type': 'image/jpeg' },
+    })
+    expect(limite).toHaveBeenCalledWith(60_000)
+  })
+
   it('admite respuestas sin contenido', async () => {
     responder(null, 204)
     await expect(api.delete('/robots/1')).resolves.toBeUndefined()

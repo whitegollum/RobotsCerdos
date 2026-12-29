@@ -103,7 +103,7 @@ def test_los_colores_pasan_a_srgb() -> None:
 def test_un_perfil_de_color_roto_no_impide_subirla() -> None:
     foto = foto_service.preparar(bytes_de(cuadrantes(), icc_profile=b"no es un perfil"))
     assert esquinas(abrir(foto)) == DERECHA
-    # Ni se guarda: Pillow lo copiaría sin avisar
+    # Ni se guarda con la foto
     assert b"no es un perfil" not in foto
 
 
