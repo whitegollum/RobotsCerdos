@@ -534,6 +534,479 @@
         }
       }
     },
+    "/api/clubes/{club_id}/torneos": {
+      "get": {
+        "tags": [
+          "Torneos"
+        ],
+        "summary": "Listar Finalizados",
+        "operationId": "listar_finalizados_api_clubes__club_id__torneos_get",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Club Id"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limite"
+            }
+          },
+          {
+            "name": "antes_de",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2147483647,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Antes De"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TorneoResumen"
+                  },
+                  "title": "Response Listar Finalizados Api Clubes  Club Id  Torneos Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Torneos"
+        ],
+        "summary": "Crear Torneo",
+        "operationId": "crear_torneo_api_clubes__club_id__torneos_post",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Club Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TorneoCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TorneoResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clubes/{club_id}/torneos/en-directo": {
+      "get": {
+        "tags": [
+          "Torneos"
+        ],
+        "summary": "Obtener En Directo",
+        "operationId": "obtener_en_directo_api_clubes__club_id__torneos_en_directo_get",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Club Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/TorneoResponse"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Obtener En Directo Api Clubes  Club Id  Torneos En Directo Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clubes/{club_id}/torneos/nombre-libre": {
+      "get": {
+        "tags": [
+          "Torneos"
+        ],
+        "summary": "Proponer Nombre",
+        "operationId": "proponer_nombre_api_clubes__club_id__torneos_nombre_libre_get",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Club Id"
+            }
+          },
+          {
+            "name": "nombre",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Nombre"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NombreLibre"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clubes/{club_id}/torneos/{torneo_id}": {
+      "get": {
+        "tags": [
+          "Torneos"
+        ],
+        "summary": "Obtener Torneo",
+        "operationId": "obtener_torneo_api_clubes__club_id__torneos__torneo_id__get",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Club Id"
+            }
+          },
+          {
+            "name": "torneo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Torneo Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TorneoResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Torneos"
+        ],
+        "summary": "Borrar Torneo",
+        "operationId": "borrar_torneo_api_clubes__club_id__torneos__torneo_id__delete",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Club Id"
+            }
+          },
+          {
+            "name": "torneo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Torneo Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clubes/{club_id}/torneos/{torneo_id}/marcar": {
+      "post": {
+        "tags": [
+          "Torneos"
+        ],
+        "summary": "Marcar Ganador",
+        "operationId": "marcar_ganador_api_clubes__club_id__torneos__torneo_id__marcar_post",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Club Id"
+            }
+          },
+          {
+            "name": "torneo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Torneo Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TorneoMarcar"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TorneoResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clubes/{club_id}/torneos/{torneo_id}/finalizar": {
+      "post": {
+        "tags": [
+          "Torneos"
+        ],
+        "summary": "Finalizar Torneo",
+        "operationId": "finalizar_torneo_api_clubes__club_id__torneos__torneo_id__finalizar_post",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Club Id"
+            }
+          },
+          {
+            "name": "torneo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Torneo Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TorneoFinalizar"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TorneoResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/uploads/robots/{archivo}": {
       "get": {
         "tags": [
@@ -624,6 +1097,81 @@
         ],
         "title": "ClubResponse"
       },
+      "CombateResponse": {
+        "properties": {
+          "ronda": {
+            "type": "integer",
+            "title": "Ronda"
+          },
+          "posicion": {
+            "type": "integer",
+            "title": "Posicion"
+          },
+          "rival_1_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rival 1 Id"
+          },
+          "rival_2_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rival 2 Id"
+          },
+          "ganador_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ganador Id"
+          },
+          "es_pase": {
+            "type": "boolean",
+            "title": "Es Pase"
+          },
+          "se_perderian": {
+            "items": {
+              "$ref": "#/components/schemas/Sitio"
+            },
+            "type": "array",
+            "title": "Se Perderian"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ronda",
+          "posicion",
+          "rival_1_id",
+          "rival_2_id",
+          "ganador_id",
+          "es_pase",
+          "se_perderian"
+        ],
+        "title": "CombateResponse"
+      },
+      "EstadoTorneo": {
+        "type": "string",
+        "enum": [
+          "en_directo",
+          "finalizado"
+        ],
+        "title": "EstadoTorneo"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -636,6 +1184,49 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "NombreLibre": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre"
+        ],
+        "title": "NombreLibre"
+      },
+      "ParticipanteResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "foto_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Foto Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "foto_url"
+        ],
+        "title": "ParticipanteResponse"
       },
       "RobotCreate": {
         "properties": {
@@ -760,6 +1351,267 @@
           "piarapp_url"
         ],
         "title": "SesionResponse"
+      },
+      "Sitio": {
+        "properties": {
+          "ronda": {
+            "type": "integer",
+            "title": "Ronda"
+          },
+          "posicion": {
+            "type": "integer",
+            "title": "Posicion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ronda",
+          "posicion"
+        ],
+        "title": "Sitio"
+      },
+      "TorneoCreate": {
+        "properties": {
+          "nombre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre"
+          },
+          "robot_ids": {
+            "items": {
+              "type": "integer",
+              "maximum": 2147483647.0,
+              "minimum": 1.0
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Robot Ids",
+            "default": []
+          },
+          "nuevos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Nuevos",
+            "default": []
+          },
+          "finalizar_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finalizar Id"
+          }
+        },
+        "type": "object",
+        "title": "TorneoCreate"
+      },
+      "TorneoFinalizar": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "TorneoFinalizar"
+      },
+      "TorneoMarcar": {
+        "properties": {
+          "ronda": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Ronda"
+          },
+          "posicion": {
+            "type": "integer",
+            "maximum": 31.0,
+            "minimum": 0.0,
+            "title": "Posicion"
+          },
+          "ganador_id": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Ganador Id"
+          },
+          "version": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "confirmado": {
+            "type": "boolean",
+            "title": "Confirmado",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "ronda",
+          "posicion",
+          "ganador_id",
+          "version"
+        ],
+        "title": "TorneoMarcar"
+      },
+      "TorneoResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoTorneo"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "fecha_creacion": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fecha Creacion"
+          },
+          "fecha_finalizacion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Finalizacion"
+          },
+          "participantes": {
+            "items": {
+              "$ref": "#/components/schemas/ParticipanteResponse"
+            },
+            "type": "array",
+            "title": "Participantes"
+          },
+          "combates": {
+            "items": {
+              "$ref": "#/components/schemas/CombateResponse"
+            },
+            "type": "array",
+            "title": "Combates"
+          },
+          "siguiente": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sitio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "campeon_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campeon Id"
+          },
+          "disputados": {
+            "type": "integer",
+            "title": "Disputados"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "estado",
+          "version",
+          "fecha_creacion",
+          "fecha_finalizacion",
+          "participantes",
+          "combates",
+          "siguiente",
+          "campeon_id",
+          "disputados",
+          "total"
+        ],
+        "title": "TorneoResponse"
+      },
+      "TorneoResumen": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "fecha_creacion": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fecha Creacion"
+          },
+          "fecha_finalizacion": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fecha Finalizacion"
+          },
+          "campeon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campeon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "fecha_creacion",
+          "fecha_finalizacion",
+          "campeon"
+        ],
+        "title": "TorneoResumen"
       },
       "UsuarioDeSesion": {
         "properties": {

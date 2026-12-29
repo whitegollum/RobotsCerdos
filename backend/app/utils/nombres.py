@@ -1,6 +1,7 @@
 """Nombres que escribe la gente: cómo se guardan y cuándo son el mismo."""
 
 import unicodedata
+from collections.abc import Container
 
 from pydantic_core import PydanticCustomError
 
@@ -22,3 +23,14 @@ def limpiar(texto: str, maximo: int) -> str:
 def clave(nombre: str) -> str:
     """Dos nombres son el mismo si coincide su clave: no distingue mayúsculas (RF-202)."""
     return unicodedata.normalize("NFC", nombre.casefold())
+
+
+def numerar(nombre: str, ocupadas: Container[str], maximo: int) -> str:
+    """El mismo nombre si está libre, o «Nombre (2)», «Nombre (3)»…"""
+    propuesto = nombre
+    numero = 1
+    while clave(propuesto) in ocupadas:
+        numero += 1
+        final = f" ({numero})"
+        propuesto = nombre[: maximo - len(final)].rstrip() + final
+    return propuesto

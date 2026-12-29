@@ -24,12 +24,14 @@ os.environ["PIARAPP_CLIENT_SECRET"] = SECRETO
 import httpx  # noqa: E402
 from alembic.config import Config  # noqa: E402
 from httpx import ASGITransport, AsyncClient  # noqa: E402
+from sqlalchemy import delete  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
 from alembic import command  # noqa: E402
 from app.config import settings  # noqa: E402
-from app.database.sesion import engine, get_db  # noqa: E402
+from app.database.sesion import SessionLocal, engine, get_db  # noqa: E402
 from app.main import app  # noqa: E402
+from app.models import Club, Robot, Torneo  # noqa: E402
 from app.schemas.piarapp import Identidad  # noqa: E402
 from app.services import club_service, sesion_service  # noqa: E402
 from app.services import piarapp as cliente_piarapp  # noqa: E402
@@ -112,6 +114,21 @@ def db(base_migrada: None) -> Iterator[Session]:
         with Session(conexion, join_transaction_mode="create_savepoint") as sesion:
             yield sesion
         transaccion.rollback()
+
+
+@pytest.fixture
+def club_real(base_migrada: None) -> Iterator[int]:
+    """Lo que hacen dos conexiones a la vez no cabe en la transacción de «db»: se limpia a mano."""
+    club_id = 1000
+    with SessionLocal() as db:
+        db.add(Club(id=club_id, nombre="De paso", visible=True, fecha_actualizacion=reloj.ahora()))
+        db.commit()
+    yield club_id
+    with SessionLocal() as db:
+        db.execute(delete(Torneo).where(Torneo.club_id == club_id))
+        db.execute(delete(Robot).where(Robot.club_id == club_id))
+        db.execute(delete(Club).where(Club.id == club_id))
+        db.commit()
 
 
 @pytest.fixture
