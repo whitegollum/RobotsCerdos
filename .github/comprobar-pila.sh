@@ -122,7 +122,9 @@ subir "$fotos/grande" | grep -q '^{"detail":"La foto pesa más de 10 MB.*} 413$'
 curl -fsS "$robots" | grep -q "$foto" || fallo "Un rechazo cambia la foto anterior"
 export robots
 seq 60 | xargs -P 20 -I{} sh -c 'curl -sS -X PUT -H "Origin: http://localhost:5190" -H "X-Forwarded-For: 203.0.113.11" "$robots/1/foto"; echo' >"$fotos/muchas"
-[ "$(grep -c '^{"detail":"Demasiadas fotos seguidas' "$fotos/muchas")" -ge 30 ] || fallo "No se frenan las subidas seguidas"
+# Las respuestas llegan mezcladas: se cuentan apariciones y no líneas
+frenadas=$(grep -o '{"detail":"Demasiadas fotos seguidas' "$fotos/muchas" | wc -l)
+[ "$frenadas" -ge 30 ] || fallo "Solo se han frenado $frenadas de 60 subidas seguidas: $(head -c 300 "$fotos/muchas")"
 rm -rf "$fotos"
 bien "límites de tamaño y de subidas, con su explicación"
 
