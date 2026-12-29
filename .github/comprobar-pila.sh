@@ -10,6 +10,10 @@ export RED_PROXY=proxy_prueba
 fallo() { echo "::error::$1"; exit 1; }
 bien() { echo "bien: $1"; }
 
+# Se guarda antes de buscar: con pipefail, «logs | grep -q» falla justo cuando encuentra algo
+registro=$(mktemp)
+leer_registro() { sleep 1; "${local_[@]}" logs --no-color "$@" >"$registro"; }
+
 limpiar() {
   local codigo=$?
   if [ "$codigo" -ne 0 ]; then
@@ -57,8 +61,9 @@ bien "sin root"
 
 # Fingir una dirección no debe servir: la que llega a la API es la última que no es de confianza
 curl -fsS -o /dev/null -H 'X-Forwarded-For: 1.1.1.1, 203.0.113.7' $web/api/health
-"${local_[@]}" logs robots-api | grep -q '203\.0\.113\.7' || fallo "La API no ve la dirección real"
-"${local_[@]}" logs robots-api | grep -q '1\.1\.1\.1' && fallo "La API se cree una dirección inventada"
+leer_registro robots-api
+grep -q '203\.0\.113\.7' "$registro" || fallo "La API no ve la dirección real"
+grep -q '1\.1\.1\.1' "$registro" && fallo "La API se cree una dirección inventada"
 bien "dirección de quien llama"
 
 # PiarApp no está: se vuelve a la web con una explicación
@@ -68,8 +73,10 @@ curl -sSI $web/ | grep -qi "img-src 'self' data: http://localhost:8100;" || fall
 bien "sin PiarApp, la web lo explica"
 
 curl -sS -o /dev/null "$web/api/auth/vuelta?code=CODIGO_DE_PRUEBA&state=x"
-"${local_[@]}" logs | grep -q '/api/auth/vuelta' || fallo "La vuelta no queda en el registro"
-"${local_[@]}" logs | grep 'CODIGO_DE_PRUEBA' && fallo "El código de PiarApp llega al registro"
+leer_registro
+grep -q 'robots-web.*/api/auth/vuelta' "$registro" || fallo "nginx no anota la vuelta"
+grep -q 'robots-api.*/api/auth/vuelta' "$registro" || fallo "La API no anota la vuelta"
+grep 'CODIGO_DE_PRUEBA' "$registro" && fallo "El código de PiarApp llega al registro"
 bien "el código no llega al registro"
 
 # Cambiar la parte inventada de la dirección no sirve para saltarse el límite
