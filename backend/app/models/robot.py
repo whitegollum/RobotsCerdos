@@ -11,6 +11,8 @@ class Robot(Base):
     __table_args__ = (
         # También sirve de índice por club (ORG-2)
         UniqueConstraint("club_id", "nombre_clave"),
+        # Para que un torneo solo admita robots de su club (ORG-4)
+        UniqueConstraint("id", "club_id"),
         CheckConstraint("char_length(nombre) BETWEEN 1 AND 60", name="nombre"),
     )
 
