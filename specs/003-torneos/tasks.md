@@ -4,27 +4,27 @@
 
 ## A. El cuadro
 
-- [ ] **T301** Pruebas y código de `cuadro.sortear`: todos los tamaños de 3 a 64 y reparto en 10.000 sorteos (RF-303, RF-304, CE-303, CE-304)
-- [ ] **T302** Pruebas y código de `marcar`, `se_perderian`, `siguiente` y `campeon`, con correcciones en cuadros a medias (RF-308 a RF-312)
-- [ ] **T303** Migración `0004_torneos` y modelos, con una prueba por cada restricción
+- [x] **T301** Pruebas y código de `cuadro.sortear`: todos los tamaños de 3 a 64 y reparto en 10.000 sorteos (RF-303, RF-304, CE-303, CE-304)
+- [x] **T302** Pruebas y código de `marcar`, `se_perderian`, `siguiente` y `campeon`, con correcciones en cuadros a medias (RF-308 a RF-312)
+- [x] **T303** Migración `0004_torneos` y modelos, con una prueba por cada restricción
 
 **Control:** `pytest` en verde.
 
 ## B. Operaciones
 
-- [ ] **T304** Crear: pruebas de límites, robots repetidos, nombres, confirmación y fallo en cada paso (RF-301, RF-302, RF-305 a RF-307)
-- [ ] **T305** `schemas/torneo.py`, `services/torneo_service.py` y `routes/torneos.py`: crear, nombre libre y lecturas
-- [ ] **T306** Marcar y corregir: versión, confirmación y doble pulsación (RF-308 a RF-313)
-- [ ] **T307** Finalizar, borrar e histórico por páginas (RF-315 a RF-318)
-- [ ] **T308** Pruebas con conexiones reales a la vez: dos altas, dos marcas, marcar y finalizar, crear y borrar un robot
-- [ ] **T309** Permisos y aislamiento de todas las operaciones, y registro (RF-319, `CFG-8`)
+- [x] **T304** Crear: pruebas de límites, robots repetidos, nombres, confirmación y fallo en cada paso (RF-301, RF-302, RF-305 a RF-307)
+- [x] **T305** `schemas/torneo.py`, `services/torneo_service.py` y `routes/torneos.py`: crear, nombre libre y lecturas
+- [x] **T306** Marcar y corregir: versión, confirmación y doble pulsación (RF-308 a RF-313)
+- [x] **T307** Finalizar, borrar e histórico por páginas (RF-315 a RF-318)
+- [x] **T308** Pruebas con conexiones reales a la vez: dos altas, dos marcas, marcar y finalizar, crear y borrar un robot
+- [x] **T309** Permisos y aislamiento de todas las operaciones, y registro (RF-319, `CFG-8`)
 
 **Control:** toda la API en verde. Te enseño los resultados.
 
 ## C. Lo pendiente de los robots
 
-- [ ] **T310** Cambios de un robot durante y después del torneo, y rechazo de borrar al que compite (RF-206, RF-207, RF-208, CE-202)
-- [ ] **T311** No eliminar una foto que use un torneo, y eliminarla cuando ya no la use nadie (RF-210)
+- [x] **T310** Cambios de un robot durante y después del torneo, y rechazo de borrar al que compite (RF-206, RF-207, RF-208, CE-202)
+- [x] **T311** No eliminar una foto que use un torneo, y eliminarla cuando ya no la use nadie (RF-210)
 
 **Control:** 002 queda completa y se quita la salvedad de su cabecera.
 

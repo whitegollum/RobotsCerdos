@@ -2,7 +2,9 @@
 
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from threading import Barrier
+from pathlib import Path
+from threading import Barrier, Thread
+from types import ModuleType
 
 import pytest
 from sqlalchemy import func, select
@@ -12,6 +14,7 @@ from app.errores import Conflicto, ErrorDeDominio, NoEncontrado, ReglaIncumplida
 from app.models import Participante, Robot, Torneo
 from app.schemas.torneo import TorneoCreate, TorneoMarcar, TorneoResponse
 from app.services import cuadro, robot_service, torneo_service
+from tests.imagenes import bytes_de, cuadrantes
 
 QUIEN = 12
 NOMBRES = ["Uno", "Dos", "Tres", "Cuatro"]
@@ -207,3 +210,79 @@ def test_si_marcar_o_finalizar_falla_no_cambia_nada(club_real: int, monkeypatch:
     assert estado(club_real) == antes
     with pytest.raises(Conflicto):
         crear(club_real)
+
+
+# ---------- Entre dos pasos ----------
+
+
+def _colar_tras(
+    m: pytest.MonkeyPatch, modulo: ModuleType, paso: str, intrusa: Callable[[], object]
+) -> list[Thread]:
+    """Lanza otra operación justo después de un paso, y le da tiempo a terminar si nada la frena."""
+    original = getattr(modulo, paso)
+
+    def con_intrusa(*args: object, **kwargs: object) -> object:
+        resultado = original(*args, **kwargs)
+        hilo = Thread(target=intrusa, daemon=True)
+        hilo.start()
+        hilo.join(0.5)
+        assert hilo.is_alive(), "la otra operación no ha esperado"
+        hilos.append(hilo)
+        return resultado
+
+    hilos: list[Thread] = []
+    m.setattr(modulo, paso, con_intrusa)
+    return hilos
+
+
+def _esperar(hilos: list[Thread]) -> None:
+    (hilo,) = hilos
+    hilo.join(5)
+    assert not hilo.is_alive()
+
+
+def test_la_foto_no_se_elimina_mientras_se_copia_al_historico(
+    club_real: int, fotos: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    torneo = crear(club_real)
+    with SessionLocal() as db:
+        robot_id = db.scalar(select(Robot.id).where(Robot.club_id == club_real, Robot.nombre == "Uno"))
+    assert robot_id
+
+    def poner_foto() -> None:
+        with SessionLocal() as db:
+            robot_service.cambiar_foto(db, club_real, robot_id, bytes_de(cuadrantes()))
+
+    poner_foto()
+    with monkeypatch.context() as m:
+        hilos = _colar_tras(m, torneo_service, "_cerrar", poner_foto)
+        finalizar(club_real, torneo)
+        _esperar(hilos)
+    (guardada,) = [p.foto_url for p in leer(club_real, torneo.id).participantes if p.nombre == "Uno"]
+    assert guardada
+    # La del histórico y la nueva de la ficha
+    assert guardada.rpartition("/")[2] in {f.name for f in fotos.iterdir()}
+    assert len(list(fotos.iterdir())) == 2
+
+
+def test_un_robot_elegido_no_se_borra_antes_de_entrar(
+    club_real: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    finalizar(club_real, crear(club_real))
+    with SessionLocal() as db:
+        ids = list(db.scalars(select(Robot.id).where(Robot.club_id == club_real)))
+    rechazos: list[str] = []
+
+    def borrar() -> None:
+        with SessionLocal() as db:
+            try:
+                robot_service.borrar(db, club_real, ids[0], QUIEN)
+            except ReglaIncumplida as error:
+                rechazos.append(error.mensaje)
+
+    with monkeypatch.context() as m:
+        hilos = _colar_tras(m, robot_service, "reunir", borrar)
+        torneo = crear(club_real)
+        _esperar(hilos)
+    assert len(torneo.participantes) == 4
+    assert len(rechazos) == 1
