@@ -1,6 +1,6 @@
 # Especificaciones de Robots Cerdos Voladores
 
-> **Fecha:** 2026-12-29 · **Estado:** especificaciones aprobadas; planes de 000 y 001 aprobados; 000 y 001 construidas · **Reglas:** [CONSTITUTION.md](../CONSTITUTION.md)
+> **Fecha:** 2026-12-29 · **Estado:** especificaciones aprobadas; planes de 000 y 001 aprobados, el de 002 pendiente de aprobar; 000 y 001 construidas · **Reglas:** [CONSTITUTION.md](../CONSTITUTION.md)
 
 ## Qué se construye
 
@@ -10,15 +10,15 @@ La misma web de sorteos que hay hoy en `cerdosvoladores.pages.dev`, rehecha con 
 |---|---|---|---|
 | 000 | Esqueleto · [plan](000-esqueleto/plan.md) · [tareas](000-esqueleto/tasks.md) | La base técnica, sin funciones visibles | — |
 | 001 | [Acceso con PiarApp](001-acceso-piarapp/spec.md) · [petición a PiarApp](001-acceso-piarapp/contracts/peticion-piarapp.md) · [lado de Robots](001-acceso-piarapp/contracts/robots-auth.md) · [plan](001-acceso-piarapp/plan.md) · [tareas](001-acceso-piarapp/tasks.md) | Entrar con la cuenta de PiarApp y usar sus perfiles | 000 y un cambio en PiarApp |
-| 002 | [Robots](002-robots/spec.md) | Fichas reutilizables con foto | 001 |
+| 002 | [Robots](002-robots/spec.md) · [plan](002-robots/plan.md) · [tareas](002-robots/tasks.md) | Fichas reutilizables con foto | 001 |
 | 003 | [Torneos](003-torneos/spec.md) | Sortear, dirigir el cuadro, corregir, archivar | 002 |
 | 004 | [Web pública](004-web-publica/spec.md) | Ver el torneo en directo, robots e histórico | 003 |
 | 005 | [Migración](005-migracion/spec.md) | Traer los datos actuales y retirar lo anterior | 001 a 004 |
 
 ## Cómo seguimos
 
-1. Se construye el [esqueleto](000-esqueleto/tasks.md) y después [001](001-acceso-piarapp/tasks.md). La petición a PiarApp puede ir en paralelo.
-2. Los planes de 002 a 005 se escriben al llegar a cada una, con lo aprendido en las anteriores (`SDD-2`).
+1. Cuando se apruebe su [plan](002-robots/plan.md), se construye [002](002-robots/tasks.md).
+2. Los planes de 003 a 005 se escriben al llegar a cada una, con lo aprendido en las anteriores (`SDD-2`).
 
 ## Decisiones tomadas (2026-12-29)
 
@@ -34,6 +34,12 @@ La misma web de sorteos que hay hoy en `cerdosvoladores.pages.dev`, rehecha con 
 | D-8 | Cerdos Voladores es el club 1. Allí van los robots y torneos actuales | 005 |
 | D-9 | La portada muestra los clubes con robots o torneos. Si solo hay uno, su zona | 004 |
 | D-10 | La aplicación nueva tiene repositorio propio. La web actual no se toca hasta la migración | 000, 005 |
+
+## Decisiones pendientes
+
+| N.º | Pregunta | Propuesta | Afecta a |
+|---|---|---|---|
+| D-11 | ¿Cuántos robots puede tener un club como mucho? | 500. Hoy hay 21 | 002 |
 
 ## De la web actual a esta
 
