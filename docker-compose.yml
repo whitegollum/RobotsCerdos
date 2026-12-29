@@ -1,0 +1,57 @@
+# Producción: docker compose up -d --build
+# Los nombres empiezan por robots- porque la red del proxy se comparte con PiarApp.
+name: robots
+
+services:
+  robots-db:
+    image: postgres:16.16-alpine
+    restart: unless-stopped
+    networks: [interna]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      # Por TCP: durante la primera preparación PostgreSQL solo responde por socket
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  robots-api:
+    build: ./backend
+    restart: unless-stopped
+    networks: [interna]
+    depends_on:
+      robots-db:
+        condition: service_healthy
+    environment:
+      ENTORNO: produccion
+      DATABASE_URL: postgresql://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@robots-db:5432/${POSTGRES_DB:?}
+      PUBLIC_URL: https://${ROBOTS_HOST:?}
+
+  robots-web:
+    build: ./frontend
+    restart: unless-stopped
+    networks: [interna, proxy]
+    depends_on:
+      robots-api:
+        condition: service_healthy
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: ${RED_PROXY:?}
+      traefik.http.routers.robots.rule: Host(`${ROBOTS_HOST:?}`)
+      traefik.http.routers.robots.entrypoints: websecure
+      traefik.http.routers.robots.tls.certresolver: letsencrypt
+      traefik.http.services.robots.loadbalancer.server.port: "8080"
+
+networks:
+  interna:
+  proxy:
+    external: true
+    name: ${RED_PROXY:?}
+
+volumes:
+  datos:

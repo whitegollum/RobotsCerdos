@@ -42,12 +42,12 @@
 
 ## D. Imágenes y CI · `feat/esqueleto-despliegue`
 
-- [ ] **T023** `backend/Dockerfile`: varias etapas, usuario sin privilegios, migraciones antes de arrancar y `healthcheck`
-- [ ] **T024** `frontend/Dockerfile` y `nginx.conf.template`, con cabeceras y caché
-- [ ] **T025** `docker-compose.yml` y `docker-compose.local.yml`
-- [ ] **T026** CI: trabajos `backend`, `frontend`, `imagenes` y `secretos`
-- [ ] **T027** Comprobar que CI **falla** cuando debe: una prueba rota, un tipo desfasado y un secreto falso, en una rama que se descarta
-- [ ] **T028** `docs/desarrollo.md` y `docs/despliegue.md`
+- [x] **T023** `backend/Dockerfile`: varias etapas, usuario sin privilegios, migraciones antes de arrancar y `healthcheck`
+- [x] **T024** `frontend/Dockerfile` y `nginx/`, con cabeceras y caché
+- [x] **T025** `docker-compose.yml` y `docker-compose.local.yml`
+- [x] **T026** CI: trabajos `backend`, `frontend`, `imagenes` y `secretos`
+- [x] **T027** Comprobar que CI **falla** cuando debe: una prueba rota, un tipo desfasado y un secreto falso, en una rama que se descarta
+- [x] **T028** `docs/desarrollo.md` y `docs/despliegue.md`
 - [ ] **T029** **Tú:** exigir CI en verde para integrar en `main`
 
 **Control final:** CI en verde con la pila completa arrancada. Te enseño el resultado antes de empezar 001.

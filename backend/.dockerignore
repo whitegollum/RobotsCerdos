@@ -1,0 +1,7 @@
+# Solo entra lo que se necesita para ejecutar la API
+*
+!app
+!alembic
+!alembic.ini
+!requirements.txt
+**/__pycache__

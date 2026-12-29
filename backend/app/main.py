@@ -12,7 +12,8 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 app = FastAPI(
     title="Robots Cerdos Voladores",
     openapi_url="/api/openapi.json",
-    docs_url="/api/docs",
+    # La página de Swagger carga su código de una CDN (SEG-15)
+    docs_url=None,
     redoc_url=None,
 )
 registrar_errores(app)

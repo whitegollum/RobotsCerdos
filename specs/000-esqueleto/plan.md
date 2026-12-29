@@ -36,6 +36,7 @@ Consultadas el 2026-12-29 en PyPI, npm y Docker Hub.
 | TypeScript | 5.9.3 | Ver arriba |
 | ESLint · typescript-eslint | 10.17.0 · 8.79.0 | |
 | lucide-react | 1.96.0 | |
+| nginx-unprivileged | 1.30.6 | Serie estable |
 | @fontsource-variable/inter | 6.0.1 | La letra que pide la web actual, servida desde la aplicación |
 
 Las dependencias de Python van en `requirements.txt` (producción) y `requirements-dev.txt`, con versiones exactas también para las indirectas. Pillow y `python-multipart` entran con 002, cuando se usen (`TEC-2`).
@@ -60,7 +61,7 @@ La de la sección 3 de la constitución, con estos archivos al terminar:
 │   └── tests/ conftest.py  test_salud.py  test_errores.py  test_migraciones.py  test_config.py
 └── frontend/
     ├── package.json  package-lock.json  tsconfig.json  vite.config.ts  eslint.config.js
-    ├── Dockerfile  nginx.conf.template  index.html
+    ├── Dockerfile  nginx/  index.html
     └── src/ main.tsx  App.tsx  styles.css
         ├── lib/ api.ts  api.test.ts  useApi.ts
         ├── components/ ui.tsx  Marco.tsx
@@ -101,15 +102,15 @@ En producción no arranca con una contraseña vacía o igual a la del ejemplo (`
 
 **nginx.** Imagen `nginx-unprivileged`, puerto 8080. Sirve la aplicación, reenvía `/api/` y `/uploads/`, y añade las cabeceras de `SEG-15`. Las `.html` no se guardan en caché; `/assets/`, un año.
 
-**Compose.** Tres servicios con `healthcheck`. Solo el frontal está en la red del proxy. `docker-compose.local.yml` usa otro nombre de proyecto y publica en `127.0.0.1:5190`.
+**Compose.** Tres servicios con `healthcheck`. Solo el frontal está en la red del proxy. Los servicios se llaman `robots-db`, `robots-api` y `robots-web`, porque esa red se comparte con PiarApp. `docker-compose.local.yml` se añade al de producción, así que CI prueba los dos; usa otro nombre de proyecto y publica en `127.0.0.1:5190`.
 
-**CI**, en cada PR y en `main`:
+**CI**, en cada subida a cualquier rama:
 
 | Trabajo | Hace |
 |---|---|
 | `backend` | `ruff` (formato y *lint*), `mypy`, `pytest` contra un PostgreSQL 16 de servicio |
 | `frontend` | ESLint, tipos, comprobación de tipos generados, Vitest y compilación |
-| `imagenes` | Construye las dos imágenes, arranca la pila local y comprueba `/`, `/api/health`, cabeceras y que no se ejecuta como `root` |
+| `imagenes` | Construye las dos imágenes, arranca la pila local y comprueba `/`, `/api/health`, cabeceras y que no se ejecuta como `root`. Después arranca la de producción: rechaza la contraseña de ejemplo y no publica puertos |
 | `secretos` | gitleaks 8.30.1 sobre todo el historial. |
 
 **Pruebas locales.** `conftest.py` usa `DATABASE_URL_PRUEBAS` si existe, como en CI; si no, arranca `pgserver` en una carpeta temporal. Se niega si el nombre de la base no termina en `_pruebas`, aplica las migraciones una vez y deja cada prueba en una transacción que se deshace. Las que comprueban peticiones simultáneas guardan de verdad y limpian después.

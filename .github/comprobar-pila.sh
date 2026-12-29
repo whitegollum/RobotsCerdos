@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Arranca la pila local y la de producción, y comprueba lo que promete la constitución.
+# Pensado para CI: crea un .env, y al terminar borra los contenedores y sus datos.
+set -euo pipefail
+
+local_=(docker compose -f docker-compose.yml -f docker-compose.local.yml)
+produccion=(docker compose)
+export RED_PROXY=proxy_prueba
+
+fallo() { echo "::error::$1"; exit 1; }
+bien() { echo "bien: $1"; }
+
+limpiar() {
+  local codigo=$?
+  if [ "$codigo" -ne 0 ]; then
+    "${local_[@]}" logs --no-color --tail 60 || true
+    "${produccion[@]}" logs --no-color --tail 60 || true
+  fi
+  "${local_[@]}" down -v --remove-orphans >/dev/null 2>&1 || true
+  "${produccion[@]}" down -v --remove-orphans >/dev/null 2>&1 || true
+  docker network rm "$RED_PROXY" >/dev/null 2>&1 || true
+}
+
+[ -e .env ] && fallo "Ya existe un .env: este script es para CI"
+cp .env.example .env
+trap limpiar EXIT
+
+echo "--- Pila local"
+"${local_[@]}" up -d --build --wait --wait-timeout 180 || fallo "La pila local no arranca"
+web=http://127.0.0.1:5190
+
+[ "$(curl -fsS $web/api/health)" = '{"estado":"bien","base_de_datos":true}' ] || fallo "/api/health no responde bien"
+bien "la API y la base de datos responden a través de nginx"
+
+curl -fsS $web/clubes/1 | grep -q 'id="raiz"' || fallo "Una ruta de la aplicación no devuelve la página"
+bien "las rutas de la aplicación devuelven la página"
+
+activo=$(curl -fsS $web/ | grep -oE '/assets/[^"]+\.js' | head -1)
+for ruta in / "$activo" /api/health /api/no-existe /assets/no-existe.js; do
+  cabeceras=$(curl -sS -o /dev/null -D - "$web$ruta" | tr -d '\r')
+  for c in content-security-policy x-content-type-options x-frame-options referrer-policy; do
+    [ "$(grep -ic "^$c:" <<<"$cabeceras")" = 1 ] || fallo "$ruta: la cabecera $c debe estar una vez"
+  done
+done
+bien "cabeceras de seguridad en páginas, archivos, API y errores"
+
+curl -sSI $web/ | grep -qi '^cache-control: no-cache' || fallo "index.html se guarda en caché"
+curl -sSI "$web$activo" | grep -qi 'max-age=31536000' || fallo "Los archivos con hash no se guardan un año"
+[ "$(curl -s -o /dev/null -w '%{http_code}' $web/assets/no-existe.js)" = 404 ] || fallo "Un archivo inexistente no da 404"
+curl -sSI $web/assets/no-existe.js | grep -qi 'max-age' && fallo "Un 404 se guarda en caché"
+bien "caché"
+
+for s in robots-api robots-web; do
+  [ "$("${local_[@]}" exec -T $s id -u)" != 0 ] || fallo "$s se ejecuta como root"
+done
+bien "sin root"
+
+# Fingir una dirección no debe servir: la que llega a la API es la última que no es de confianza
+curl -fsS -o /dev/null -H 'X-Forwarded-For: 1.1.1.1, 203.0.113.7' $web/api/health
+"${local_[@]}" logs robots-api | grep -q '203\.0\.113\.7' || fallo "La API no ve la dirección real"
+"${local_[@]}" logs robots-api | grep -q '1\.1\.1\.1' && fallo "La API se cree una dirección inventada"
+bien "dirección de quien llama"
+
+"${local_[@]}" stop robots-db >/dev/null
+[ "$(curl -s -o /dev/null -w '%{http_code}' $web/api/health)" = 503 ] || fallo "Sin base de datos no da 503"
+bien "sin base de datos, 503"
+"${local_[@]}" down -v
+
+echo "--- Producción"
+docker network create "$RED_PROXY" >/dev/null
+salida=$("${produccion[@]}" run --rm robots-api 2>&1) && fallo "Producción arranca con la contraseña de ejemplo"
+grep -q 'contraseña propia' <<<"$salida" || { echo "$salida"; fallo "Producción falla, pero por otro motivo"; }
+"${produccion[@]}" down -v
+bien "producción rechaza la contraseña de ejemplo"
+
+sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 32)/" .env
+"${produccion[@]}" up -d --build --wait --wait-timeout 180 || fallo "Producción no arranca"
+docker ps --filter label=com.docker.compose.project=robots --format '{{.Names}} {{.Ports}}' | grep -- '->' && fallo "Producción publica puertos"
+en_proxy=$(docker network inspect "$RED_PROXY" --format '{{range .Containers}}{{.Name}} {{end}}')
+[ "$en_proxy" = "robots-robots-web-1 " ] || fallo "En la red del proxy hay de más: $en_proxy"
+docker run --rm --network "$RED_PROXY" --entrypoint wget nginxinc/nginx-unprivileged:1.30.6-alpine \
+  -qO- http://robots-web:8080/api/health | grep -q '"estado":"bien"' || fallo "No responde desde la red del proxy"
+bien "producción solo expone el frontal, y solo a la red del proxy"
