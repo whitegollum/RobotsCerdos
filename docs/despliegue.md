@@ -24,7 +24,7 @@ Edita `.env`:
 | `POSTGRES_PASSWORD` | Lo que ha escrito `openssl`. Solo letras y números, porque va dentro de una dirección |
 | `ROBOTS_HOST` | `robots.cerdosvoladores.org` |
 | `PIARAPP_URL` | `https://app2.cerdosvoladores.org` |
-| `PIARAPP_API_URL` | Vacía |
+| `PIARAPP_API_URL` | Vacía. `http://piar_backend:8000` no sirve: Robots no está en la red interna de PiarApp |
 | `PIARAPP_CLIENT_SECRET` | Otro valor de `openssl rand -hex 32`, el mismo que `SSO_ROBOTS_CLIENT_SECRET` en PiarApp |
 | `RED_PROXY` | La red de Docker que usa Traefik. En PiarApp se llama `proxy` |
 
@@ -45,6 +45,15 @@ En el `.env` de PiarApp, y volviendo a arrancarlo después:
 Con la contraseña o el secreto de ejemplo, la API no arranca. Para ver el motivo: `docker compose logs robots-api`.
 
 La contraseña de la base de datos se fija la primera vez. Cambiarla después en `.env` no la cambia dentro de PostgreSQL.
+
+## Si algo falla
+
+| Qué se ve | Causa probable |
+|---|---|
+| La página sale a medias, o una de cada dos peticiones da 404 | Otro contenedor publica el mismo dominio y Traefik reparte las visitas. Para ver cuáles publica: `docker ps --filter label=traefik.enable=true` |
+| «PiarApp no está disponible ahora mismo», aunque PiarApp funciona | `PIARAPP_API_URL` no está vacía. Corrígela en `.env` y ejecuta `docker compose up -d --wait` |
+
+`https://robots.cerdosvoladores.org/api/health` dice en `piarapp` si la última llamada a PiarApp salió bien. Es `null` si aún no ha habido ninguna.
 
 ## Actualizar
 
