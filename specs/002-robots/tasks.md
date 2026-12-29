@@ -42,8 +42,8 @@
 
 ## E. En producción
 
-- [ ] **T219** **Tú:** integrar en `main` y ejecutar `./deploy.sh`
-- [ ] **T220** **Tú:** añadir un robot con foto desde tu móvil y medir el tiempo (CE-201)
-- [ ] **T221** Marcar 002 como construida
+- [x] **T219** **Tú:** integrar en `main` y ejecutar `./deploy.sh`
+- [ ] **T220** **Tú:** añadir un robot con foto desde tu móvil y medir el tiempo (CE-201). *Hay un robot con foto en producción; falta confirmar que se hizo desde el móvil y en cuánto tiempo*
+- [x] **T221** Marcar 002 como construida
 
 **Control final:** el robot se ve, con su foto, en `robots.cerdosvoladores.org/clubes/1/robots` sin haber entrado.

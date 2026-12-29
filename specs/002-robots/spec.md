@@ -1,6 +1,6 @@
 # 002 · Robots
 
-> **Estado:** aprobada · **Fecha:** 2026-12-29 · **Aprobada:** 2026-12-29 · **Depende de:** 001 · [plan](plan.md) · [tareas](tasks.md)
+> **Estado:** construida, salvo RF-206, RF-207, RF-208, CE-202 y parte de RF-210, que llegan con los torneos ([003](../003-torneos/spec.md)) · **Fecha:** 2026-12-29 · **Aprobada:** 2026-12-29 · **Depende de:** 001 · [plan](plan.md) · [tareas](tasks.md)
 
 ## Por qué
 
