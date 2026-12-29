@@ -1,0 +1,66 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Robots Cerdos Voladores",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "Salud"
+        ],
+        "summary": "Comprobar Salud",
+        "operationId": "comprobar_salud_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaludResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaludResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SaludResponse": {
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "bien",
+              "mal"
+            ],
+            "title": "Estado"
+          },
+          "base_de_datos": {
+            "type": "boolean",
+            "title": "Base De Datos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado",
+          "base_de_datos"
+        ],
+        "title": "SaludResponse"
+      }
+    }
+  }
+}

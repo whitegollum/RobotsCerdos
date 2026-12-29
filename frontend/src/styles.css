@@ -1,0 +1,151 @@
+/* Colores de la web anterior. Ningún color suelto fuera de aquí (UX-2) */
+:root {
+  color-scheme: dark;
+  --fondo: #0b1020;
+  --panel: #1c2440;
+  --linea: #2b3557;
+  --texto: #f4f6ff;
+  --tenue: #9aa6c7;
+  --ambar: #ffb020;
+  --sobre-ambar: #1a1200;
+  --radio: 18px;
+  --radio-boton: 12px;
+  /* Inter se sirve desde aquí; mientras llega se ve la del sistema */
+  --letra: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font: 1rem/1.5 var(--letra);
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ambar);
+  outline-offset: 3px;
+}
+
+main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 8px 16px 40px;
+}
+
+main:focus {
+  outline: none;
+}
+
+.saltar {
+  position: absolute;
+  left: 16px;
+  top: -80px;
+  padding: 12px 16px;
+  background: var(--ambar);
+  color: var(--sobre-ambar);
+  border-radius: var(--radio-boton);
+}
+
+.saltar:focus {
+  top: 8px;
+}
+
+.cabecera {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 16px;
+}
+
+.cabecera a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cabecera img {
+  border: 2px solid var(--ambar);
+  border-radius: 50%;
+}
+
+.tarjeta {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+}
+
+.tenue {
+  color: var(--tenue);
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 20px;
+  background: var(--ambar);
+  color: var(--sobre-ambar);
+  border: 0;
+  border-radius: var(--radio-boton);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.estado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* El texto comparte línea con el icono y el botón baja a la siguiente */
+.estado > p {
+  flex: 1 0 calc(100% - 34px);
+  max-width: calc(100% - 34px);
+}
+
+.estado svg {
+  flex: none;
+  color: var(--ambar);
+}
+
+.gira {
+  animation: gira 1s linear infinite;
+}
+
+@keyframes gira {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gira {
+    animation: none;
+  }
+}
