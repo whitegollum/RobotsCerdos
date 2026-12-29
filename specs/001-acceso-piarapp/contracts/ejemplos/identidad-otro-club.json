@@ -1,0 +1,7 @@
+{
+  "usuario_id": 16,
+  "activo": true,
+  "nombre": "Eva Ríos",
+  "es_superadmin": false,
+  "clubes": [{ "club_id": 4, "rol": "administrador" }]
+}

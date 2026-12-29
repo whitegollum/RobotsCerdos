@@ -10,8 +10,8 @@
 
 - [x] **T002** Repositorio local nuevo, con la constitución y las especificaciones
 - [x] **T003** `README.md`, `.gitignore` y primer commit
-- [ ] **T004** Repositorio en GitHub: `whitegollum/RobotsCerdos`. **Tú:** confirmar si debe ser público y que Actions está activo
-- [ ] **T005** Subir `main`. Desde aquí, todo entra por PR
+- [x] **T004** Repositorio en GitHub: `whitegollum/RobotsCerdos`. Público, con Actions activo
+- [x] **T005** Subir `main`. Desde aquí, todo entra por PR
 
 **Control:** los documentos están en GitHub, y el repositorio de la web actual no ha cambiado.
 

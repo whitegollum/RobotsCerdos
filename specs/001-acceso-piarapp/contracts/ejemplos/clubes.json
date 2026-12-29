@@ -1,0 +1,8 @@
+[
+  {
+    "club_id": 1,
+    "nombre": "Cerdos Voladores",
+    "logo_url": "https://app2.cerdosvoladores.org/uploads/images/0123456789abcdef0123456789abcdef.webp"
+  },
+  { "club_id": 4, "nombre": "Club de ejemplo", "logo_url": null }
+]

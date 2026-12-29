@@ -32,6 +32,16 @@ Antes de subir cambios: `npm run lint`, `npm test` y `npm run build`.
 
 Al cambiar la API hay que regenerar los tipos: `.venv\Scripts\python -m scripts.exportar_openapi` en `backend/` y `npm run tipos` en `frontend/`.
 
+## Entrar sin PiarApp
+
+Hay un PiarApp simulado con personas de ejemplo: una administradora, un socio, una superadministradora, alguien sin clubes y la administradora de otro club. Los valores de `.env.example` ya apuntan a él. Desde `backend/`:
+
+```powershell
+.venv\Scripts\python -m uvicorn tests.piarapp_simulado:app --port 8100
+```
+
+Las personas, los clubes y las respuestas salen de `specs/001-acceso-piarapp/contracts/ejemplos/`. En Safari no se puede entrar en local: exige HTTPS para la cookie de sesión.
+
 ## La pila completa con Docker
 
 Copia `.env.example` a `.env` y ejecuta, en la raíz:

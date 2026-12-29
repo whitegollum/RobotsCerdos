@@ -1,0 +1,5 @@
+# Los logos de los clubes vienen de PiarApp. Se incluye en cada location que añade cabeceras: nginx no hereda las del nivel superior
+add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: ${PIARAPP_URL}; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" always;
+add_header X-Content-Type-Options nosniff always;
+add_header X-Frame-Options DENY always;
+add_header Referrer-Policy strict-origin-when-cross-origin always;

@@ -23,4 +23,6 @@ if __name__ == "__main__":
     os.environ.setdefault("ENTORNO", "local")
     os.environ.setdefault("DATABASE_URL", "postgresql://localhost/robots")
     os.environ.setdefault("PUBLIC_URL", "http://localhost:5190")
+    os.environ.setdefault("PIARAPP_URL", "http://localhost:8100")
+    os.environ.setdefault("PIARAPP_CLIENT_SECRET", "")
     ARCHIVO.write_text(contenido(), encoding="utf-8", newline="\n")

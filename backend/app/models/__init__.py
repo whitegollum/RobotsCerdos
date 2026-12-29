@@ -2,5 +2,6 @@
 
 from app.database.base import Base
 from app.models.club import Club
+from app.models.sesion import Rol, Sesion, SesionClub
 
-__all__ = ["Base", "Club"]
+__all__ = ["Base", "Club", "Rol", "Sesion", "SesionClub"]

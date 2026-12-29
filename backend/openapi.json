@@ -35,10 +35,293 @@
           }
         }
       }
+    },
+    "/api/auth/entrar": {
+      "get": {
+        "tags": [
+          "Acceso"
+        ],
+        "summary": "Entrar",
+        "operationId": "entrar_api_auth_entrar_get",
+        "parameters": [
+          {
+            "name": "volver",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Volver"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/vuelta": {
+      "get": {
+        "tags": [
+          "Acceso"
+        ],
+        "summary": "Vuelta",
+        "operationId": "vuelta_api_auth_vuelta_get",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "State"
+            }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Code"
+            }
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Error"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/sesion": {
+      "get": {
+        "tags": [
+          "Acceso"
+        ],
+        "summary": "Obtener Sesion",
+        "operationId": "obtener_sesion_api_auth_sesion_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SesionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/salir": {
+      "post": {
+        "tags": [
+          "Acceso"
+        ],
+        "summary": "Salir",
+        "operationId": "salir_api_auth_salir_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clubes/{club_id}": {
+      "get": {
+        "tags": [
+          "Clubes"
+        ],
+        "summary": "Obtener Club",
+        "operationId": "obtener_club_api_clubes__club_id__get",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Club Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClubResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ClubDeSesion": {
+        "properties": {
+          "club_id": {
+            "type": "integer",
+            "title": "Club Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "rol": {
+            "$ref": "#/components/schemas/Rol"
+          }
+        },
+        "type": "object",
+        "required": [
+          "club_id",
+          "nombre",
+          "rol"
+        ],
+        "title": "ClubDeSesion"
+      },
+      "ClubResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "logo_url"
+        ],
+        "title": "ClubResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Rol": {
+        "type": "string",
+        "enum": [
+          "administrador",
+          "socio"
+        ],
+        "title": "Rol",
+        "description": "Los que da PiarApp en cada club (ORG-7)."
+      },
       "SaludResponse": {
         "properties": {
           "estado": {
@@ -52,14 +335,116 @@
           "base_de_datos": {
             "type": "boolean",
             "title": "Base De Datos"
+          },
+          "piarapp": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Piarapp"
           }
         },
         "type": "object",
         "required": [
           "estado",
-          "base_de_datos"
+          "base_de_datos",
+          "piarapp"
         ],
         "title": "SaludResponse"
+      },
+      "SesionResponse": {
+        "properties": {
+          "usuario": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsuarioDeSesion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "piarapp_url": {
+            "type": "string",
+            "title": "Piarapp Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "usuario",
+          "piarapp_url"
+        ],
+        "title": "SesionResponse"
+      },
+      "UsuarioDeSesion": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "es_superadmin": {
+            "type": "boolean",
+            "title": "Es Superadmin"
+          },
+          "clubes": {
+            "items": {
+              "$ref": "#/components/schemas/ClubDeSesion"
+            },
+            "type": "array",
+            "title": "Clubes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "es_superadmin",
+          "clubes"
+        ],
+        "title": "UsuarioDeSesion"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       }
     }
   }

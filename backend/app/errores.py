@@ -29,6 +29,24 @@ class NoEncontrado(ErrorDeDominio):
     codigo = HTTPStatus.NOT_FOUND
 
 
+class NoIdentificado(ErrorDeDominio):
+    codigo = HTTPStatus.UNAUTHORIZED
+
+    def __init__(self) -> None:
+        super().__init__("Tu sesión ha terminado. Vuelve a entrar.")
+
+
+class SinPermiso(ErrorDeDominio):
+    codigo = HTTPStatus.FORBIDDEN
+
+
+class PiarAppNoDisponible(ErrorDeDominio):
+    codigo = HTTPStatus.SERVICE_UNAVAILABLE
+
+    def __init__(self) -> None:
+        super().__init__("PiarApp no está disponible ahora mismo")
+
+
 class Conflicto(ErrorDeDominio):
     codigo = HTTPStatus.CONFLICT
 

@@ -23,6 +23,9 @@ Edita `.env`:
 |---|---|
 | `POSTGRES_PASSWORD` | Lo que ha escrito `openssl`. Solo letras y números, porque va dentro de una dirección |
 | `ROBOTS_HOST` | `robots.cerdosvoladores.org` |
+| `PIARAPP_URL` | `https://app2.cerdosvoladores.org` |
+| `PIARAPP_API_URL` | Vacía |
+| `PIARAPP_CLIENT_SECRET` | Otro valor de `openssl rand -hex 32`, el mismo que `SSO_ROBOTS_CLIENT_SECRET` en PiarApp |
 | `RED_PROXY` | La red de Docker que usa Traefik. En PiarApp se llama `proxy` |
 
 `ENTORNO`, `DATABASE_URL` y `PUBLIC_URL` no se usan aquí: Compose los calcula. Después:
@@ -31,7 +34,15 @@ Edita `.env`:
 docker compose up -d --build --wait
 ```
 
-Con la contraseña de ejemplo, la API no arranca. Para ver el motivo: `docker compose logs robots-api`.
+En el `.env` de PiarApp, y volviendo a arrancarlo después:
+
+| Variable | Valor |
+|---|---|
+| `SSO_ROBOTS_CLIENT_SECRET` | El mismo secreto |
+| `SSO_ROBOTS_REDIRECT_URI` | `https://robots.cerdosvoladores.org/api/auth/vuelta` |
+| `SSO_ROBOTS_LOGO_BASE_URL` | `https://app2.cerdosvoladores.org` |
+
+Con la contraseña o el secreto de ejemplo, la API no arranca. Para ver el motivo: `docker compose logs robots-api`.
 
 La contraseña de la base de datos se fija la primera vez. Cambiarla después en `.env` no la cambia dentro de PostgreSQL.
 
