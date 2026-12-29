@@ -51,6 +51,10 @@ export function mensajeDeError(cuerpo: unknown, estado: number): string {
 export const mensajeDe = (error: unknown): string =>
   error instanceof ApiError ? error.message : 'Ha ocurrido un error. Inténtalo de nuevo.'
 
+/** Un 400 dice que lo enviado no vale: repetirlo daría lo mismo. */
+export const esPasajero = (error: unknown): boolean =>
+  !(error instanceof ApiError && error.estado === 400)
+
 let avisarSinSesion = () => {
   // Hasta que alguien se suscriba no hay a quién avisar
 }

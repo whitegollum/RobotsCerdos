@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { SyntheticEvent } from 'react'
-import { api, mensajeDe } from '../lib/api'
+import { api, esPasajero, mensajeDe } from '../lib/api'
 import { motivoDeRechazo, type Robot } from '../lib/robots'
 import { Dialogo } from './Dialogo'
 import { ElegirFoto } from './ElegirFoto'
@@ -10,7 +10,7 @@ interface Props {
   ruta: string
   robot: Robot
   /** Acaba de añadirse, pero esta foto no se pudo subir. */
-  sinSubir?: { foto: File; motivo: string } | undefined
+  sinSubir?: { foto: File | undefined; motivo: string } | undefined
   alCambiar: (robot: Robot) => void
   alRenombrar: (robot: Robot) => void
   alBorrar: () => void
@@ -45,14 +45,17 @@ export function FichaRobot(props: Props) {
   const subir = (foto: File) => {
     const motivo = motivoDeRechazo(foto)
     if (motivo) {
-      setFotoFallida(undefined)
       setError(motivo)
       return
     }
-    setFotoFallida(foto)
+    setFotoFallida(undefined)
     void hacer('foto', async () => {
-      alCambiar(await api.subir<Robot>(`${ruta}/foto`, foto))
-      setFotoFallida(undefined)
+      try {
+        alCambiar(await api.subir<Robot>(`${ruta}/foto`, foto))
+      } catch (fallo) {
+        if (esPasajero(fallo)) setFotoFallida(foto)
+        throw fallo
+      }
       setHecho('Foto guardada')
     })
   }

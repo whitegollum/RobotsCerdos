@@ -76,7 +76,9 @@ const elegir = (etiqueta: string, foto = new File(['x'], 'x.jpg', { type: 'image
   fireEvent.change(screen.getByLabelText(etiqueta), { target: { files: [foto] } })
 }
 const editar = async (nombre: string) => {
-  fireEvent.click(await screen.findByRole('button', { name: `Editar ${nombre}` }))
+  const abrirFicha = await screen.findByRole('button', { name: `Editar ${nombre}` })
+  abrirFicha.focus()
+  fireEvent.click(abrirFicha)
   return screen.getByRole('dialog', { name: nombre })
 }
 const enLista = async () => {
@@ -150,14 +152,14 @@ describe('añadir', () => {
   })
 
   it('si solo falla la foto se dice, y se reintenta sin volver a crearlo', async () => {
-    fallos['PUT /api/clubes/1/robots/9/foto'] = [400, 'La foto está dañada.']
+    fallos['PUT /api/clubes/1/robots/9/foto'] = [503, 'Inténtalo luego.']
     await abrir()
     escribir('Babe01')
     elegir('Poner foto')
     fireEvent.click(boton('Añadir robot'))
     const ficha = await screen.findByRole('dialog', { name: 'Babe01' })
     expect(within(ficha).getByRole('alert').textContent).toBe(
-      'Robot añadido, pero sin foto. La foto está dañada.',
+      'Robot añadido, pero sin foto. Inténtalo luego.',
     )
     fallos = {}
     fireEvent.click(boton('Reintentar'))
@@ -200,6 +202,7 @@ describe('editar', () => {
     const ficha = await editar('Scorpig')
     elegir('Cambiar foto')
     expect((await within(ficha).findByRole('alert')).textContent).toBe('La foto está dañada.')
+    expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull()
     expect(ficha.querySelector('img')?.getAttribute('src')).toBe('/uploads/robots/s.webp')
   })
 })
@@ -213,6 +216,7 @@ describe('borrar (RF-209)', () => {
     fireEvent.click(boton('No, volver'))
     expect(screen.getByRole('dialog', { name: RARO })).toBeTruthy()
     fireEvent.click(boton('Cerrar'))
+    expect(document.activeElement?.getAttribute('aria-label')).toBe(`Editar ${RARO}`)
     expect(llamadas).toEqual([])
     expect(await enLista()).toHaveLength(2)
   })

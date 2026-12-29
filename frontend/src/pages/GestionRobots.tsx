@@ -1,18 +1,19 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { SyntheticEvent } from 'react'
 import { Link } from 'react-router'
 import { ElegirFoto } from '../components/ElegirFoto'
 import { FichaRobot } from '../components/FichaRobot'
 import { FotoRobot } from '../components/FotoRobot'
 import { Carga } from '../components/ui'
-import { api, mensajeDe } from '../lib/api'
+import { api, esPasajero, mensajeDe } from '../lib/api'
 import { useAvisar } from '../lib/avisos'
 import { useClub } from '../lib/club'
 import { enOrden, motivoDeRechazo, type Robot } from '../lib/robots'
 import { useApi } from '../lib/useApi'
 
 interface FotoSinSubir {
-  foto: File
+  /** Solo si tiene sentido volver a intentarlo. */
+  foto: File | undefined
   motivo: string
 }
 
@@ -24,6 +25,13 @@ export default function GestionRobots() {
   const titulo = useRef<HTMLHeadingElement>(null)
   // sinSubir: la foto que falló al añadirlo, para reintentar desde su ficha
   const [abierto, setAbierto] = useState<{ robot: Robot; sinSubir?: FotoSinSubir }>()
+
+  const [borrados, setBorrados] = useState(0)
+
+  // El foco vuelve al botón que abrió la ficha, pero ese desaparece con el robot
+  useEffect(() => {
+    if (borrados > 0) titulo.current?.focus()
+  }, [borrados])
 
   const cerrar = () => {
     setAbierto(undefined)
@@ -86,8 +94,7 @@ export default function GestionRobots() {
             cerrar()
             robots.recargar()
             avisar(`Robot borrado: ${abierto.robot.nombre}`)
-            // El botón que abrió la ficha desaparece con el robot
-            titulo.current?.focus()
+            setBorrados((n) => n + 1)
           }}
           alCerrar={cerrar}
         />
@@ -126,7 +133,10 @@ function Anadir({ ruta, alAnadir }: PropsAnadir) {
         try {
           await api.subir<Robot>(`${ruta}/${robot.id}/foto`, elegida.foto)
         } catch (fallo) {
-          sinSubir = { foto: elegida.foto, motivo: mensajeDe(fallo) }
+          sinSubir = {
+            foto: esPasajero(fallo) ? elegida.foto : undefined,
+            motivo: mensajeDe(fallo),
+          }
         }
         URL.revokeObjectURL(elegida.vista)
       }
