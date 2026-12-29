@@ -36,6 +36,7 @@ Consultadas el 2026-12-29 en PyPI, npm y Docker Hub.
 | TypeScript | 5.9.3 | Ver arriba |
 | ESLint · typescript-eslint | 10.17.0 · 8.79.0 | |
 | lucide-react | 1.96.0 | |
+| @fontsource-variable/inter | 6.0.1 | La letra que pide la web actual, servida desde la aplicación |
 
 Las dependencias de Python van en `requirements.txt` (producción) y `requirements-dev.txt`, con versiones exactas también para las indirectas. Pillow y `python-multipart` entran con 002, cuando se usen (`TEC-2`).
 
@@ -96,7 +97,7 @@ En producción no arranca con una contraseña vacía o igual a la del ejemplo (`
 
 **Salud.** `GET /api/health` hace `SELECT 1`. Responde `200 {"estado": "bien", "base_de_datos": true}` o `503` con `false`.
 
-**Frontal.** `api.ts` con tiempo máximo y `ApiError`; `useApi` con descarte de respuestas antiguas; marco con el logo y los colores actuales; portada provisional. Los tipos salen de OpenAPI con `npm run tipos`, y CI falla si están desfasados.
+**Frontal.** `api.ts` con tiempo máximo y `ApiError`; `useApi` con descarte de respuestas antiguas; marco con el logo y los colores actuales; portada provisional. Los tipos salen de OpenAPI con `npm run tipos`, y CI falla si están desfasados. En desarrollo, el frontal usa el puerto 5190 y la API el 8010: el 8000 es el de PiarApp, y en 001 hacen falta las dos a la vez.
 
 **nginx.** Imagen `nginx-unprivileged`, puerto 8080. Sirve la aplicación, reenvía `/api/` y `/uploads/`, y añade las cabeceras de `SEG-15`. Las `.html` no se guardan en caché; `/assets/`, un año.
 

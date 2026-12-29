@@ -31,12 +31,12 @@
 
 ## C. Frontal · `feat/esqueleto-frontal`
 
-- [ ] **T017** Proyecto Vite con TypeScript estricto, ESLint, Vitest y `.nvmrc`
-- [ ] **T018** `npm run tipos`: tipos generados desde OpenAPI
-- [ ] **T019** Pruebas y código de `lib/api.ts`: errores de texto, 422, tiempo agotado y sin conexión
-- [ ] **T020** `useApi`, con prueba de que descarta una respuesta antigua
-- [ ] **T021** [P] `styles.css` con las variables de color y el logo de la web actual, y fuentes servidas desde la propia aplicación
-- [ ] **T022** `Marco`, componentes de cargando, error y vacío, portada provisional y página no encontrada
+- [x] **T017** Proyecto Vite con TypeScript estricto, ESLint, Vitest y `.nvmrc`
+- [x] **T018** `npm run tipos`: tipos generados desde OpenAPI
+- [x] **T019** Pruebas y código de `lib/api.ts`: errores de texto, 422, tiempo agotado y sin conexión
+- [x] **T020** `useApi`, con prueba de que descarta una respuesta antigua
+- [x] **T021** [P] `styles.css` con las variables de color y el logo de la web actual, y fuentes servidas desde la propia aplicación
+- [x] **T022** `Marco`, componentes de cargando, error y vacío, portada provisional y página no encontrada
 
 **Control:** `npm test` y `npm run build` en verde; revisión en el navegador a 375 px y en escritorio.
 
