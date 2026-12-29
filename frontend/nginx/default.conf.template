@@ -4,9 +4,17 @@ map $http_x_forwarded_proto $protocolo {
     ""      $scheme;
 }
 
+# Entrar y volver de PiarApp (SEG-9). Holgado: en un pabellón todos pueden salir por la misma dirección
+limit_req_zone $binary_remote_addr zone=entrada:1m rate=30r/m;
+
+# Sin parámetros: los de la vuelta llevan un código (CFG-6)
+log_format sin_parametros '$remote_addr - [$time_local] "$request_method $uri" $status $body_bytes_sent';
+
 server {
     listen 8080;
     server_tokens off;
+    # Sin esto, las redirecciones de nginx llevarían su puerto interno
+    absolute_redirect off;
     root /usr/share/nginx/html;
 
     # Dirección real de quien llama: solo se cree a los contenedores vecinos (Traefik)
@@ -26,19 +34,36 @@ server {
     resolver 127.0.0.11 valid=30s;
     set $api ${API};
 
-    include /etc/nginx/robots/cabeceras.conf;
+    include /etc/nginx/conf.d/cabeceras.inc;
 
     location / {
         try_files $uri /index.html;
-        include /etc/nginx/robots/cabeceras.conf;
+        include /etc/nginx/conf.d/cabeceras.inc;
         add_header Cache-Control no-cache always;
     }
 
     # Llevan un hash en el nombre: si cambian, cambia la dirección
     location /assets/ {
         try_files $uri =404;
-        include /etc/nginx/robots/cabeceras.conf;
+        include /etc/nginx/conf.d/cabeceras.inc;
         add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    location ~ ^/api/auth/(entrar|vuelta)$ {
+        limit_req zone=entrada burst=20 nodelay;
+        limit_req_status 429;
+        limit_req_log_level info;
+        error_page 429 = @demasiados;
+        access_log /var/log/nginx/access.log sin_parametros;
+        # Los errores llevan la petición entera, con sus parámetros
+        error_log /var/log/nginx/error.log crit;
+        proxy_pass http://$api;
+        include /etc/nginx/robots/proxy.conf;
+    }
+
+    location @demasiados {
+        access_log /var/log/nginx/access.log sin_parametros;
+        return 302 /entrar?error=demasiados;
     }
 
     location /api/ {

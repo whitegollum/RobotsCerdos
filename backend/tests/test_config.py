@@ -7,6 +7,8 @@ BUENA = {
     "entorno": "produccion",
     "database_url": "postgresql://robots:una-clave-propia@db/robots",
     "public_url": "https://robots.example.org",
+    "piarapp_url": "https://app2.example.org",
+    "piarapp_client_secret": "s" * 32,
 }
 
 
@@ -18,6 +20,7 @@ def test_configuracion_de_produccion_valida() -> None:
     s = crear()
     assert s.database_url == "postgresql+psycopg://robots:una-clave-propia@db/robots"
     assert "una-clave-propia" not in repr(s)
+    assert "s" * 32 not in repr(s)
 
 
 @pytest.mark.parametrize(
@@ -31,6 +34,10 @@ def test_configuracion_de_produccion_valida() -> None:
         ({"public_url": "https://robots.example.org/"}, "sin barra final"),
         ({"public_url": "robots.example.org"}, "debe ser como"),
         ({"entorno": "otro"}, "produccion"),
+        ({"piarapp_url": "http://app2.example.org"}, "PIARAPP_URL debe usar https"),
+        ({"piarapp_api_url": "http://app2.example.org"}, "PIARAPP_API_URL debe usar https"),
+        ({"piarapp_client_secret": ""}, "PIARAPP_CLIENT_SECRET"),
+        ({"piarapp_client_secret": "cambiame"}, "PIARAPP_CLIENT_SECRET"),
     ],
 )
 def test_no_arranca_con_configuracion_insegura(cambios: dict[str, str], motivo: str) -> None:
@@ -49,11 +56,18 @@ def test_en_local_se_admite_la_clave_de_ejemplo_y_http() -> None:
 
 def test_sin_indicar_entorno_se_aplican_las_reglas_de_produccion(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("ENTORNO")
-    s = Settings(_env_file=None, database_url=BUENA["database_url"], public_url=BUENA["public_url"])
-    assert s.entorno == "produccion"
+    sin_entorno = {k: v for k, v in BUENA.items() if k != "entorno"}
+    assert Settings(_env_file=None, **sin_entorno).entorno == "produccion"  # type: ignore[arg-type]
 
 
 def test_el_error_no_ensena_la_contrasena() -> None:
     with pytest.raises(ValidationError) as error:
         crear(database_url="mysql://robots:secretisima@db/robots")
     assert "secretisima" not in str(error.value)
+
+
+def test_direccion_de_piarapp_entre_servidores(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("PIARAPP_API_URL")
+    assert crear().piarapp_api_url == "https://app2.example.org"
+    # Un nombre interno de Docker no sale a Internet
+    assert crear(piarapp_api_url="http://piar_backend:8000").piarapp_api_url == "http://piar_backend:8000"

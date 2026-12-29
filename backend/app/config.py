@@ -4,12 +4,13 @@ from pathlib import Path
 from typing import Literal, Self
 from urllib.parse import urlsplit
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import make_url
 from sqlalchemy.exc import ArgumentError
 
 CLAVE_DE_EJEMPLO = "cambiame"
+LARGO_MINIMO_DEL_SECRETO = 32
 # En la raíz del repositorio, se arranque desde donde se arranque. En Docker no existe y no se usa
 ARCHIVO_ENV = Path(__file__).parents[2] / ".env"
 
@@ -23,6 +24,12 @@ class Settings(BaseSettings):
     database_url: str = Field(repr=False)
     public_url: str
 
+    # Dirección pública de PiarApp, para redirigir y enlazar
+    piarapp_url: str
+    # Dirección para las llamadas entre servidores. Vacía, la pública
+    piarapp_api_url: str = ""
+    piarapp_client_secret: str = Field(repr=False)
+
     @field_validator("database_url")
     @classmethod
     def _solo_postgresql(cls, valor: str) -> str:
@@ -34,13 +41,20 @@ class Settings(BaseSettings):
             raise ValueError("solo se admite PostgreSQL")
         return url.set(drivername="postgresql+psycopg").render_as_string(hide_password=False)
 
-    @field_validator("public_url")
+    @field_validator("public_url", "piarapp_url", "piarapp_api_url")
     @classmethod
-    def _solo_origen(cls, valor: str) -> str:
+    def _solo_origen(cls, valor: str, info: ValidationInfo) -> str:
+        if not valor and info.field_name == "piarapp_api_url":
+            return valor
         partes = urlsplit(valor)
         if partes.scheme not in {"http", "https"} or valor != f"{partes.scheme}://{partes.netloc}":
             raise ValueError("debe ser como https://ejemplo.org, sin barra final ni ruta")
         return valor
+
+    @model_validator(mode="after")
+    def _api_de_piarapp_por_defecto(self) -> Self:
+        self.piarapp_api_url = self.piarapp_api_url or self.piarapp_url
+        return self
 
     @model_validator(mode="after")
     def _produccion_segura(self) -> Self:
@@ -49,6 +63,14 @@ class Settings(BaseSettings):
                 raise ValueError("DATABASE_URL necesita una contraseña propia en producción")
             if not self.public_url.startswith("https://"):
                 raise ValueError("PUBLIC_URL debe usar https en producción")
+            if not self.piarapp_url.startswith("https://"):
+                raise ValueError("PIARAPP_URL debe usar https en producción")
+            # Sin puntos es un nombre interno de Docker: la llamada no sale a Internet
+            interna = "." not in (urlsplit(self.piarapp_api_url).hostname or ".")
+            if not self.piarapp_api_url.startswith("https://") and not interna:
+                raise ValueError("PIARAPP_API_URL debe usar https o un nombre interno de Docker")
+            if len(self.piarapp_client_secret) < LARGO_MINIMO_DEL_SECRETO:
+                raise ValueError("PIARAPP_CLIENT_SECRET necesita al menos 32 caracteres en producción")
         return self
 
 

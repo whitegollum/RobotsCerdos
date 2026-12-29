@@ -8,6 +8,9 @@ services:
     environment:
       ENTORNO: local
       PUBLIC_URL: http://localhost:5190
+      # El PiarApp simulado, o uno local, que se ejecuta fuera de Docker
+      PIARAPP_API_URL: http://host.docker.internal:8100
+    extra_hosts: ["host.docker.internal:host-gateway"]
 
   robots-web:
     networks: !override [interna]

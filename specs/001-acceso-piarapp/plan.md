@@ -82,12 +82,13 @@ Las operaciones públicas **no** llaman a `sesion_opcional`, salvo `/api/auth/se
 
 - Se renueva al pedir un club o la sesión si la copia tiene más de 15 minutos, o si no se conoce ese club. Como mucho un intento por minuto en toda la aplicación, con 3 s de límite; las demás peticiones usan mientras la copia que haya.
 - Se cuenta desde la última respuesta correcta, y no hay tareas programadas: sin visitas, no se consulta.
+- Si nunca se ha podido leer la lista, se responde 503 y no «No encontramos este club».
 - Una lista vacía se trata como fallo. Un club ausente pasa a `visible = false`, sin borrar nada.
 
 ### Protección de las peticiones
 
 - **Origen:** un *middleware* rechaza con 403 todo `POST`, `PUT`, `PATCH` o `DELETE` cuya cabecera `Origin` no sea `PUBLIC_URL`.
-- **Límite de intentos:** en nginx, para `/api/auth/entrar` y `/api/auth/vuelta`: 30 por minuto y dirección, con margen de 20 seguidas. Es holgado porque en un pabellón todos pueden salir por la misma dirección. nginx obtiene la dirección real de `X-Forwarded-For`, y solo se fía de redes privadas.
+- **Límite de intentos:** en nginx, para `/api/auth/entrar` y `/api/auth/vuelta`: 30 por minuto y dirección, con margen de 20 seguidas. Es holgado porque en un pabellón todos pueden salir por la misma dirección. Quien se pasa vuelve a `/entrar?error=demasiados`. nginx obtiene la dirección real de `X-Forwarded-For`, y solo se fía de redes privadas.
 
 ### Frontal
 
@@ -109,6 +110,8 @@ Las operaciones públicas **no** llaman a `sesion_opcional`, salvo `/api/auth/se
 `backend/tests/piarapp_simulado.py`: una aplicación FastAPI con las cinco piezas del contrato y varias personas de ejemplo. Las pruebas la usan en memoria, y se puede arrancar aparte para probar en el navegador. Se puede configurar para fallar, tardar o responder mal. No entra en la imagen de producción (`AUT-8`).
 
 Los ejemplos de petición y respuesta viven en `contracts/ejemplos/*.json`, y PiarApp puede usar los mismos (`CAL-10`).
+
+**Salud.** `/api/health` añade `piarapp` con el resultado de la última llamada, sin hacer ninguna (`API-12`).
 
 ## Configuración nueva
 

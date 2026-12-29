@@ -44,6 +44,19 @@ export function mensajeDeError(cuerpo: unknown, estado: number): string {
     : 'No se ha podido completar. Inténtalo de nuevo.'
 }
 
+let avisarSinSesion = () => {
+  // Hasta que alguien se suscriba no hay a quién avisar
+}
+
+/** La sesión se entera así de que la API ya no la reconoce, sea cual sea la pantalla que preguntó. */
+export function alPerderLaSesion(aviso: () => void): () => void {
+  const anterior = avisarSinSesion
+  avisarSinSesion = aviso
+  return () => {
+    avisarSinSesion = anterior
+  }
+}
+
 async function pedir<T>(
   metodo: string,
   ruta: string,
@@ -80,6 +93,7 @@ async function pedir<T>(
     // Por ejemplo, la página de error de un proxy
     throw new ApiError(mensajeDeError(null, 500), respuesta.ok ? 0 : respuesta.status)
   }
+  if (respuesta.status === 401) avisarSinSesion()
   if (!respuesta.ok) throw new ApiError(mensajeDeError(cuerpo, respuesta.status), respuesta.status)
   return cuerpo as T
 }

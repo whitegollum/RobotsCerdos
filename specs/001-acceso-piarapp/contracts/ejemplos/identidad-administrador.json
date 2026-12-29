@@ -1,0 +1,10 @@
+{
+  "usuario_id": 12,
+  "activo": true,
+  "nombre": "Ana García",
+  "es_superadmin": false,
+  "clubes": [
+    { "club_id": 1, "rol": "administrador" },
+    { "club_id": 4, "rol": "socio" }
+  ]
+}

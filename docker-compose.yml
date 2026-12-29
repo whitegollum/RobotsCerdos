@@ -31,6 +31,9 @@ services:
       ENTORNO: produccion
       DATABASE_URL: postgresql://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@robots-db:5432/${POSTGRES_DB:?}
       PUBLIC_URL: https://${ROBOTS_HOST:?}
+      PIARAPP_URL: ${PIARAPP_URL:?}
+      PIARAPP_API_URL: ${PIARAPP_API_URL:-}
+      PIARAPP_CLIENT_SECRET: ${PIARAPP_CLIENT_SECRET:?}
 
   robots-web:
     build: ./frontend
@@ -39,6 +42,8 @@ services:
     depends_on:
       robots-api:
         condition: service_healthy
+    environment:
+      PIARAPP_URL: ${PIARAPP_URL:?}
     labels:
       traefik.enable: "true"
       traefik.docker.network: ${RED_PROXY:?}

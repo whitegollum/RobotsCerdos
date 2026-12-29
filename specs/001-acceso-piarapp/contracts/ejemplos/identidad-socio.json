@@ -1,0 +1,7 @@
+{
+  "usuario_id": 13,
+  "activo": true,
+  "nombre": "Luis Ortega",
+  "es_superadmin": false,
+  "clubes": [{ "club_id": 1, "rol": "socio" }]
+}
