@@ -4,8 +4,9 @@ map $http_x_forwarded_proto $protocolo {
     ""      $scheme;
 }
 
-# Entrar y volver de PiarApp (SEG-9). Holgado: en un pabellón todos pueden salir por la misma dirección
+# Entrar y volver de PiarApp, y subir fotos (SEG-9). Holgado: en un pabellón todos pueden salir por la misma dirección
 limit_req_zone $binary_remote_addr zone=entrada:1m rate=30r/m;
+limit_req_zone $binary_remote_addr zone=subidas:1m rate=30r/m;
 
 # Sin parámetros: los de la vuelta llevan un código (CFG-6)
 log_format sin_parametros '$remote_addr - [$time_local] "$request_method $uri" $status $body_bytes_sent';
@@ -66,13 +67,40 @@ server {
         return 302 /entrar?error=demasiados;
     }
 
+    location ~ ^/api/clubes/\d+/robots/\d+/foto$ {
+        # Algo más que el límite de la API, que es quien lo explica
+        client_max_body_size 11m;
+        limit_req zone=subidas burst=20 nodelay;
+        limit_req_status 429;
+        limit_req_log_level info;
+        error_page 413 @foto_grande;
+        error_page 429 @muchas_fotos;
+        proxy_pass http://$api;
+        include /etc/nginx/robots/proxy.conf;
+    }
+
+    location @foto_grande {
+        default_type application/json;
+        return 413 '{"detail":"La foto pesa más de 10 MB. Elige una más pequeña."}';
+    }
+
+    location @muchas_fotos {
+        default_type application/json;
+        return 429 '{"detail":"Demasiadas fotos seguidas. Espera un minuto."}';
+    }
+
     location /api/ {
         proxy_pass http://$api;
         include /etc/nginx/robots/proxy.conf;
     }
 
+    # Lo que sube la gente nunca se ejecuta (SEG-13)
     location /uploads/ {
         proxy_pass http://$api;
         include /etc/nginx/robots/proxy.conf;
+        add_header Content-Security-Policy sandbox always;
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options DENY always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
     }
 }

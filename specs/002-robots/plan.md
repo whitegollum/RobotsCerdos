@@ -93,7 +93,7 @@ guardar el archivo nuevo ──► bloquear la ficha, cambiar «foto», commit �
 
 - La foto anterior nunca se pierde por un fallo a mitad. Lo peor que puede quedar es un archivo sin dueño, si el servidor se apaga justo entre dos pasos: ocupa poco y no se ve.
 - El archivo nunca se sobrescribe, así que el navegador lo guarda un año en caché y una foto nueva se ve al momento.
-- La API sirve las fotos con `nosniff` y `Content-Security-Policy: sandbox`, y solo acepta nombres con la forma exacta.
+- La API solo sirve archivos cuyo nombre tiene la forma exacta. nginx añade `nosniff` y `Content-Security-Policy: sandbox`, como las demás cabeceras de seguridad.
 - Al arrancar se comprueba que se puede escribir en la carpeta. Si no, la API no arranca.
 
 ### Frontal

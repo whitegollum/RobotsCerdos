@@ -31,9 +31,12 @@ services:
       ENTORNO: produccion
       DATABASE_URL: postgresql://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@robots-db:5432/${POSTGRES_DB:?}
       PUBLIC_URL: https://${ROBOTS_HOST:?}
+      CARPETA_FOTOS: /datos/fotos
       PIARAPP_URL: ${PIARAPP_URL:?}
       PIARAPP_API_URL: ${PIARAPP_API_URL:-}
       PIARAPP_CLIENT_SECRET: ${PIARAPP_CLIENT_SECRET:?}
+    volumes:
+      - fotos:/datos/fotos
 
   robots-web:
     build: ./frontend
@@ -60,3 +63,4 @@ networks:
 
 volumes:
   datos:
+  fotos:

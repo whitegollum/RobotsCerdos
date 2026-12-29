@@ -61,7 +61,7 @@ La contraseña de la base de datos se fija la primera vez. Cambiarla después en
 ./deploy.sh
 ```
 
-Trae `main`, construye las imágenes, guarda una copia de la base de datos en `../robots-copias` y arranca. Conserva las 10 últimas copias. Descarta los cambios hechos a mano en los archivos del repositorio, pero no toca `.env`.
+Trae `main`, construye las imágenes, guarda en `../robots-copias` una copia de la base de datos y otra de las fotos, y arranca. Conserva las 10 últimas copias. Descarta los cambios hechos a mano en los archivos del repositorio, pero no toca `.env`.
 
 Si las imágenes no se construyen o la copia falla, sigue en marcha la versión anterior.
 
@@ -71,16 +71,18 @@ Si las imágenes no se construyen o la copia falla, sigue en marcha la versión 
 
 ```bash
 docker compose exec -T robots-db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > ../robots-$(date +%F).dump
+docker compose exec -T robots-api tar -C /datos/fotos -cf - . > ../robots-$(date +%F)-fotos.tar
 ```
 
-Recuperarla. **Sustituye los datos actuales:**
+Recuperar la base de datos y las fotos, siempre las dos de la misma fecha. **Sustituye los datos actuales:**
 
 ```bash
 docker compose stop robots-api
 docker compose exec -T robots-db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --single-transaction' < ../robots-copias/robots-AAAAMMDD-HHMMSS.dump
+docker compose run --rm --no-deps -T robots-api sh -c 'rm -f /datos/fotos/*.webp && tar -C /datos/fotos -xf -' < ../robots-copias/robots-AAAAMMDD-HHMMSS-fotos.tar
 docker compose up -d --wait
 ```
 
 Aún no hay copias diarias automáticas.
 
-`docker compose down` conserva los datos. `docker compose down -v` **los borra**.
+`docker compose down` conserva los datos. `docker compose down -v` **los borra**, también las fotos.
