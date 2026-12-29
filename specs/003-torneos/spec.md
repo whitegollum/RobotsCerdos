@@ -1,6 +1,6 @@
 # 003 · Torneos
 
-> **Estado:** aprobada · **Fecha:** 2026-12-29 · **Aprobada:** 2026-12-29 · **Depende de:** 001, 002
+> **Estado:** aprobada · **Fecha:** 2026-12-29 · **Aprobada:** 2026-12-29 · **Depende de:** 001, 002 · [plan](plan.md) · [tareas](tasks.md) · **Pendiente de aprobar:** el texto nuevo de RF-311 (D-12)
 
 ## Por qué
 
@@ -99,7 +99,7 @@ Como administrador, quiero pulsar el nombre del ganador y que avance solo.
 - **RF-308.** Solo DEBE poder marcarse ganador a uno de los dos rivales de un combate completo del torneo en directo.
 - **RF-309.** El ganador DEBE avanzar según la regla 4.
 - **RF-310.** El siguiente combate DEBE calcularse en el servidor y resaltarse con texto, no solo con color.
-- **RF-311.** Corregir un ganador DEBE anular solo los resultados a los que llegó el robot que ya no avanza.
+- **RF-311.** Corregir un ganador DEBE anular los resultados posteriores del camino que va de ese combate a la final, y ningún otro.
 - **RF-312.** Si la corrección anula otros resultados, DEBE enumerarlos antes y exigir confirmación, comprobada también en el servidor.
 - **RF-313.** Marcar o corregir DEBE ser una sola operación, y rechazarse si el cuadro ha cambiado desde que se cargó la pantalla.
 - **RF-314.** Un robot que pasa de ronda DEBE distinguirse claramente de uno que ganó un combate.
