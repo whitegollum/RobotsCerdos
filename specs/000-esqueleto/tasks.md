@@ -17,15 +17,15 @@
 
 ## B. API · `feat/esqueleto-api`
 
-- [ ] **T008** `pyproject.toml`, `requirements*.txt`, `.python-version` y configuración de `ruff`, `mypy` y `pytest` (`--strict-markers`)
-- [ ] **T009** Pruebas de `Settings`: motor que no es PostgreSQL, producción sin HTTPS y contraseña de ejemplo no arrancan
-- [ ] **T010** `config.py` y `.env.example`
-- [ ] **T011** `database/`, `models/club.py`, `alembic/` y migración `0001_clubes`
-- [ ] **T012** `conftest.py` con base propia, migraciones y negativa a usar otra base
-- [ ] **T013** `test_migraciones.py`: desde cero, y sin diferencias entre migraciones y modelos
-- [ ] **T014** Pruebas de errores: 404, 400, 409, 422 sin valores recibidos y 500 genérico
-- [ ] **T015** `errores.py` y `main.py`
-- [ ] **T016** Pruebas y código de `GET /api/health`, con la base disponible y caída
+- [x] **T008** `pyproject.toml`, `requirements*.txt`, `.python-version` y configuración de `ruff`, `mypy` y `pytest` (`--strict-markers`)
+- [x] **T009** Pruebas de `Settings`: motor que no es PostgreSQL, producción sin HTTPS y contraseña de ejemplo no arrancan
+- [x] **T010** `config.py` y `.env.example`
+- [x] **T011** `database/`, `models/club.py`, `alembic/` y migración `0001_clubes`
+- [x] **T012** `conftest.py` con base propia, migraciones y negativa a usar otra base
+- [x] **T013** `test_migraciones.py`: desde cero, y sin diferencias entre migraciones y modelos
+- [x] **T014** Pruebas de errores: 404, 400, 409, 422 sin valores recibidos y 500 genérico
+- [x] **T015** `errores.py` y `main.py`
+- [x] **T016** Pruebas y código de `GET /api/health`, con la base disponible y caída
 
 **Control:** `pytest` en verde en local.
 
