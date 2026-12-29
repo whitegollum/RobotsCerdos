@@ -36,7 +36,7 @@
 
 - [x] **T216** Volumen, carpeta en la imagen y nginx: tamaño, límite de subidas, errores en JSON y `blob:`
 - [x] **T217** `deploy.sh` guarda las fotos, y `docs/` explica cómo recuperarlas
-- [ ] **T218** CI: subir una foto a través de nginx, pasarse del tamaño y del límite, desplegar dos veces sin perder fotos y recuperar la copia
+- [x] **T218** CI: subir una foto a través de nginx, pasarse del tamaño y del límite, desplegar dos veces sin perder fotos y recuperar la copia
 
 **Control:** CI en verde. Te enseño el resultado antes de desplegar.
 
