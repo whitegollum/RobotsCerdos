@@ -1,0 +1,65 @@
+# Despliegue
+
+Tres contenedores en el servidor de PiarApp: base de datos, API y frontal. Es un proyecto de Compose aparte: arrancarlo o pararlo no afecta a PiarApp.
+
+## Qué hace falta
+
+- Docker con Compose 2.24.4 o posterior.
+- Traefik ya en marcha, con la entrada `websecure` y el certificado `letsencrypt`, como lo usa PiarApp.
+- El DNS de `robots.cerdosvoladores.org` apuntando al servidor. Sin él, Traefik no puede obtener el certificado.
+
+## Primera vez
+
+```bash
+git clone https://github.com/whitegollum/RobotsCerdos.git robots
+cd robots
+cp .env.example .env
+openssl rand -hex 32
+```
+
+Edita `.env`:
+
+| Variable | Valor |
+|---|---|
+| `POSTGRES_PASSWORD` | Lo que ha escrito `openssl`. Solo letras y números, porque va dentro de una dirección |
+| `ROBOTS_HOST` | `robots.cerdosvoladores.org` |
+| `RED_PROXY` | La red de Docker que usa Traefik. En PiarApp se llama `proxy` |
+
+`ENTORNO`, `DATABASE_URL` y `PUBLIC_URL` no se usan aquí: Compose los calcula. Después:
+
+```bash
+docker compose up -d --build --wait
+```
+
+Con la contraseña de ejemplo, la API no arranca. Para ver el motivo: `docker compose logs robots-api`.
+
+La contraseña de la base de datos se fija la primera vez. Cambiarla después en `.env` no la cambia dentro de PostgreSQL.
+
+## Actualizar
+
+Haz antes una copia, porque las migraciones se aplican solas al arrancar:
+
+```bash
+git pull
+docker compose up -d --build --wait
+```
+
+## Copias de seguridad
+
+Guardar una copia, fuera de la carpeta del proyecto:
+
+```bash
+docker compose exec -T robots-db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > ../robots-$(date +%F).dump
+```
+
+Recuperarla. **Sustituye los datos actuales:**
+
+```bash
+docker compose stop robots-api
+docker compose exec -T robots-db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --single-transaction' < ../robots-AAAA-MM-DD.dump
+docker compose up -d --wait
+```
+
+Aún no hay copias automáticas.
+
+`docker compose down` conserva los datos. `docker compose down -v` **los borra**.

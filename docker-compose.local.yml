@@ -1,0 +1,15 @@
+# La pila completa en el propio equipo, en http://localhost:5190:
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
+# Con otro nombre de proyecto, sus datos no se mezclan con los de producción.
+name: robots-local
+
+services:
+  robots-api:
+    environment:
+      ENTORNO: local
+      PUBLIC_URL: http://localhost:5190
+
+  robots-web:
+    networks: !override [interna]
+    ports: ["127.0.0.1:5190:8080"]
+    labels: !reset {}

@@ -1,0 +1,53 @@
+# Con Traefik delante se conserva su protocolo; en local no viene ninguno
+map $http_x_forwarded_proto $protocolo {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+
+server {
+    listen 8080;
+    server_tokens off;
+    root /usr/share/nginx/html;
+
+    # Dirección real de quien llama: solo se cree a los contenedores vecinos (Traefik)
+    set_real_ip_from 10.0.0.0/8;
+    set_real_ip_from 172.16.0.0/12;
+    set_real_ip_from 192.168.0.0/16;
+    real_ip_header X-Forwarded-For;
+    real_ip_recursive on;
+
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_min_length 1024;
+    gzip_types text/css text/javascript application/javascript application/json image/svg+xml;
+
+    # Con una variable, nginx vuelve a buscar la API si su contenedor cambia de dirección
+    resolver 127.0.0.11 valid=30s;
+    set $api ${API};
+
+    include /etc/nginx/robots/cabeceras.conf;
+
+    location / {
+        try_files $uri /index.html;
+        include /etc/nginx/robots/cabeceras.conf;
+        add_header Cache-Control no-cache always;
+    }
+
+    # Llevan un hash en el nombre: si cambian, cambia la dirección
+    location /assets/ {
+        try_files $uri =404;
+        include /etc/nginx/robots/cabeceras.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    location /api/ {
+        proxy_pass http://$api;
+        include /etc/nginx/robots/proxy.conf;
+    }
+
+    location /uploads/ {
+        proxy_pass http://$api;
+        include /etc/nginx/robots/proxy.conf;
+    }
+}
