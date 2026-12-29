@@ -1,6 +1,6 @@
 # Especificaciones de Robots Cerdos Voladores
 
-> **Fecha:** 2026-12-29 · **Estado:** especificaciones aprobadas; planes de 000 a 002 aprobados, el de 003 pendiente de aprobar; 000, 001 y 002 construidas · **Reglas:** [CONSTITUTION.md](../CONSTITUTION.md)
+> **Fecha:** 2026-12-29 · **Estado:** especificaciones aprobadas; planes de 000 a 003 aprobados; 000, 001 y 002 construidas, 003 en construcción · **Reglas:** [CONSTITUTION.md](../CONSTITUTION.md)
 
 ## Qué se construye
 
@@ -17,7 +17,7 @@ La misma web de sorteos que hay hoy en `cerdosvoladores.pages.dev`, rehecha con 
 
 ## Cómo seguimos
 
-1. Se aprueba el [plan de 003](003-torneos/plan.md) y se construye. Incluye lo pendiente de 002: qué pasa con un robot que compite o ha competido.
+1. Se construye [003](003-torneos/tasks.md). Incluye lo pendiente de 002: qué pasa con un robot que compite o ha competido.
 2. Los planes de 004 y 005 se escriben al llegar a cada una, con lo aprendido en las anteriores (`SDD-2`).
 
 ## Decisiones tomadas (2026-12-29)
@@ -35,12 +35,7 @@ La misma web de sorteos que hay hoy en `cerdosvoladores.pages.dev`, rehecha con 
 | D-9 | La portada muestra los clubes con robots o torneos. Si solo hay uno, su zona | 004 |
 | D-10 | La aplicación nueva tiene repositorio propio. La web actual no se toca hasta la migración | 000, 005 |
 | D-11 | Un club puede tener 500 robots como mucho | 002 |
-
-## Decisiones pendientes
-
-| N.º | Propuesta | Afecta a |
-|---|---|---|
-| D-12 | Corregir un combate anula todos los resultados posteriores de su camino a la final, también los de otros robots. [Ejemplo](003-torneos/plan.md#decisión-pendiente-qué-se-anula-al-corregir) | 003 |
+| D-12 | Corregir un combate anula todos los resultados posteriores de su camino a la final, también los de otros robots | 003 |
 
 ## De la web actual a esta
 

@@ -1,6 +1,6 @@
 # 003 · Plan de los torneos
 
-> **Estado:** pendiente de aprobar · **Especificación:** [spec.md](spec.md) · **Tareas:** [tasks.md](tasks.md)
+> **Estado:** aprobado · **Aprobado:** 2026-12-29 · **Especificación:** [spec.md](spec.md) · **Tareas:** [tasks.md](tasks.md)
 
 ## Enfoque
 
@@ -10,13 +10,13 @@ El sorteo y el avance son funciones puras. El servicio las aplica dentro de una 
 
 Los administradores ya podrán sortear y dirigir. El público todavía no verá el cuadro: esa pantalla es de 004. Hasta entonces, el torneo de verdad sigue en la web actual.
 
-## Decisión pendiente: qué se anula al corregir
+## Qué se anula al corregir (D-12)
 
-`RF-311` decía que solo se anulan «los resultados a los que llegó el robot que ya no avanza». Se queda corto:
+El primer texto de `RF-311` decía que solo se anulan «los resultados a los que llegó el robot que ya no avanza». Se quedaba corto:
 
 > En cuartos se marca por error a **A**. En semifinales, **C** gana a A y después gana la final. Al corregir los cuartos a favor de **B**, la semifinal ya no vale, porque C ganó a quien no debía estar. A no llegó a la final, pero C tampoco puede conservarla: aún tiene que ganar a B.
 
-**Propuesta (D-12):** se anulan todos los resultados posteriores del camino que va de ese combate a la final. El resto del cuadro no se toca. La especificación ya recoge este texto, en la misma rama que el plan. Se aprueban juntos.
+**Decisión:** se anulan todos los resultados posteriores del camino que va de ese combate a la final. El resto del cuadro no se toca.
 
 ## Datos
 
