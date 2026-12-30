@@ -101,7 +101,7 @@ constitución ──► spec.md ──► plan.md ──► tasks.md ──► c
 │   ├── tests/
 │   └── Dockerfile
 └── frontend/
-    ├── src/  (App.tsx, lib/, components/, pages/, styles.css)
+    ├── src/  (App.tsx, lib/, components/, pages/, estilos/)
     ├── nginx.conf.template
     └── Dockerfile
 ```

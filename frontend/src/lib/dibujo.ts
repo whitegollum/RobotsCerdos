@@ -3,8 +3,8 @@ export const PIEZAS = { fondo: 8, metal: 5, cuerpo: 5, techo: 6, ojos: 5, caja: 
 export type Piezas = Record<keyof typeof PIEZAS, number>
 
 const TOTAL = Object.values(PIEZAS).reduce((a, b) => a * b, 1)
-/** Primo y mayor que cualquier pieza: robots seguidos no se parecen, y no se repite hasta el 18.000. */
-const SALTO = 7919
+/** Sin divisores comunes con el total, así no se repite hasta el 18.000, y el que más varía entre robots seguidos. */
+const SALTO = 1091
 
 /** Qué piezas lleva el dibujo de un número. Cambiar algo aquí cambia la cara a todos los robots (RF-611). */
 export function piezasDe(numero: number): Piezas {

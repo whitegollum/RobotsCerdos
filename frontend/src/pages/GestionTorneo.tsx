@@ -91,8 +91,8 @@ function Dirigir({ torneo, recargar, alCambiar }: Props) {
       })
       alCambiar(nuevo)
       const gana = campeonDe(nuevo)?.nombre
-      if (gana && !campeon) avisar(`¡${gana} gana el torneo!`)
-      else setAnuncio(`Ganador: ${robot.nombre}`)
+      // Solo para quien no ve la pantalla, donde ya está destacado
+      setAnuncio(gana && !campeon ? `¡${gana} gana el torneo!` : `Ganador: ${robot.nombre}`)
     } catch (fallo) {
       // Puede que se guardara y se perdiera la respuesta, o que lo cambiara otra persona
       setError(mensajeDe(fallo))

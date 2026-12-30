@@ -17,7 +17,7 @@ interface Props {
   alElegir?: AlElegir | undefined
 }
 
-export const idDeCombate = ({ ronda, posicion }: Pick<Combate, 'ronda' | 'posicion'>) =>
+const idDeCombate = ({ ronda, posicion }: Pick<Combate, 'ronda' | 'posicion'>) =>
   `combate-${ronda}-${posicion}`
 
 /** Las rondas, una debajo de otra o, en pantalla grande, en columnas. */

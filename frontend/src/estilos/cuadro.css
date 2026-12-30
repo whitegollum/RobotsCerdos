@@ -53,7 +53,7 @@
   gap: 12px;
   width: 100%;
   /* Fija: al saberse quién pasa de ronda, el cuadro no se mueve (RF-403) */
-  height: 68px;
+  height: 4.25rem;
   padding: 4px 12px 4px 8px;
   background: var(--tarjeta);
   border-radius: 14px;
@@ -115,6 +115,18 @@ button.rival:hover {
     grid-template-rows: auto 1fr;
   }
 
+  /* Con 64 robots son seis columnas: «Treintaidosavos» tiene que caber */
+  .ronda > h2,
+  .ronda > h3 {
+    font-size: 1rem;
+  }
+
+  .etiqueta {
+    left: 4px;
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+
   /* Partes iguales: cada combate queda a la altura de los dos de los que salen sus rivales */
   .combates {
     grid-template-columns: minmax(0, 1fr);
@@ -128,7 +140,7 @@ button.rival:hover {
 
   .rival {
     gap: 8px;
-    height: 58px;
+    height: 3.625rem;
     padding: 4px 8px 4px 5px;
   }
 

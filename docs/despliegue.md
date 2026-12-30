@@ -65,6 +65,24 @@ Trae `main`, construye las imágenes, guarda en `../robots-copias` una copia de 
 
 Si las imágenes no se construyen o la copia falla, sigue en marcha la versión anterior.
 
+## Volver a la versión anterior
+
+Hazlo solo si la versión nueva falla de verdad: la web deja de responder un par de minutos.
+
+**Si la versión que quitas traía una migración, deshazla antes**, con esa versión todavía instalada. Si no, la anterior no arranca: Alembic se detiene ante una migración que no conoce. Las migraciones están en `backend/alembic/versions`.
+
+Para quitar 006, que trajo la `0005`:
+
+```bash
+docker compose stop robots-api
+docker compose run --rm --no-deps robots-api alembic downgrade 0004
+git log --oneline -5 origin/main
+git reset --hard COMMIT_ANTERIOR
+docker compose up -d --build --wait
+```
+
+Solo se pierde la columna `dibujo`; robots, torneos y resultados quedan igual. `./deploy.sh` volvería a instalar lo que haya en `main`: antes de usarlo, deshaz el cambio en GitHub.
+
 ## Copias de seguridad
 
 `deploy.sh` hace una en cada despliegue. Para guardar otra, fuera de la carpeta del proyecto:

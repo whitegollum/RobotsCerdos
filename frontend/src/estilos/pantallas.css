@@ -1,8 +1,14 @@
 .titulo {
   display: flex;
   align-items: start;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 6px 12px;
+  /* Con letra grande, la marca baja en vez de partir las palabras */
+  flex-wrap: wrap;
+}
+
+.titulo > h1 {
+  flex: 1 1 6.5em;
+  min-width: 0;
 }
 
 .titulo > .marca {
@@ -13,9 +19,10 @@
 /* Mide siempre lo mismo: al cambiar no mueve lo que se está leyendo (RF-403) */
 .destacado {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   gap: 12px;
-  height: 226px;
+  height: calc(120px + 6.625rem);
   overflow: hidden;
   text-align: center;
 }
@@ -49,6 +56,7 @@
 
 .destacado-robot {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-content: start;
   gap: 8px;
@@ -107,6 +115,7 @@
 /* De no mover la lectura se ocupa SinSaltos: que el navegador no lo haga también */
 .resultados {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
   overflow-anchor: none;
 }
@@ -120,7 +129,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 68px;
+  height: 4.25rem;
 }
 
 .resultado-fila > div {
@@ -194,19 +203,15 @@
 }
 
 .robots .foto,
-.ficha-foto .foto {
-  width: 100%;
-  border-radius: 18px;
-}
-
 .ficha-foto {
   display: grid;
   gap: 12px;
-  justify-items: start;
+  justify-items: center;
 }
 
 .ficha-foto .foto {
   width: min(100%, 260px);
+  border-radius: 18px;
 }
 
 .marcador {
@@ -252,7 +257,7 @@
   gap: 10px;
   align-content: center;
   justify-items: center;
-  height: 208px;
+  height: calc(104px + 6.5rem);
   padding: 12px 10px;
   background: var(--realce);
   border-radius: 22px;
@@ -350,7 +355,7 @@
 
 @media (min-width: 900px) {
   .destacado {
-    height: 290px;
+    height: calc(176px + 7.125rem);
   }
 
   .destacado-robot .foto {
@@ -367,7 +372,7 @@
   }
 
   .elige > * {
-    height: 250px;
+    height: calc(140px + 6.875rem);
   }
 
   .elige .foto {

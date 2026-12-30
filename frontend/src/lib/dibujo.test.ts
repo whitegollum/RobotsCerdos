@@ -4,7 +4,7 @@ import { PIEZAS, piezasDe } from './dibujo'
 describe('dibujo de un robot (RF-611)', () => {
   it('un número da siempre las mismas piezas', () => {
     // Si esto cambia, cambia la cara de los robots que ya la tienen
-    expect(piezasDe(1)).toEqual({ fondo: 7, metal: 4, cuerpo: 2, techo: 3, ojos: 1, caja: 1 })
+    expect(piezasDe(1)).toEqual({ fondo: 3, metal: 1, cuerpo: 2, techo: 5, ojos: 0, caja: 0 })
     expect(piezasDe(500)).toEqual(piezasDe(500))
   })
 

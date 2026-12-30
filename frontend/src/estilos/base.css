@@ -35,6 +35,8 @@
 
 html {
   background: var(--fondo);
+  /* El menú fijo no tapa lo que recibe el foco */
+  scroll-padding: 16px 0 var(--pie);
 }
 
 body {
