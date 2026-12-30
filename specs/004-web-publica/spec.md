@@ -1,6 +1,6 @@
 # 004 · Web pública y directo
 
-> **Estado:** aprobada · **Fecha:** 2026-12-29 · **Aprobada:** 2026-12-29 · **Depende de:** 003
+> **Estado:** construida · **Fecha:** 2026-12-29 · **Aprobada:** 2026-12-29 · **Depende de:** 003
 
 ## Por qué
 
