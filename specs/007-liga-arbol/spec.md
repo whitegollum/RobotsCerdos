@@ -1,6 +1,6 @@
 # 007 · Liga en árbol
 
-> **Estado:** propuesta · **Fecha:** 2026-12-30 · **Depende de:** 003, 006 · **Mockup:** [mockup.html](../006-diseno/mockup.html), pantalla «Liga»
+> **Estado:** aprobada · **Fecha:** 2026-12-30 · **Aprobada:** 2026-12-30 · **Depende de:** 003, 006 · **Mockup:** [mockup.html](../006-diseno/mockup.html), pantalla «Liga»
 
 ## Por qué
 
@@ -8,7 +8,7 @@ En el pabellón, el cuadro es el espectáculo. Hoy informa, pero no emociona: un
 
 ## Qué es la liga
 
-**Es el torneo del club visto como un árbol** (D-13, por confirmar). No añade datos ni reglas: enseña el torneo en directo o, si no hay, el último finalizado. No hay jornadas, puntos ni clasificación.
+**Es el torneo del club visto como un árbol** (D-13). No añade datos ni reglas: enseña el torneo en directo o, si no hay, el último finalizado. No hay jornadas, puntos ni clasificación.
 
 ## El árbol
 
@@ -107,7 +107,7 @@ Como espectador, quiero ver de un vistazo quién sigue y contra quién va.
 
 ## Qué cambia de lo ya aprobado
 
-Al aprobar esta especificación se cambia también 004:
+Cambiado en 004 el 2026-12-30, al aprobarla:
 
 | Requisito | Cambio |
 |---|---|

@@ -1,6 +1,6 @@
 # 006 · Diseño como PiarApp
 
-> **Estado:** propuesta · **Fecha:** 2026-12-30 · **Depende de:** 004 · **Mockup:** [mockup.html](mockup.html) (se descarga y se abre en el navegador)
+> **Estado:** aprobada · **Fecha:** 2026-12-30 · **Aprobada:** 2026-12-30 · **Depende de:** 004 · [plan](plan.md) · [tareas](tasks.md) · **Mockup:** [mockup.html](mockup.html) (se descarga y se abre en el navegador)
 
 ## Por qué
 
@@ -109,7 +109,7 @@ Como administrador, quiero marcar al ganador con una pulsación.
 
 ## Qué cambia de lo ya aprobado
 
-Al aprobar esta especificación se cambia también:
+Cambiado el 2026-12-30, al aprobarla:
 
 | Documento | Cambio |
 |---|---|
