@@ -166,7 +166,10 @@ bien "un torneo se crea, se juega y se finaliza"
 
 "${local_[@]}" stop robots-db >/dev/null
 [ "$(curl -s -o /dev/null -w '%{http_code}' $web/api/health)" = 503 ] || fallo "Sin base de datos no da 503"
-[ "$(curl -s -o /dev/null -w '%{http_code}' "$torneos/en-directo")" -ge 500 ] || fallo "La caché tapa que la API no va"
+# Lo guardado hace un momento aún vale: se espera a que caduque
+sleep 3
+codigo=$(curl -s -o /dev/null -w '%{http_code}' "$torneos/en-directo")
+[ "$codigo" -ge 500 ] || fallo "Sin base de datos, el directo responde $codigo"
 bien "sin base de datos, 503, también en el directo"
 "${local_[@]}" down -v
 

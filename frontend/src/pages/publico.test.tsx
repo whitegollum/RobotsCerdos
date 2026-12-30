@@ -63,6 +63,11 @@ const abrir = (ruta = '') => {
   )
 }
 const titulo = (name: string) => screen.findByRole('heading', { level: 1, name })
+/** El nombre de la pestaña se pone después de pintar. */
+const pestana = (nombre: string) =>
+  waitFor(() => {
+    expect(document.title).toBe(nombre)
+  })
 /** Lo que se ve destacado encima del cuadro. */
 const destacado = () => document.querySelector('.destacado')?.textContent.trim()
 /** Abre con el tiempo parado, y deja pasar lo que tarda en llegar cada actualización. */
@@ -82,7 +87,7 @@ describe('directo (HU-4.1)', () => {
   it('sin entrar se ve el siguiente combate, el progreso y el cuadro, sin botones', async () => {
     abrir()
     await titulo('Nochebuena')
-    expect(document.title).toBe('Nochebuena · Cerdos')
+    await pestana('Nochebuena · Cerdos')
     expect(destacado()).toBe('Siguiente combateAnacontraBob')
     expect(screen.getByText('0 de 3 combates')).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Semifinales' })).toBeTruthy()
@@ -241,7 +246,7 @@ describe('zona del club (HU-4.6, HU-4.7)', () => {
     ] as const) {
       fireEvent.click(within(menu).getByRole('link', { name: nombre }))
       await titulo(encabezado)
-      expect(document.title).toBe(`${encabezado} · Cerdos`)
+      await pestana(`${encabezado} · Cerdos`)
       expect(screen.getByRole('link', { name: 'Cerdos' })).toBeTruthy()
     }
   })

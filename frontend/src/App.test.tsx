@@ -74,7 +74,9 @@ describe('portada', () => {
       'Bielas',
     ])
     expect(await enlace('Bielas')).toBe('/clubes/1')
-    expect(document.title).toBe('Torneos de robots · Robots Cerdos Voladores')
+    await waitFor(() => {
+      expect(document.title).toBe('Torneos de robots · Robots Cerdos Voladores')
+    })
   })
 
   it('con uno solo se va a su zona', async () => {
