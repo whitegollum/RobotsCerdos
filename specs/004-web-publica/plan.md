@@ -155,7 +155,7 @@ Todo en este ordenador, que es rápido. El servidor real no se ha medido.
 
 ## Riesgos
 
-- **La caché no se ha probado todavía:** en este ordenador Docker está parado. La comprueba CI antes de desplegar.
+- **La caché solo se prueba en CI**, porque en este ordenador Docker está parado. Allí, de 200 lecturas a la vez pasan 20 como mucho a la API, y con sesión pasan todas.
 - **Cobertura del pabellón.** Si la red del recinto se satura, ninguna web llega. Lo último visto se conserva con su hora.
 - **Enlaces en WhatsApp.** Al compartir un torneo se verá el nombre genérico de la web, no el del torneo. La especificación no pide más.
 
