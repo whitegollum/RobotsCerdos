@@ -1,6 +1,6 @@
 # 006 · Diseño como PiarApp
 
-> **Estado:** aprobada · **Fecha:** 2026-12-30 · **Aprobada:** 2026-12-30 · **Depende de:** 004 · [plan](plan.md) · [tareas](tasks.md) · **Mockup:** [mockup.html](mockup.html) (se descarga y se abre en el navegador)
+> **Estado:** construida · **Fecha:** 2026-12-30 · **Aprobada:** 2026-12-30 · **Depende de:** 004 · [plan](plan.md) · [tareas](tasks.md) · **Mockup:** [mockup.html](mockup.html) (se descarga y se abre en el navegador)
 
 ## Por qué
 

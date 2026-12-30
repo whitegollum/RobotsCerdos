@@ -1,6 +1,6 @@
 # 007 · Plan de la liga en árbol
 
-> **Estado:** propuesto, pendiente de aprobar · **Fecha:** 2026-12-30 · **Especificación:** [spec.md](spec.md) · **Tareas:** [tasks.md](tasks.md)
+> **Estado:** aprobado · **Aprobado:** 2026-12-30 · **Especificación:** [spec.md](spec.md) · **Tareas:** [tasks.md](tasks.md)
 
 ## Enfoque
 
@@ -113,11 +113,11 @@ Si llega otra lectura a mitad de una animación, la que está en marcha salta a 
 | `UX-8` | El ganador lleva copa y el eliminado, aspa, como en 006 |
 | `TRA-6` | El cuadro se borra con sus estilos y sus pruebas |
 
-### Excepción que tienes que aprobar
+### Excepción aprobada el 2026-12-30
 
 `UX-7` pide zonas táctiles de 44 px. Con 16 sitios en un móvil, los combates de la **primera ronda** miden 43 px de ancho a 375 y 36 a 320, aunque 82 de alto. Se acepta porque «De cerca» los da mucho más grandes, y porque para marcar el combate que toca están los dos botones grandes.
 
-La alternativa es bajar el límite del móvil a 8 sitios. Los robots se verían al doble, pero un torneo de 9 robots ya iría por ramas y se perdería verlo entero de un vistazo. **Propongo la excepción.**
+La alternativa es bajar el límite del móvil a 8 sitios. Los robots se verían al doble, pero un torneo de 9 robots ya iría por ramas y se perdería verlo entero de un vistazo. Se aprobó la excepción.
 
 ## Despliegue
 

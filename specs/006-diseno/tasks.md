@@ -48,7 +48,7 @@
 
 ## F. En producción
 
-- [ ] **T620** **Tú:** integrar en `main` y ejecutar `./deploy.sh`
-- [ ] **T621** **Tú:** abrirlo en tu móvil, y en un iPhone si puedes. El menú no tapa nada
-- [ ] **T622** **Tú:** marcar un combate desde «Dirigir»
-- [ ] **T623** Marcar 006 como construida
+- [x] **T620** **Tú:** integrar en `main` y ejecutar `./deploy.sh`
+- [x] **T621** **Tú:** abrirlo en tu móvil, y en un iPhone si puedes. El menú no tapa nada
+- [x] **T622** **Tú:** marcar un combate desde «Dirigir»
+- [x] **T623** Marcar 006 como construida (2026-12-30: «ya está desplegado y todo ok», sin detallar en qué móviles)

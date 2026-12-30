@@ -1,6 +1,6 @@
 # 007 · Tareas de la liga en árbol
 
-> **Plan:** [plan.md](plan.md), pendiente de aprobar · Todo va en una rama, `feat/arbol`, desde `main` con 006 ya integrada. Las pruebas se escriben antes que el código que comprueban. **Tú** marca lo que solo puedes hacer tú.
+> **Plan:** [plan.md](plan.md) · Todo va en una rama, `feat/arbol`, desde `main` con 006 ya integrada. Las pruebas se escriben antes que el código que comprueban. **Tú** marca lo que solo puedes hacer tú.
 
 ## A. Cálculo
 
