@@ -1,6 +1,6 @@
 # Especificaciones de Robots Cerdos Voladores
 
-> **Fecha:** 2026-12-29 · **Estado:** especificaciones aprobadas; planes de 000 a 004 aprobados; 000 a 003 construidas, 004 en construcción · **Reglas:** [CONSTITUTION.md](../CONSTITUTION.md)
+> **Fecha:** 2026-12-30 · **Estado:** especificaciones aprobadas; planes de 000 a 004 aprobados, el de 006 por aprobar; 000 a 004 construidas · **Reglas:** [CONSTITUTION.md](../CONSTITUTION.md)
 
 ## Qué se construye
 
@@ -14,13 +14,19 @@ La misma web de sorteos que hay hoy en `cerdosvoladores.pages.dev`, rehecha con 
 | 003 | [Torneos](003-torneos/spec.md) · [plan](003-torneos/plan.md) · [tareas](003-torneos/tasks.md) | Sortear, dirigir el cuadro, corregir, archivar | 002 |
 | 004 | [Web pública](004-web-publica/spec.md) · [plan](004-web-publica/plan.md) · [tareas](004-web-publica/tasks.md) | Ver el torneo en directo, robots e histórico | 003 |
 | 005 | [Migración](005-migracion/spec.md) | Traer los datos actuales y retirar lo anterior | 001 a 004 |
+| 006 | [Diseño como PiarApp](006-diseno/spec.md) · [plan](006-diseno/plan.md) · [tareas](006-diseno/tasks.md) · [mockup](006-diseno/mockup.html) | El mismo aspecto que PiarApp y un solo menú | 004 |
+| 007 | [Liga en árbol](007-liga-arbol/spec.md) | El cuadro como árbol, con explosión y bajada del ganador | 003, 006 |
 
 ## Cómo seguimos
 
-1. Se construye [004](004-web-publica/tasks.md).
-2. El de 005 se escribe al llegar a ella, con lo aprendido en las anteriores (`SDD-2`).
+1. Se aprueba el [plan de 006](006-diseno/plan.md) y se construye.
+2. Se planifica y construye [007](007-liga-arbol/spec.md), y después [005](005-migracion/spec.md) (D-15).
 
-## Decisiones tomadas (2026-12-29)
+Cada plan se escribe con lo aprendido en las anteriores (`SDD-2`).
+
+## Decisiones tomadas
+
+D-1 a D-12, el 2026-12-29. D-13 a D-15, el 2026-12-30.
 
 | N.º | Decisión | Afecta a |
 |---|---|---|
@@ -30,12 +36,15 @@ La misma web de sorteos que hay hoy en `cerdosvoladores.pages.dev`, rehecha con 
 | D-4 | Cada club de PiarApp tiene su zona, `/clubes/1`, con sus robots, sus torneos y sus administradores | Todas |
 | D-5 | Se publica en `robots.cerdosvoladores.org` | 001, 004, 005 |
 | D-6 | Si PiarApp se cae, quien ya había entrado sigue hasta 4 horas | 001 |
-| D-7 | «Liga» se mantiene, vacía | 004 |
+| D-7 | «Liga» se mantiene, vacía. La sustituye D-13 | 004 |
 | D-8 | Cerdos Voladores es el club 1. Allí van los robots y torneos actuales | 005 |
 | D-9 | La portada muestra los clubes con robots o torneos. Si solo hay uno, su zona | 004 |
 | D-10 | La aplicación nueva tiene repositorio propio. La web actual no se toca hasta la migración | 000, 005 |
 | D-11 | Un club puede tener 500 robots como mucho | 002 |
 | D-12 | Corregir un combate anula todos los resultados posteriores de su camino a la final, también los de otros robots | 003 |
+| D-13 | La liga es el torneo del club visto en árbol, sin jornadas ni puntos. Una liga con clasificación sería otra especificación | 007 |
+| D-14 | El cuadro solo está en Liga. «Torneo» responde a quién combate ahora, y Liga, a cómo va todo | 004, 006, 007 |
+| D-15 | El diseño y el árbol van antes que la migración: el público cambia de web una sola vez | 005, 006, 007 |
 
 ## De la web actual a esta
 
@@ -50,7 +59,7 @@ La misma web de sorteos que hay hoy en `cerdosvoladores.pages.dev`, rehecha con 
 | Nuevo sorteo, cuadro, marcar y corregir ganador, archivar, borrar | 003 |
 | Torneo actual, robots e histórico públicos | 004 |
 | Cartel con QR (mejora 11, sin hacer) | 004, prioridad 3 |
-| Liga (mejora 10, sin hacer) | Se mantiene el apartado, vacío (004). Su contenido tendrá su propia especificación |
+| Liga (mejora 10, sin hacer) | El torneo en árbol (007). Jornadas y puntos, sin especificar |
 
 ### Fallos de hoy que las especificaciones corrigen
 

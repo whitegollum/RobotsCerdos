@@ -42,9 +42,9 @@
 
 ## E. En producción
 
-- [ ] **T419** **Tú:** integrar en `main` y ejecutar `./deploy.sh`
-- [ ] **T420** **Tú:** con un móvil sin sesión, seguir un torneo que marcas desde otro
-- [ ] **T421** **Tú:** imprimir el cartel y escanear el QR
-- [ ] **T422** Marcar 004 como construida
+- [x] **T419** **Tú:** integrar en `main` y ejecutar `./deploy.sh`
+- [ ] **T420** **Tú:** con un móvil sin sesión, seguir un torneo que marcas desde otro. *La web funciona en producción, con un torneo en directo; falta confirmar esta prueba con dos móviles*
+- [ ] **T421** **Tú:** imprimir el cartel y escanear el QR. *Sin confirmar en papel; las pruebas leen el código*
+- [x] **T422** Marcar 004 como construida
 
 **Control final:** alguien sin cuenta escanea el cartel y sigue un torneo hasta el campeón.
