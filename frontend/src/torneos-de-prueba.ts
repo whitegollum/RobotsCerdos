@@ -60,6 +60,7 @@ export function torneoDeCuatro(momento: Momento = 'recién sorteado'): Torneo {
       nombre,
       foto_url: null,
       foto_mini_url: null,
+      dibujo: i + 1,
     })),
     combates,
     siguiente,

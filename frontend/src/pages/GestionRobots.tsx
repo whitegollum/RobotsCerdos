@@ -53,7 +53,7 @@ export default function GestionRobots() {
           <ul className="lista">
             {enOrden(lista).map((robot) => (
               <li key={robot.id} className="fila">
-                <FotoRobot url={robot.foto_mini_url} />
+                <FotoRobot url={robot.foto_mini_url} dibujo={robot.id} />
                 <span className="nombre">{robot.nombre}</span>
                 <button
                   type="button"
@@ -161,7 +161,7 @@ function Anadir({ ruta, alAnadir }: PropsAnadir) {
         />
       </label>
       <div className="acciones">
-        {elegida && <FotoRobot url={elegida.vista} />}
+        {elegida && <FotoRobot url={elegida.vista} dibujo={0} />}
         <ElegirFoto deshabilitado={guardando} alElegir={elegir}>
           {elegida ? 'Cambiar foto' : 'Poner foto'}
         </ElegirFoto>

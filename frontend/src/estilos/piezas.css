@@ -1,0 +1,440 @@
+/* ---------- Tarjetas ---------- */
+.tarjeta,
+.apartado,
+main > .estado {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-content: start;
+  padding: 20px 18px;
+  background: var(--tarjeta);
+  border-radius: var(--radio);
+}
+
+.tarjeta {
+  justify-items: start;
+}
+
+/* Dentro de otra */
+.apartado .tarjeta {
+  padding: 16px;
+  background: var(--realce);
+  border-radius: 20px;
+}
+
+.columnas,
+.columna {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+/* ---------- Botones ---------- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 20px;
+  background: var(--accion);
+  color: var(--texto);
+  border-radius: 99px;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Las acciones que no son la principal */
+.boton-suave {
+  background: var(--boton);
+}
+
+.boton-peligro {
+  background: var(--error);
+  color: var(--sobre-claro);
+}
+
+:is(.boton, .banner, .fila):hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.boton svg {
+  flex: none;
+  width: 20px;
+}
+
+/* El campo de archivo no se ve, pero recibe el foco: se marca su etiqueta */
+label.boton {
+  position: relative;
+}
+
+label.boton:has(:focus-visible) {
+  outline: 3px solid var(--ganador);
+  outline-offset: 2px;
+}
+
+label.boton:has(:disabled) {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.oculto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.boton-icono {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--realce);
+  border-radius: 50%;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Lleva a otra pantalla, y es lo segundo más importante de esta */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  background: var(--texto);
+  color: var(--sobre-claro);
+  border-radius: 20px;
+  text-decoration: none;
+}
+
+.banner:focus-visible {
+  outline-color: var(--tarjeta);
+}
+
+.banner span {
+  flex: 1;
+  min-width: 0;
+}
+
+.banner b {
+  display: block;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+}
+
+.banner svg {
+  flex: none;
+}
+
+/* ---------- Campos ---------- */
+.campo {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  max-width: 480px;
+  font-weight: 650;
+}
+
+.campo input,
+.campo textarea {
+  width: 100%;
+  min-height: 50px;
+  padding: 11px 14px;
+  background: var(--tarjeta);
+  border: 1px solid var(--tenue);
+  border-radius: 14px;
+  /* Con menos de 16 píxeles, el iPhone amplía la página al escribir */
+  font-weight: 500;
+}
+
+.error {
+  color: var(--error);
+}
+
+/* ---------- Robots ---------- */
+.foto {
+  display: block;
+  flex: none;
+  width: 52px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--realce);
+  border-radius: 50%;
+}
+
+.foto :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nombre {
+  min-width: 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Listas ---------- */
+.lista {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.fila,
+.lista > li > a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 10px 14px;
+  background: var(--realce);
+  color: inherit;
+  border-radius: var(--radio-interior);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.fila .nombre,
+.lista a .nombre {
+  flex: 1;
+}
+
+/* Un enlace en una fila la ocupa entera, por debajo de sus botones */
+.fila:has(> .nombre > a) {
+  position: relative;
+}
+
+.fila > .nombre > a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.fila > .nombre > a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radio-interior);
+  content: '';
+}
+
+/* El contorno, en la fila entera y no solo en el texto */
+.fila > .nombre > a:focus-visible {
+  outline: none;
+}
+
+.fila > .nombre > a:focus-visible::after {
+  outline: 3px solid var(--ganador);
+  outline-offset: 2px;
+}
+
+.fila > .nombre > a + p {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.fila > .boton {
+  position: relative;
+}
+
+.fila > svg {
+  flex: none;
+}
+
+.marca {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  background: var(--boton);
+  border-radius: 99px;
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.marca-directo {
+  background: var(--ganador);
+  color: var(--sobre-claro);
+}
+
+/* ---------- Diálogos ---------- */
+dialog {
+  width: min(560px, 100%);
+  max-width: 100%;
+  max-height: 88dvh;
+  margin: auto auto 0;
+  padding: 22px 20px calc(24px + env(safe-area-inset-bottom));
+  background: var(--tarjeta);
+  color: inherit;
+  border: 0;
+  border-radius: 28px 28px 0 0;
+}
+
+dialog::backdrop {
+  background: var(--velo);
+}
+
+dialog,
+dialog form {
+  gap: 16px;
+}
+
+dialog[open],
+dialog form {
+  display: grid;
+}
+
+.dialogo-titulo {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dialogo-titulo h2 {
+  align-self: center;
+}
+
+.perdidos {
+  display: grid;
+  gap: 8px;
+  padding-left: 20px;
+  list-style: disc;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Avisos ---------- */
+/* Todos por encima del menú */
+.resultado,
+.desfase,
+.fallo-fijo {
+  position: fixed;
+  z-index: 20;
+  inset: auto 16px var(--pie);
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.desfase {
+  z-index: 15;
+}
+
+.fallo-fijo {
+  z-index: 18;
+}
+
+:is(.resultado, .desfase, .fallo-fijo) > * {
+  max-width: 100%;
+  padding: 12px 20px;
+  border-radius: 24px;
+  box-shadow: var(--sombra);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.resultado > p {
+  background: var(--texto);
+  color: var(--sobre-claro);
+}
+
+/* Tarda un segundo en verse: al desbloquear el móvil, los datos nuevos llegan antes */
+.desfase > p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--toca);
+  color: var(--sobre-claro);
+  animation: aparece 1ms 1s both;
+}
+
+@keyframes aparece {
+  from {
+    visibility: hidden;
+  }
+}
+
+.fallo-fijo > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 20px;
+  background: var(--error);
+  color: var(--sobre-claro);
+  pointer-events: auto;
+}
+
+.fallo-fijo button {
+  background: none;
+}
+
+.fallo-fijo button:focus-visible {
+  outline-color: var(--sobre-claro);
+  outline-offset: -4px;
+}
+
+.estado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+main > .estado {
+  display: flex;
+}
+
+/* El texto comparte línea con el icono y el botón baja a la siguiente */
+.estado > p {
+  flex: 1 0 calc(100% - 34px);
+  max-width: calc(100% - 34px);
+}
+
+.estado svg {
+  flex: none;
+  color: var(--enlace);
+}
+
+.gira {
+  animation: gira 1s linear infinite;
+}
+
+@keyframes gira {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (min-width: 900px) {
+  .tarjeta,
+  .apartado,
+  main > .estado {
+    padding: 26px 24px;
+  }
+
+  .columnas {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .columna {
+    gap: 18px;
+  }
+
+  dialog {
+    margin: auto;
+    border-radius: 28px;
+  }
+}

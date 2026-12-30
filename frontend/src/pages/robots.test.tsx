@@ -11,6 +11,7 @@ let quien: Usuario | null
 let robots: Robot[]
 let fallos: Record<string, [number, string]>
 let llamadas: string[]
+let marcadores: Record<number, { victorias: number; derrotas: number; titulos: number }>
 
 const RARO = `D'Artagnan <b>&amp;</b> "ñ" 🤖`
 
@@ -27,6 +28,7 @@ beforeEach(() => {
   ]
   fallos = {}
   llamadas = []
+  marcadores = {}
   vi.stubGlobal('fetch', (url: string, { method, body }: { method: string; body?: unknown }) => {
     const [estado, cuerpo] = responder(`${method} ${url}`, body)
     if (method !== 'GET') llamadas.push(`${method} ${url}`)
@@ -42,6 +44,10 @@ function responder(operacion: string, cuerpo: unknown): [number, unknown] {
   if (operacion === 'GET /api/auth/sesion') return [200, { usuario: quien, piarapp_url: '' }]
   if (operacion === 'GET /api/clubes/1') return [200, { id: 1, nombre: 'Cerdos', logo_url: null }]
   if (operacion === 'GET /api/clubes/1/robots') return [200, robots]
+  const marcador = /^GET .*\/robots\/(\d+)\/marcador$/.exec(operacion)
+  if (marcador) {
+    return [200, marcadores[Number(marcador[1])] ?? { victorias: 0, derrotas: 0, titulos: 0 }]
+  }
   const nombre = () => (JSON.parse(cuerpo as string) as { nombre: string }).nombre
   if (operacion === 'POST /api/clubes/1/robots') {
     const robot = { id: 9, nombre: nombre(), foto_url: null, foto_mini_url: null }
@@ -116,6 +122,36 @@ describe('lista pública', () => {
     fireEvent.error(fila.querySelector('img') as HTMLElement)
     expect(fila.querySelector('img')).toBeNull()
     expect(fila.querySelector('svg')).toBeTruthy()
+  })
+
+  it('se busca sin fijarse en tildes ni mayúsculas (RF-613)', async () => {
+    robots = [...robots, { id: 3, nombre: 'Trufón', foto_url: null, foto_mini_url: null }]
+    await abrir('/clubes/1/robots')
+    const buscar = await screen.findByLabelText('Buscar un robot')
+    expect(screen.getByText('3 robots')).toBeTruthy()
+    fireEvent.change(buscar, { target: { value: 'TRUFON' } })
+    expect(screen.getAllByRole('listitem').map((f) => f.textContent)).toEqual(['Trufón'])
+    fireEvent.change(buscar, { target: { value: 'zzz' } })
+    expect(screen.getByText('Ningún robot se llama así.')).toBeTruthy()
+    fireEvent.click(boton('Verlos todos'))
+    expect(screen.getAllByRole('listitem')).toHaveLength(3)
+  })
+
+  it('la ficha dice lo que ha hecho, o que no ha competido (HU-6.4)', async () => {
+    marcadores = { 1: { victorias: 5, derrotas: 1, titulos: 0 } }
+    await abrir('/clubes/1/robots')
+    fireEvent.click(await screen.findByRole('button', { name: 'Scorpig' }))
+    const ficha = screen.getByRole('dialog', { name: 'Scorpig' })
+    expect(ficha.querySelector('img')?.getAttribute('src')).toBe('/uploads/robots/s.webp')
+    await within(ficha).findByText('Victorias')
+    expect([...ficha.querySelectorAll('dl > div')].map((d) => d.textContent)).toEqual([
+      'Victorias5',
+      'Derrota1',
+      'Títulos0',
+    ])
+    fireEvent.click(boton('Cerrar'))
+    fireEvent.click(boton(RARO))
+    expect(await screen.findByText('Todavía no ha disputado ningún combate.')).toBeTruthy()
   })
 
   it('dice que no hay ninguno', async () => {

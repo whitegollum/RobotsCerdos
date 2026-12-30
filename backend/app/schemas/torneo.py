@@ -64,6 +64,8 @@ class ParticipanteResponse(BaseModel):
     nombre: str
     foto_url: FotoUrl
     foto_mini_url: FotoMiniUrl
+    # De él sale el dibujo de un robot sin foto, el mismo que en su ficha (RF-611)
+    dibujo: int
 
 
 class TorneoResponse(BaseModel):

@@ -1,6 +1,6 @@
 # 006 · Plan del diseño como PiarApp
 
-> **Estado:** pendiente de aprobar · **Fecha:** 2026-12-30 · **Especificación:** [spec.md](spec.md) · **Tareas:** [tasks.md](tasks.md)
+> **Estado:** aprobado · **Aprobado:** 2026-12-30 · **Especificación:** [spec.md](spec.md) · **Tareas:** [tasks.md](tasks.md)
 
 ## Enfoque
 
@@ -47,7 +47,7 @@ Va aparte de la lista de robots para no calcular 500 marcadores cuando se mira u
 
 ## Aspecto
 
-- **Colores:** los de PiarApp v2 como variables en `:root`, con el fondo ajustado. Los nombres pasan a decir para qué sirven (`--ganador`, `--toca`), no de qué color son. Las etiquetas `theme-color` y el icono de la pestaña van a juego.
+- **Colores:** los de PiarApp v2 como variables en `:root`, con el fondo ajustado. Los nombres pasan a decir para qué sirven (`--ganador`, `--toca`), no de qué color son. La etiqueta `theme-color` va a juego. El icono de la pestaña sigue siendo el logo.
 - **Hoja de estilos:** `styles.css` tiene ya 1.028 líneas. Se parte en base, piezas, menú, cuadro y cartel, y se borra lo que deje de usarse.
 - **Robot sin foto:** un componente `DibujoRobot` compone el dibujo con piezas propias. `FotoRobot` lo usa cuando no hay foto o no se puede cargar.
 - **Cartel:** sigue en blanco y negro. Se comprueba impreso.

@@ -1,7 +1,6 @@
 import { lazy } from 'react'
-import { Route, Routes } from 'react-router'
-import { Marco } from './components/Marco'
-import { MenuGestion } from './components/MenuGestion'
+import { Navigate, Route, Routes } from 'react-router'
+import { MarcoGeneral } from './components/Marco'
 import { SoloAdmin } from './components/SoloAdmin'
 import { AvisosProvider } from './lib/avisos'
 import { SesionProvider } from './lib/sesion'
@@ -21,6 +20,8 @@ const GestionClub = lazy(() => import('./pages/GestionClub'))
 const GestionFinalizados = lazy(() => import('./pages/GestionFinalizados'))
 const GestionRobots = lazy(() => import('./pages/GestionRobots'))
 const GestionTorneo = lazy(() => import('./pages/GestionTorneo'))
+const Dirigir = lazy(() => import('./pages/Dirigir'))
+const Preparar = lazy(() => import('./pages/Preparar'))
 const NuevoTorneo = lazy(() => import('./pages/NuevoTorneo'))
 
 export default function App() {
@@ -28,28 +29,30 @@ export default function App() {
     <AvisosProvider>
       <SesionProvider>
         <Routes>
-          <Route element={<Marco />}>
+          <Route element={<MarcoGeneral />}>
             <Route index element={<Portada />} />
             <Route path="entrar" element={<Entrar />} />
             <Route path="gestion" element={<Gestion />} />
-            <Route path="clubes/:clubId" element={<ZonaClub />}>
-              <Route index element={<InicioClub />} />
-              <Route path="robots" element={<Robots />} />
-              <Route path="liga" element={<Liga />} />
-              <Route path="historico" element={<Historico />} />
-              <Route path="historico/:torneoId" element={<TorneoFinalizado />} />
-              <Route path="gestion" element={<SoloAdmin />}>
-                <Route element={<MenuGestion />}>
-                  <Route index element={<GestionClub />} />
-                  <Route path="torneo" element={<GestionTorneo />} />
-                  <Route path="torneo/nuevo" element={<NuevoTorneo />} />
-                  <Route path="torneos" element={<GestionFinalizados />} />
-                  <Route path="robots" element={<GestionRobots />} />
-                  <Route path="liga" element={<Liga />} />
-                  <Route path="cartel" element={<Cartel />} />
-                </Route>
+            <Route path="*" element={<NoEncontrada />} />
+          </Route>
+          <Route path="clubes/:clubId" element={<ZonaClub />}>
+            <Route index element={<InicioClub />} />
+            <Route path="robots" element={<Robots />} />
+            <Route path="liga" element={<Liga />} />
+            <Route path="historico" element={<Historico />} />
+            <Route path="historico/:torneoId" element={<TorneoFinalizado />} />
+            <Route path="gestion" element={<SoloAdmin />}>
+              <Route element={<Dirigir />}>
+                <Route index element={<GestionClub />} />
+                <Route path="torneo" element={<GestionTorneo />} />
+                <Route path="torneo/nuevo" element={<NuevoTorneo />} />
+                <Route path="torneos" element={<GestionFinalizados />} />
+                <Route path="robots" element={<GestionRobots />} />
+                <Route path="preparar" element={<Preparar />} />
+                {/* Estuvo aquí hasta 006 (RF-607) */}
+                <Route path="liga" element={<Navigate to="../../liga" replace />} />
+                <Route path="cartel" element={<Cartel />} />
               </Route>
-              <Route path="*" element={<NoEncontrada />} />
             </Route>
             <Route path="*" element={<NoEncontrada />} />
           </Route>

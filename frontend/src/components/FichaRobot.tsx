@@ -119,7 +119,7 @@ export function FichaRobot(props: Props) {
   return (
     <Dialogo key="editar" titulo={robot.nombre} ocupado={ocupado} alCerrar={alCerrar}>
       <div className="ficha-foto">
-        <FotoRobot url={robot.foto_url} />
+        <FotoRobot url={robot.foto_url} dibujo={robot.id} />
         <div className="acciones">
           <ElegirFoto deshabilitado={ocupado} alElegir={subir}>
             {robot.foto_url ? 'Cambiar foto' : 'Poner foto'}

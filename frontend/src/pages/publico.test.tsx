@@ -84,13 +84,16 @@ const sondeo = async () => {
 }
 
 describe('directo (HU-4.1)', () => {
-  it('sin entrar se ve el siguiente combate, el progreso y el cuadro, sin botones', async () => {
+  it('sin entrar se ve el siguiente combate y el progreso, sin botones (HU-6.2)', async () => {
     abrir()
     await titulo('Nochebuena')
     await pestana('Nochebuena · Cerdos')
-    expect(destacado()).toBe('Siguiente combateAnacontraBob')
+    expect(destacado()).toBe('Siguiente combate, semifinalesAnaVS contra Bob')
     expect(screen.getByText('0 de 3 combates')).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'Semifinales' })).toBeTruthy()
+    expect(screen.getByText('Aún no se ha disputado ningún combate.')).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Ver el cuadro completo/ }).getAttribute('href')).toBe(
+      '/clubes/1/liga',
+    )
     expect(within(screen.getByRole('main')).queryAllByRole('button')).toEqual([])
     expect(screen.getByRole('link', { name: 'Entrar' })).toBeTruthy()
   })
@@ -101,7 +104,7 @@ describe('directo (HU-4.1)', () => {
     expect(await screen.findByText('0 de 2 combates')).toBeTruthy()
   })
 
-  it('el cuadro usa las fotos pequeñas, y el campeón la grande', async () => {
+  it('los resultados usan las fotos pequeñas, y el campeón la grande', async () => {
     const torneo = torneoDeCuatro('jugado')
     enDirecto = {
       ...torneo,
@@ -117,7 +120,7 @@ describe('directo (HU-4.1)', () => {
       ...new Set([...document.querySelectorAll(`${donde} img`)].map((i) => i.getAttribute('src'))),
     ]
     expect(fotos('.destacado')).toEqual(['/uploads/robots/x.webp'])
-    expect(fotos('.cuadro')).toEqual(['/uploads/robots/x-mini.webp'])
+    expect(fotos('.resultados')).toEqual(['/uploads/robots/x-mini.webp'])
   })
 
   it('si el logo del club no llega, se ve el de la web', async () => {
@@ -127,7 +130,7 @@ describe('directo (HU-4.1)', () => {
     ]
     abrir()
     await titulo('Nochebuena')
-    const logo = document.querySelector('.club .logo') as HTMLElement
+    const logo = document.querySelector('.cabecera .logo') as HTMLElement
     expect(logo.getAttribute('src')).toBe('https://app2.example/l.png')
     fireEvent.error(logo)
     expect(logo.getAttribute('src')).toBe('/logo.webp')
@@ -137,7 +140,7 @@ describe('directo (HU-4.1)', () => {
     await abrirParado()
     enDirecto = torneoDeCuatro('a medias')
     await sondeo()
-    expect(destacado()).toBe('Siguiente combateCidcontraDea')
+    expect(destacado()).toBe('Siguiente combate, semifinalesCidVS contra Dea')
     enDirecto = torneoDeCuatro('jugado')
     await sondeo()
     expect(destacado()).toBe('CampeónCid')
@@ -154,12 +157,12 @@ describe('directo (HU-4.1)', () => {
     // Nada empuja lo que se está leyendo
     expect(screen.queryByRole('alert')).toBeNull()
     expect(within(screen.getByRole('main')).queryAllByRole('button')).toEqual([])
-    expect(destacado()).toBe('Siguiente combateAnacontraBob')
+    expect(destacado()).toBe('Siguiente combate, semifinalesAnaVS contra Bob')
     sinRed = false
     enDirecto = torneoDeCuatro('a medias')
     await sondeo()
     expect(screen.queryByText(/datos de las/)).toBeNull()
-    expect(destacado()).toBe('Siguiente combateCidcontraDea')
+    expect(destacado()).toBe('Siguiente combate, semifinalesCidVS contra Dea')
   })
 
   it('si la respuesta no llega, avisa a los 15 segundos', async () => {
@@ -248,15 +251,103 @@ describe('zona del club (HU-4.6, HU-4.7)', () => {
       await titulo(encabezado)
       await pestana(`${encabezado} · Cerdos`)
       expect(screen.getByRole('link', { name: 'Cerdos' })).toBeTruthy()
+      const aqui = within(menu)
+        .getAllByRole('link')
+        .filter((a) => a.getAttribute('aria-current') === 'page')
+      expect(aqui.map((a) => a.textContent)).toEqual([nombre])
     }
   })
 
-  it('la Liga está en desarrollo, también en la gestión (RF-414)', async () => {
+  it.each([
+    ['', 'Nochebuena'],
+    ['/liga', 'Liga'],
+    ['/robots', 'Robots'],
+    ['/historico', 'Histórico'],
+    ['/gestion', 'Nochebuena'],
+    ['/gestion/torneo', 'Nochebuena'],
+    ['/gestion/torneo/nuevo', 'Nuevo torneo'],
+    ['/gestion/torneos', 'Torneos finalizados'],
+    ['/gestion/robots', 'Robots'],
+    ['/gestion/cartel', 'Cartel con QR'],
+    ['/gestion/liga', 'Liga'],
+  ])('la dirección %s de siempre sigue valiendo (RF-607, RF-608)', async (ruta, encabezado) => {
     quien = ana
-    abrir('/gestion/liga')
+    respuestas['GET /api/clubes/1/robots'] = () => [200, []]
+    respuestas[`GET ${T}/nombre-libre`] = () => [200, { nombre: 'x' }]
+    abrir(ruta)
+    await titulo(encabezado)
+    expect(screen.getByRole('link', { name: 'Cerdos' }).getAttribute('href')).toBe('/clubes/1')
+    expect(screen.getAllByRole('navigation', { name: 'Club' })).toHaveLength(1)
+    expect(screen.getByRole('link', { name: 'Dirigir' })).toBeTruthy()
+  })
+})
+
+describe('resultados (RF-610)', () => {
+  const vistos = () =>
+    [...document.querySelectorAll('.resultados h3, .resultados p:not(.tenue)')].map(
+      (e) => e.textContent,
+    )
+
+  it('de la ronda más avanzada a la primera', async () => {
+    enDirecto = torneoDeCuatro('jugado')
+    abrir()
+    await titulo('Nochebuena')
+    expect(vistos()).toEqual(['Final', 'Cid', 'Semifinales', 'Ana', 'Cid'])
+    expect(screen.getByText('Venció a Ana')).toBeTruthy()
+    expect(screen.getByText('Venció a Bob')).toBeTruthy()
+  })
+
+  it('un pase de ronda no es un resultado', async () => {
+    enDirecto = torneoDeTres()
+    abrir()
+    await titulo('Nochebuena')
+    expect(vistos()).toEqual([])
+  })
+
+  it('si entra uno por arriba, se compensa lo que baja la lectura (RF-403)', async () => {
+    enDirecto = torneoDeCuatro('a medias')
+    await abrirParado()
+    const mover = vi.spyOn(window, 'scrollBy')
+    // La página, bajada 100 píxeles más allá del principio de la lista; cada fila mide 68
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const filas = [...document.querySelectorAll('.resultados li')]
+      const top = filas.indexOf(this) * 68 - 40
+      return { top, bottom: top + 68 } as DOMRect
+    })
+    enDirecto = torneoDeCuatro('jugado')
+    await sondeo()
+    expect(vistos()).toEqual(['Final', 'Cid', 'Semifinales', 'Ana', 'Cid'])
+    expect(mover).toHaveBeenCalledExactlyOnceWith({ top: 68, behavior: 'instant' })
+  })
+})
+
+describe('liga (D-13, D-14)', () => {
+  it('enseña el cuadro del torneo en directo, que se actualiza', async () => {
+    await abrirParado('/liga')
+    expect(screen.getByRole('heading', { name: 'Semifinales' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Nochebuena' })).toBeTruthy()
+    enDirecto = torneoDeCuatro('a medias')
+    await sondeo()
+    expect(document.getElementById('combate-1-0')?.textContent).toBe('Ana GanadorBob Eliminado')
+  })
+
+  it('sin él, el del último finalizado', async () => {
+    enDirecto = null
+    respuestas[`GET ${T}/7`] = () => [200, finalizado(torneoDeCuatro('jugado'))]
+    abrir('/liga')
+    await screen.findByRole('heading', { name: 'Final' })
+    expect(screen.getByText('Terminado')).toBeTruthy()
+    expect(destacado()).toBe('CampeónCid')
+  })
+
+  it('sin ninguno, lo dice', async () => {
+    enDirecto = null
+    respuestas[`GET ${T}?limite=1`] = () => [200, []]
+    abrir('/liga')
     await titulo('Liga')
-    expect(screen.getByText(/En desarrollo/)).toBeTruthy()
-    expect(screen.queryByRole('navigation', { name: 'Club' })).toBeNull()
+    expect(screen.getByText(/aún no ha celebrado ningún torneo/)).toBeTruthy()
   })
 })
 
@@ -298,7 +389,7 @@ describe('gestión con otra persona dirigiendo', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Finalizar/ }))
     const dialogo = screen.getByRole('dialog')
     enDirecto = { ...torneoDeCuatro('a medias'), version: 9 }
-    await screen.findByText('1 de 3 combates disputados', undefined, { timeout: 4_500 })
+    await screen.findByText('1 de 3 combates', undefined, { timeout: 4_500 })
     expect(dialogo.textContent).toContain('Campeón: Cid.')
     fireEvent.click(within(dialogo).getByRole('button', { name: /finalizar/i }))
     expect((await screen.findByRole('alert')).textContent).toBe('El cuadro ha cambiado')
@@ -313,7 +404,7 @@ describe('gestión con otra persona dirigiendo', () => {
     enDirecto = { ...torneoDeCuatro('a medias'), version: 9 }
     await waitFor(
       () => {
-        expect(screen.getByText('1 de 3 combates disputados')).toBeTruthy()
+        expect(screen.getByText('1 de 3 combates')).toBeTruthy()
       },
       { timeout: 4_500 },
     )

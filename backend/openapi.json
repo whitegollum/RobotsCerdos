@@ -394,6 +394,61 @@
         }
       }
     },
+    "/api/clubes/{club_id}/robots/{robot_id}/marcador": {
+      "get": {
+        "tags": [
+          "Robots"
+        ],
+        "summary": "Marcador De Robot",
+        "operationId": "marcador_de_robot_api_clubes__club_id__robots__robot_id__marcador_get",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Club Id"
+            }
+          },
+          {
+            "name": "robot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Robot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarcadorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/clubes/{club_id}/robots/{robot_id}": {
       "patch": {
         "tags": [
@@ -1269,6 +1324,29 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "MarcadorResponse": {
+        "properties": {
+          "victorias": {
+            "type": "integer",
+            "title": "Victorias"
+          },
+          "derrotas": {
+            "type": "integer",
+            "title": "Derrotas"
+          },
+          "titulos": {
+            "type": "integer",
+            "title": "Titulos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "victorias",
+          "derrotas",
+          "titulos"
+        ],
+        "title": "MarcadorResponse"
+      },
       "NombreLibre": {
         "properties": {
           "nombre": {
@@ -1313,6 +1391,10 @@
               }
             ],
             "title": "Foto Mini Url"
+          },
+          "dibujo": {
+            "type": "integer",
+            "title": "Dibujo"
           }
         },
         "type": "object",
@@ -1320,7 +1402,8 @@
           "id",
           "nombre",
           "foto_url",
-          "foto_mini_url"
+          "foto_mini_url",
+          "dibujo"
         ],
         "title": "ParticipanteResponse"
       },

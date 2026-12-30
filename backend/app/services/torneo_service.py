@@ -8,7 +8,7 @@ import logging
 from collections.abc import Sequence
 from random import SystemRandom
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
@@ -109,7 +109,9 @@ def crear(db: Session, club_id: int, datos: TorneoCreate, usuario_id: int) -> To
     )
     db.add(torneo)
     db.flush()
-    participantes = [Participante(torneo_id=torneo.id, club_id=club_id, robot_id=r.id) for r in robots]
+    participantes = [
+        Participante(torneo_id=torneo.id, club_id=club_id, robot_id=r.id, dibujo=r.id) for r in robots
+    ]
     db.add_all(participantes)
     db.flush()
     sorteado = cuadro.sortear([p.id for p in participantes], SystemRandom())
@@ -267,16 +269,25 @@ def _detalle(db: Session, torneo: Torneo) -> TorneoResponse:
 def _participantes(db: Session, torneo_id: int) -> list[ParticipanteResponse]:
     """Con el nombre y la foto de la ficha, o los guardados al finalizar (RF-206, RF-317)."""
     filas = db.execute(
-        select(Participante.id, Participante.nombre, Participante.foto, Robot.nombre, Robot.foto)
+        select(
+            Participante.id,
+            func.coalesce(Participante.dibujo, Participante.id),
+            Participante.nombre,
+            Participante.foto,
+            Robot.nombre,
+            Robot.foto,
+        )
         .outerjoin(Robot, Robot.id == Participante.robot_id)
         .where(Participante.torneo_id == torneo_id)
         .order_by(Participante.id)
     )
     return [
-        ParticipanteResponse(id=id_, nombre=guardado, foto_url=foto_guardada, foto_mini_url=foto_guardada)
+        ParticipanteResponse(
+            id=id_, nombre=guardado, foto_url=foto_guardada, foto_mini_url=foto_guardada, dibujo=dibujo
+        )
         if guardado is not None
-        else ParticipanteResponse(id=id_, nombre=nombre, foto_url=foto, foto_mini_url=foto)
-        for id_, guardado, foto_guardada, nombre, foto in filas
+        else ParticipanteResponse(id=id_, nombre=nombre, foto_url=foto, foto_mini_url=foto, dibujo=dibujo)
+        for id_, dibujo, guardado, foto_guardada, nombre, foto in filas
     ]
 
 

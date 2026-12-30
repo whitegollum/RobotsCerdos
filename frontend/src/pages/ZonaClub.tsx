@@ -1,6 +1,6 @@
-import { Link, Outlet, useMatch, useParams } from 'react-router'
-import { Apartados } from '../components/Apartados'
-import { LogoClub } from '../components/LogoClub'
+import { Outlet, useParams } from 'react-router'
+import { Marco } from '../components/Marco'
+import { Menu } from '../components/Menu'
 import { Carga } from '../components/ui'
 import type { Club } from '../lib/club'
 import { rolEnClub } from '../lib/permisos'
@@ -9,56 +9,41 @@ import { useSesion } from '../lib/sesion'
 import { useApi } from '../lib/useApi'
 import NoEncontrada from './NoEncontrada'
 
-const APARTADOS = [
-  ['', 'Torneo', true],
-  ['/robots', 'Robots'],
-  ['/liga', 'Liga'],
-  ['/historico', 'Histórico'],
-] as const
-
 /** Marco de todo lo que cuelga de /clubes/:clubId. */
 export default function ZonaClub() {
   const clubId = idDeRuta(useParams().clubId)
-  return clubId === null ? <NoEncontrada que="este club" /> : <Zona clubId={clubId} />
+  if (clubId !== null) return <Zona clubId={clubId} />
+  return (
+    <Marco>
+      <NoEncontrada que="este club" />
+    </Marco>
+  )
 }
 
 function Zona({ clubId }: { clubId: number }) {
   const recurso = useApi<Club>(`/clubes/${clubId}`)
-  if (recurso.error?.estado === 404) return <NoEncontrada que="este club" />
-  return (
-    <Carga recurso={recurso}>
-      {(club) => (
-        <>
-          <Cabecera key={club.id} club={club} />
-          <Outlet context={club} />
-        </>
-      )}
-    </Carga>
-  )
-}
-
-function Cabecera({ club }: { club: Club }) {
   const { usuario } = useSesion()
-  const enGestion = useMatch('/clubes/:clubId/gestion/*') !== null
-  const rol = rolEnClub(usuario, club.id)
+  const club = recurso.datos
   return (
-    <>
-      <div className="club">
-        <LogoClub url={club.logo_url} />
-        <Link to={`/clubes/${club.id}`}>{club.nombre}</Link>
-        {rol === 'administrador' && !enGestion && (
-          <Link className="boton" to={`/clubes/${club.id}/gestion`}>
-            Gestionar
-          </Link>
-        )}
-      </div>
-      {usuario && rol === null && (
-        <p className="nota">
-          No perteneces a este club. Para gestionarlo, pide a un administrador que te invite desde
-          PiarApp.
-        </p>
+    <Marco club={club} menu={club && <Menu club={club} />}>
+      {recurso.error?.estado === 404 ? (
+        <NoEncontrada que="este club" />
+      ) : (
+        <Carga recurso={recurso}>
+          {(club) => (
+            <>
+              {usuario && rolEnClub(usuario, club.id) === null && (
+                <p className="aviso">
+                  No perteneces a este club. Para gestionarlo, pide a un administrador que te invite
+                  desde PiarApp.
+                </p>
+              )}
+              {/* Con otro club se empieza de nuevo */}
+              <Outlet key={club.id} context={club} />
+            </>
+          )}
+        </Carga>
       )}
-      {!enGestion && <Apartados nombre="Club" base={`/clubes/${club.id}`} apartados={APARTADOS} />}
-    </>
+    </Marco>
   )
 }

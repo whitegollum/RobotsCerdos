@@ -24,4 +24,8 @@ HTMLElement.prototype.focus = function (opciones) {
 URL.createObjectURL = () => 'blob:vista'
 URL.revokeObjectURL = () => undefined
 
+// jsdom no se desplaza
+window.scrollTo = () => undefined
+window.scrollBy = () => undefined
+
 afterEach(cleanup)

@@ -15,7 +15,7 @@ export default function Cartel() {
   const total = lado + 2 * MARGEN
   return (
     <section className="apartado">
-      <div className="titulo-torneo no-imprimir">
+      <div className="tarjeta no-imprimir">
         <Titulo texto="Cartel con QR" />
         <p className="tenue">Una hoja A4 para que el público siga los torneos desde su móvil.</p>
         <button

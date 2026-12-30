@@ -75,6 +75,8 @@ class Participante(Base):
     robot_id: Mapped[int | None] = mapped_column(index=True)
     nombre: Mapped[str | None] = mapped_column(Text)
     foto: Mapped[str | None] = mapped_column(Text)
+    # El número de su robot, que aquí sobrevive a la ficha. Vacío si ya se había borrado al añadirse
+    dibujo: Mapped[int | None]
 
 
 class Combate(Base):

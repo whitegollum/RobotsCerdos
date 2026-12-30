@@ -22,6 +22,25 @@ export function rondasDe({ combates }: Torneo): Ronda[] {
   }))
 }
 
+export const nombreDeRonda = (torneo: Torneo, { ronda }: Sitio): string =>
+  rondasDe(torneo)[ronda - 1]?.nombre ?? ''
+
+/** Lo ya disputado, de la ronda más avanzada a la primera. Un pase de ronda no es un resultado (RF-610). */
+export const resultadosDe = (torneo: Torneo): Ronda[] =>
+  rondasDe(torneo)
+    .map(({ nombre, combates }) => ({
+      nombre,
+      combates: combates.filter((c) => c.ganador_id !== null && !c.es_pase),
+    }))
+    .filter(({ combates }) => combates.length > 0)
+    .toReversed()
+
+export const perdedorDe = (torneo: Torneo, combate: Combate): Participante | undefined =>
+  participante(
+    torneo,
+    combate.ganador_id === combate.rival_1_id ? combate.rival_2_id : combate.rival_1_id,
+  )
+
 export const mismoSitio = (a: Sitio, b: Sitio | null): boolean =>
   a.ronda === b?.ronda && a.posicion === b.posicion
 

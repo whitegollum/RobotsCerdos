@@ -6,7 +6,10 @@ from typing import Any
 import pytest
 from fastapi import Response
 from httpx import AsyncClient
+from sqlalchemy import update
+from sqlalchemy.orm import Session
 
+from app.models import Participante
 from app.services import robot_service
 from tests.conftest import EntrarComo, Reloj
 from tests.imagenes import bytes_de, cuadrantes, guardadas
@@ -618,9 +621,92 @@ async def test_lo_publico_no_dice_quien_gestiona(cliente: AsyncClient, entrar_co
         "disputados",
         "total",
     }
-    assert set(recibido["participantes"][0]) == {"id", "nombre", "foto_url", "foto_mini_url"}
+    assert set(recibido["participantes"][0]) == {"id", "nombre", "foto_url", "foto_mini_url", "dibujo"}
     entrar_como(ANA)
     await finalizar(cliente, torneo)
     entrar_como(VISITANTE)
     (resumen,) = (await cliente.get(TORNEOS)).json()
     assert set(resumen) == {"id", "nombre", "fecha_creacion", "fecha_finalizacion", "campeon"}
+
+
+# ---------- Dibujo y marcador (006) ----------
+
+
+async def test_el_dibujo_no_cambia(cliente: AsyncClient, entrar_como: EntrarComo, db: Session) -> None:
+    """RF-611: ni al renombrar, ni al finalizar, ni al borrar la ficha."""
+    entrar_como(ANA)
+    torneo = await crear(cliente)
+    fichas = await robots(cliente)
+    antes = {p["id"]: p["dibujo"] for p in torneo["participantes"]}
+    assert {p["nombre"]: p["dibujo"] for p in torneo["participantes"]} == fichas
+    robot = fichas["Robot 1"]
+    assert (await cliente.patch(f"{CLUB}/robots/{robot}", json={"nombre": "Otro"})).status_code == 200
+    await finalizar(cliente, await leer(cliente, torneo["id"]))
+    assert (await cliente.delete(f"{CLUB}/robots/{robot}")).status_code == 204
+    despues = await leer(cliente, torneo["id"])
+    assert {p["id"]: p["dibujo"] for p in despues["participantes"]} == antes
+
+    # Los que perdieron su ficha antes de guardarse el dibujo tienen el suyo, fijo
+    db.execute(update(Participante).where(Participante.torneo_id == torneo["id"]).values(dibujo=None))
+    assert all(p["dibujo"] == p["id"] for p in (await leer(cliente, torneo["id"]))["participantes"])
+
+
+async def marcador(cliente: AsyncClient, robot_id: int) -> tuple[int, int, int]:
+    r = await cliente.get(f"{CLUB}/robots/{robot_id}/marcador")
+    assert r.status_code == 200, r.text
+    assert set(r.json()) == {"victorias", "derrotas", "titulos"}
+    return r.json()["victorias"], r.json()["derrotas"], r.json()["titulos"]
+
+
+async def test_marcador(cliente: AsyncClient, entrar_como: EntrarComo) -> None:
+    """RF-612, con 3 robots: uno pasa de ronda, y eso no suma."""
+    entrar_como(ANA)
+    torneo = await crear(cliente, 3)
+    de = {p["id"]: p["dibujo"] for p in torneo["participantes"]}
+    assert [await marcador(cliente, r) for r in de.values()] == [(0, 0, 0)] * 3
+    pase = next(c for c in torneo["combates"] if c["es_pase"])["rival_1_id"]
+    sitio = torneo["siguiente"]
+    primero = combate(torneo, sitio["ronda"], sitio["posicion"])
+    gana, pierde = primero["rival_1_id"], primero["rival_2_id"]
+    torneo = await marcar(cliente, torneo, sitio["ronda"], sitio["posicion"])
+    final = combate(torneo, 2, 0)
+    torneo = await marcar(cliente, torneo, 2, 0, 1 if final["rival_1_id"] == gana else 2)
+
+    entrar_como(VISITANTE)
+    assert await marcador(cliente, de[gana]) == (2, 0, 1)
+    assert await marcador(cliente, de[pierde]) == (0, 1, 0)
+    assert await marcador(cliente, de[pase]) == (0, 1, 0)
+
+    # Una corrección cambia las cifras: la final queda otra vez pendiente
+    entrar_como(ANA)
+    await marcar(cliente, torneo, sitio["ronda"], sitio["posicion"], 2, confirmado=True)
+    assert await marcador(cliente, de[gana]) == (0, 1, 0)
+    assert await marcador(cliente, de[pierde]) == (1, 0, 0)
+    assert await marcador(cliente, de[pase]) == (0, 0, 0)
+
+
+async def test_el_marcador_suma_torneos_y_olvida_los_borrados(
+    cliente: AsyncClient, entrar_como: EntrarComo
+) -> None:
+    entrar_como(ANA)
+    primero = await finalizar(cliente, await jugar(cliente, await crear(cliente)))
+    ids = list((await robots(cliente)).values())
+    await jugar(cliente, await crear(cliente))
+    cifras = [await marcador(cliente, r) for r in ids]
+    assert [sum(x) for x in zip(*cifras, strict=True)] == [6, 6, 2]
+    r = await cliente.delete(f"{TORNEOS}/{primero['id']}")
+    assert r.status_code == 204
+    cifras = [await marcador(cliente, r) for r in ids]
+    assert [sum(x) for x in zip(*cifras, strict=True)] == [3, 3, 1]
+
+
+async def test_marcador_de_lo_que_no_es_del_club(cliente: AsyncClient, entrar_como: EntrarComo) -> None:
+    entrar_como(ANA)
+    await crear(cliente)
+    ajeno = (await robots(cliente))["Robot 1"]
+    for ruta in (
+        "/api/clubes/2/robots/" + str(ajeno),
+        f"{CLUB}/robots/999999",
+        f"/api/clubes/99/robots/{ajeno}",
+    ):
+        assert (await cliente.get(f"{ruta}/marcador")).status_code == 404

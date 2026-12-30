@@ -43,3 +43,9 @@ class RobotResponse(BaseModel):
     foto_url: Annotated[FotoUrl, Field(validation_alias="foto")]
     # Para listas y cuadros
     foto_mini_url: Annotated[FotoMiniUrl, Field(validation_alias="foto")]
+
+
+class MarcadorResponse(BaseModel):
+    victorias: int
+    derrotas: int
+    titulos: int

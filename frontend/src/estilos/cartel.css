@@ -1,0 +1,88 @@
+/* Se imprime: siempre en blanco y negro */
+.cartel {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 24px;
+  width: min(100%, 480px);
+  aspect-ratio: 210 / 297;
+  padding: 24px;
+  background: #fff;
+  color: #000;
+  font-size: 1.125rem;
+  text-align: center;
+}
+
+.cartel .logo {
+  width: 96px;
+  height: 96px;
+}
+
+.cartel svg {
+  width: 62%;
+}
+
+.cartel-club {
+  max-width: 100%;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.cartel-direccion {
+  max-width: 100%;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html:has(.cartel) {
+    background: #fff;
+  }
+
+  body:has(.cartel)
+    :is(
+      .saltar,
+      .cabecera,
+      .aviso,
+      .navegacion,
+      .pestanas,
+      .pie,
+      .no-imprimir,
+      .resultado,
+      .desfase
+    ) {
+    display: none;
+  }
+
+  .marco:has(.cartel),
+  .apartado:has(.cartel) {
+    display: block;
+    max-width: none;
+    padding: 0;
+    background: none;
+  }
+
+  .cartel {
+    width: 210mm;
+    /* Algo menos que la hoja: con la altura justa, algunos navegadores sacan otra en blanco */
+    height: 295mm;
+    aspect-ratio: auto;
+    font-size: 20pt;
+  }
+
+  .cartel .logo {
+    width: 45mm;
+    height: 45mm;
+  }
+
+  .cartel-club {
+    font-size: 36pt;
+  }
+}

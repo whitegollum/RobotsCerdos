@@ -5,11 +5,11 @@ from psycopg.errors import UniqueViolation
 from sqlalchemy import exists, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from app.errores import Conflicto, NoEncontrado, ReglaIncumplida
-from app.models import EstadoTorneo, Participante, Robot, Torneo
-from app.schemas.robot import RobotCreate, RobotUpdate
+from app.models import Combate, EstadoTorneo, Participante, Robot, Torneo
+from app.schemas.robot import MarcadorResponse, RobotCreate, RobotUpdate
 from app.services import club_service, foto_service
 from app.utils import nombres, reloj
 
@@ -35,6 +35,30 @@ def obtener(db: Session, club_id: int, robot_id: int, *, bloquear: bool = False)
     if robot is None:
         raise NoEncontrado("No encontramos este robot")
     return robot
+
+
+def marcador(db: Session, club_id: int, robot_id: int) -> MarcadorResponse:
+    """Lo que ha hecho en los torneos del club. Pasar de ronda sin combatir no es ganar (RF-612)."""
+    obtener(db, club_id, robot_id)
+    posterior = aliased(Combate)
+    gana = Combate.ganador_id == Participante.id
+    es_final = ~exists().where(posterior.torneo_id == Combate.torneo_id, posterior.ronda > Combate.ronda)
+    victorias, derrotas, titulos = db.execute(
+        select(func.count().filter(gana), func.count().filter(~gana), func.count().filter(gana, es_final))
+        .select_from(Participante)
+        .join(
+            Combate,
+            (Combate.torneo_id == Participante.torneo_id)
+            & or_(Combate.rival_1_id == Participante.id, Combate.rival_2_id == Participante.id),
+        )
+        .where(
+            Participante.robot_id == robot_id,
+            Participante.club_id == club_id,
+            Combate.ganador_id.is_not(None),
+            Combate.rival_2_id.is_not(None),
+        )
+    ).one()
+    return MarcadorResponse(victorias=victorias, derrotas=derrotas, titulos=titulos)
 
 
 def crear(db: Session, club_id: int, datos: RobotCreate) -> Robot:
