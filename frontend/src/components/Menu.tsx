@@ -6,7 +6,7 @@ import { useSesion } from '../lib/sesion'
 
 const APARTADOS = [
   { ruta: '', texto: 'Torneo', Icono: Trophy },
-  { ruta: '/liga', texto: 'Liga', Icono: Network },
+  { ruta: '/liga', texto: 'Combates', Icono: Network },
   { ruta: '/robots', texto: 'Robots', Icono: Bot },
   { ruta: '/historico', texto: 'Histórico', Icono: History },
 ]

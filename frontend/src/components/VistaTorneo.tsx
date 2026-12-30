@@ -16,7 +16,7 @@ import { FotoRobot } from './FotoRobot'
 import { Resultados } from './Resultados'
 import { Titulo } from './Titulo'
 
-/** Quién combate ahora y qué ha pasado hasta aquí (HU-6.2). El cuadro está en Liga (D-14). */
+/** Quién combate ahora y qué ha pasado hasta aquí (HU-6.2). El cuadro está en Combates (D-14). */
 export function VistaTorneo({ torneo }: { torneo: Torneo }) {
   const club = useClub()
   return (
@@ -48,7 +48,7 @@ export function VistaTorneo({ torneo }: { torneo: Torneo }) {
 interface PropsCuadro {
   torneo: Torneo
   recibido?: number | undefined
-  /** En Liga. En el histórico, el del torneo. */
+  /** En Combates. En el histórico, el del torneo. */
   titulo?: string
 }
 

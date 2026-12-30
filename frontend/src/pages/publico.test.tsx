@@ -243,7 +243,7 @@ describe('zona del club (HU-4.6, HU-4.7)', () => {
     const menu = await screen.findByRole('navigation', { name: 'Club' })
     for (const [nombre, encabezado] of [
       ['Robots', 'Robots'],
-      ['Liga', 'Liga'],
+      ['Combates', 'Combates'],
       ['Histórico', 'Histórico'],
       ['Torneo', 'Nochebuena'],
     ] as const) {
@@ -260,7 +260,7 @@ describe('zona del club (HU-4.6, HU-4.7)', () => {
 
   it.each([
     ['', 'Nochebuena'],
-    ['/liga', 'Liga'],
+    ['/liga', 'Combates'],
     ['/robots', 'Robots'],
     ['/historico', 'Histórico'],
     ['/gestion', 'Nochebuena'],
@@ -269,7 +269,7 @@ describe('zona del club (HU-4.6, HU-4.7)', () => {
     ['/gestion/torneos', 'Torneos finalizados'],
     ['/gestion/robots', 'Robots'],
     ['/gestion/cartel', 'Cartel con QR'],
-    ['/gestion/liga', 'Liga'],
+    ['/gestion/liga', 'Combates'],
   ])('la dirección %s de siempre sigue valiendo (RF-607, RF-608)', async (ruta, encabezado) => {
     quien = ana
     respuestas['GET /api/clubes/1/robots'] = () => [200, []]
@@ -348,7 +348,7 @@ describe('liga (D-13, D-14)', () => {
     enDirecto = null
     respuestas[`GET ${T}?limite=1`] = () => [200, []]
     abrir('/liga')
-    await titulo('Liga')
+    await titulo('Combates')
     expect(screen.getByText(/aún no ha celebrado ningún torneo/)).toBeTruthy()
   })
 })

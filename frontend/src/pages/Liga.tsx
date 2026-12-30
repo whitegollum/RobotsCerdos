@@ -10,7 +10,9 @@ import { useApi } from '../lib/useApi'
 export default function Liga() {
   return (
     <TorneoDelClub
-      ver={(torneo, recibido) => <VistaCuadro torneo={torneo} recibido={recibido} titulo="Liga" />}
+      ver={(torneo, recibido) => (
+        <VistaCuadro torneo={torneo} recibido={recibido} titulo="Combates" />
+      )}
       sin={(aviso) => <Ultimo aviso={aviso} />}
     />
   )
@@ -32,7 +34,7 @@ function Ultimo({ aviso }: { aviso: string | undefined }) {
             <Finalizado id={ultimo.id} />
           ) : (
             <section className="tarjeta">
-              <Titulo texto="Liga" />
+              <Titulo texto="Combates" />
               <p className="tenue">
                 Este club aún no ha celebrado ningún torneo. Cuando empiece, verás aquí su cuadro.
               </p>
@@ -47,6 +49,6 @@ function Ultimo({ aviso }: { aviso: string | undefined }) {
 function Finalizado({ id }: { id: number }) {
   const recurso = useApi<Torneo>(`/clubes/${useClub().id}/torneos/${id}`)
   return (
-    <Carga recurso={recurso}>{(torneo) => <VistaCuadro torneo={torneo} titulo="Liga" />}</Carga>
+    <Carga recurso={recurso}>{(torneo) => <VistaCuadro torneo={torneo} titulo="Combates" />}</Carga>
   )
 }
