@@ -1,6 +1,8 @@
 /* Se imprime: siempre en blanco y negro */
 .cartel {
   display: grid;
+  /* Sin esto, si no cabe todo, la fila del QR encoge y la dirección se le monta encima */
+  grid-auto-rows: max-content;
   justify-items: center;
   align-content: center;
   gap: 24px;
