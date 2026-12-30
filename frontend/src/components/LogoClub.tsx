@@ -8,8 +8,8 @@ export function LogoClub({ url }: { url: string | null }) {
       className="logo"
       src={url && url !== fallido ? url : '/logo.webp'}
       alt=""
-      width="56"
-      height="56"
+      width="46"
+      height="46"
       onError={() => {
         if (url) setFallido(url)
       }}

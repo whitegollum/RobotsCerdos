@@ -140,7 +140,7 @@ describe('entrar', () => {
 describe('zona del club', () => {
   it('quien administra ve la gestión y los enlaces a PiarApp', async () => {
     abrir('/clubes/1', ana)
-    fireEvent.click(await screen.findByRole('link', { name: 'Gestionar' }))
+    fireEvent.click(await screen.findByRole('link', { name: 'Dirigir' }))
     await titulo('Nuevo torneo')
     fireEvent.click(screen.getByText('Ana García'))
     expect(await enlace('Mi cuenta en PiarApp')).toBe(`${PIARAPP}/perfil`)
@@ -151,7 +151,7 @@ describe('zona del club', () => {
     abrir('/clubes/1', luis)
     await titulo('Este club aún no ha publicado torneos')
     await screen.findByText('Luis Ortega')
-    expect(screen.queryByRole('link', { name: 'Gestionar' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Dirigir' })).toBeNull()
     expect(screen.queryByText(/No perteneces a este club/)).toBeNull()
   })
 
@@ -166,7 +166,8 @@ describe('zona del club', () => {
   ])('%s no entra en la gestión', async (_, usuario, ruta) => {
     abrir(ruta, usuario)
     await titulo('No puedes gestionar este club')
-    expect(screen.queryByRole('heading', { name: 'Gestión' })).toBeNull()
+    expect(screen.queryByRole('navigation', { name: 'Dirigir' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Dirigir' })).toBeNull()
   })
 
   it.each(['/clubes/99', '/clubes/x', '/clubes/0'])('%s no existe', async (ruta) => {

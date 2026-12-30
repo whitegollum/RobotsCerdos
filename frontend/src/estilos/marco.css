@@ -1,0 +1,318 @@
+.marco {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  max-width: 588px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: max(14px, env(safe-area-inset-top)) 14px var(--pie);
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-content: start;
+}
+
+main:focus {
+  outline: none;
+}
+
+.saltar {
+  position: absolute;
+  z-index: 30;
+  top: -80px;
+  left: 16px;
+  padding: 12px 16px;
+  background: var(--tarjeta);
+  color: var(--texto);
+  border-radius: 14px;
+}
+
+.saltar:focus {
+  top: 8px;
+}
+
+/* ---------- Cabecera ---------- */
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 4px 14px;
+}
+
+.cabecera > a:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.cabecera > a:first-child span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.logo {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  background: var(--texto);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.cabecera > .boton,
+.persona summary {
+  background: var(--tarjeta);
+}
+
+.persona {
+  position: relative;
+  flex: none;
+}
+
+.persona summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 99px;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+
+.persona summary::-webkit-details-marker {
+  display: none;
+}
+
+.persona summary span {
+  max-width: min(24ch, 32vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.persona summary svg {
+  flex: none;
+  width: 18px;
+}
+
+.menu {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 6px;
+  background: var(--tarjeta);
+  border-radius: 20px;
+  box-shadow: var(--sombra);
+}
+
+.menu > * {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  color: inherit;
+  border-radius: 14px;
+  text-decoration: none;
+}
+
+.menu > :is(a, button):hover {
+  background: var(--realce);
+}
+
+.aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 14px 18px;
+  background: var(--tarjeta);
+  border-radius: 20px;
+}
+
+.aviso p {
+  flex: 1 1 200px;
+}
+
+.pie {
+  padding: 18px 4px 0;
+  text-align: center;
+}
+
+.pie a {
+  display: inline-block;
+  padding: 10px;
+  color: var(--texto);
+}
+
+/* ---------- Menú de la zona: abajo en el móvil, a la izquierda en el monitor ---------- */
+:root:has(.navegacion) {
+  --pie: calc(96px + env(safe-area-inset-bottom));
+}
+
+.navegacion {
+  position: fixed;
+  z-index: 12;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  left: 50%;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  width: min(460px, 100% - 20px);
+  padding: 5px;
+  background: var(--menu);
+  border-radius: 34px;
+  box-shadow: var(--sombra);
+  transform: translateX(-50%);
+}
+
+.navegacion a {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  min-height: 58px;
+  color: inherit;
+  border-radius: 29px;
+  /* En píxeles: con la letra del sistema al doble, cinco apartados no caben de otra forma */
+  font-size: clamp(12px, 0.8125rem, 14px);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.navegacion a[aria-current] {
+  background: var(--menu-activo);
+}
+
+.navegacion svg {
+  width: 23px;
+  height: 23px;
+}
+
+.navegacion-marca {
+  display: none;
+}
+
+/* Dos opciones en una misma pantalla */
+.pestanas {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: 4px;
+  background: var(--tarjeta);
+  border-radius: 99px;
+}
+
+.pestanas a {
+  display: grid;
+  place-content: center;
+  min-height: 46px;
+  color: var(--texto);
+  border-radius: 99px;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+}
+
+.pestanas a[aria-current] {
+  background: var(--boton);
+}
+
+@media (min-width: 900px) {
+  :root:has(.navegacion) {
+    --pie: 24px;
+  }
+
+  .marco {
+    max-width: 1240px;
+    padding: 22px 32px 40px;
+  }
+
+  .marco:has(.navegacion) {
+    grid-template-columns: 216px minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 20px;
+  }
+
+  .marco:has(.navegacion) > * {
+    grid-column: 2;
+  }
+
+  /* Con 64 robots son seis columnas: necesitan todo el ancho */
+  .marco:has(.cuadro) {
+    max-width: 1840px;
+  }
+
+  .marco > .navegacion {
+    position: sticky;
+    top: 22px;
+    left: auto;
+    display: flex;
+    flex-direction: column;
+    grid-row: 1 / span 5;
+    grid-column: 1;
+    gap: 6px;
+    width: auto;
+    height: calc(100dvh - 44px);
+    padding: 16px 12px;
+    overflow-y: auto;
+    background: var(--tarjeta);
+    border-radius: 30px;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .navegacion a {
+    display: flex;
+    flex: none;
+    place-content: normal;
+    gap: 13px;
+    align-items: center;
+    min-height: 50px;
+    padding: 0 18px;
+    font-size: 1rem;
+  }
+
+  .navegacion a[aria-current] {
+    background: var(--menu);
+  }
+
+  .navegacion a:not([aria-current]):hover {
+    background: var(--realce);
+  }
+
+  .navegacion-marca {
+    display: block;
+    padding: 4px 18px 16px;
+    font-size: 1.1875rem;
+    font-weight: 750;
+    line-height: 1.1;
+  }
+
+  .pestanas {
+    width: 380px;
+  }
+}

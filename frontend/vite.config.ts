@@ -12,6 +12,8 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // Para comprobar los colores: por defecto llegan vacíos
+    css: true,
     setupFiles: './src/pruebas.ts',
     unstubGlobals: true,
     restoreMocks: true,

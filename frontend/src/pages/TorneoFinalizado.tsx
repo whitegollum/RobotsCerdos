@@ -1,6 +1,6 @@
 import { Navigate, useParams } from 'react-router'
 import { Carga } from '../components/ui'
-import { VistaTorneo } from '../components/VistaTorneo'
+import { VistaCuadro } from '../components/VistaTorneo'
 import { useClub } from '../lib/club'
 import { enCurso, type Torneo } from '../lib/cuadro'
 import { idDeRuta } from '../lib/rutas'
@@ -23,7 +23,7 @@ function Finalizado({ id }: { id: number }) {
         enCurso(torneo) ? (
           <Navigate to={`/clubes/${club.id}`} replace />
         ) : (
-          <VistaTorneo torneo={torneo} />
+          <VistaCuadro torneo={torneo} />
         )
       }
     </Carga>

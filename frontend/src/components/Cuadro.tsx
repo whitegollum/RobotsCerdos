@@ -1,4 +1,4 @@
-import { Trophy } from 'lucide-react'
+import { Trophy, X } from 'lucide-react'
 import {
   mismoSitio,
   participante,
@@ -64,7 +64,13 @@ function EnCombate({ torneo, combate, alElegir }: Props & { combate: Combate }) 
         <Rival
           key={i}
           robot={robot}
-          gana={robot !== undefined && robot.id === combate.ganador_id}
+          resultado={
+            !robot || combate.ganador_id === null
+              ? undefined
+              : robot.id === combate.ganador_id
+                ? 'gana'
+                : 'pierde'
+          }
           alElegir={
             completo && robot && alElegir
               ? () => {
@@ -80,29 +86,30 @@ function EnCombate({ torneo, combate, alElegir }: Props & { combate: Combate }) 
 
 interface PropsRival {
   robot: Participante | undefined
-  gana?: boolean
+  resultado?: 'gana' | 'pierde' | undefined
   alElegir?: (() => void) | undefined
 }
 
-function Rival({ robot, gana = false, alElegir }: PropsRival) {
+function Rival({ robot, resultado, alElegir }: PropsRival) {
   if (!robot) return <div className="rival tenue">Por decidir</div>
   const contenido = (
     <>
-      <FotoRobot url={robot.foto_mini_url} />
+      <FotoRobot url={robot.foto_mini_url} dibujo={robot.dibujo} />
       <span className="nombre" title={robot.nombre}>
         {robot.nombre}
       </span>
-      {gana && (
-        <span className="ganador">
-          <Trophy aria-hidden="true" /> <span className="solo-lectores">Ganador</span>
+      {resultado && (
+        <span className="icono">
+          {resultado === 'gana' ? <Trophy aria-hidden="true" /> : <X aria-hidden="true" />}{' '}
+          <span className="solo-lectores">{resultado === 'gana' ? 'Ganador' : 'Eliminado'}</span>
         </span>
       )}
     </>
   )
-  const clase = gana ? 'rival gana' : 'rival'
+  const clase = resultado ? `rival ${resultado}` : 'rival'
   if (!alElegir) return <div className={clase}>{contenido}</div>
   return (
-    <button type="button" className={clase} aria-pressed={gana} onClick={alElegir}>
+    <button type="button" className={clase} aria-pressed={resultado === 'gana'} onClick={alElegir}>
       {contenido}
     </button>
   )

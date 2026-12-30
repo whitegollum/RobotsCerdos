@@ -90,7 +90,7 @@ export default function NuevoTorneo() {
         <Fallo mensaje={enDirecto.error.message} reintentar={enDirecto.recargar} />
       )}
       {actual && (
-        <p className="nota">
+        <p className="tenue">
           «{actual.nombre}» está en directo y se finalizará al crear otro.{' '}
           <Link to={`/clubes/${club.id}/gestion/torneo`}>Ver su cuadro</Link>
         </p>
@@ -141,7 +141,7 @@ export default function NuevoTorneo() {
                             alternar(robot.id)
                           }}
                         />
-                        <FotoRobot url={robot.foto_mini_url} />
+                        <FotoRobot url={robot.foto_mini_url} dibujo={robot.id} />
                         <span className="nombre">{robot.nombre}</span>
                       </label>
                     </li>

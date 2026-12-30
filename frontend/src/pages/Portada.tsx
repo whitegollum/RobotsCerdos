@@ -24,10 +24,10 @@ export default function Portada() {
             <ul className="lista">
               {lista.map((club) => (
                 <li key={club.id}>
-                  <Link to={`/clubes/${club.id}`} className="club-de-lista">
+                  <Link to={`/clubes/${club.id}`}>
                     <LogoClub url={club.logo_url} />
                     <span className="nombre">{club.nombre}</span>
-                    {club.en_directo && <span className="marca-directo">En directo</span>}
+                    {club.en_directo && <span className="marca marca-directo">En directo</span>}
                   </Link>
                 </li>
               ))}

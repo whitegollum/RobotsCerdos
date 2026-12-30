@@ -1,31 +1,97 @@
-import { Trophy } from 'lucide-react'
-import { campeonDe, combateEn, enCurso, participante, type Torneo } from '../lib/cuadro'
+import { ChevronRight, Network, Trophy } from 'lucide-react'
+import { Fragment } from 'react'
+import { Link } from 'react-router'
+import { useClub } from '../lib/club'
+import {
+  campeonDe,
+  combateEn,
+  enCurso,
+  nombreDeRonda,
+  participante,
+  type Torneo,
+} from '../lib/cuadro'
 import { fecha } from '../lib/fechas'
 import { Cuadro } from './Cuadro'
 import { FotoRobot } from './FotoRobot'
+import { Resultados } from './Resultados'
 import { Titulo } from './Titulo'
 
-/** Un torneo para quien lo sigue: lo importante arriba y el cuadro debajo. */
+/** Quién combate ahora y qué ha pasado hasta aquí (HU-6.2). El cuadro está en Liga (D-14). */
 export function VistaTorneo({ torneo }: { torneo: Torneo }) {
+  const club = useClub()
+  return (
+    <div className="columnas">
+      <section className="apartado">
+        <div className="titulo">
+          <Titulo texto={torneo.nombre} />
+          <Estado torneo={torneo} />
+        </div>
+        <Destacado torneo={torneo} />
+        <Progreso torneo={torneo} />
+        {!enCurso(torneo) && <p className="tenue">{celebrado(torneo)}</p>}
+      </section>
+      <div className="columna">
+        <Link className="banner" to={`/clubes/${club.id}/liga`}>
+          <Network aria-hidden="true" />
+          <span>
+            <b>Ver el cuadro completo</b>
+            Sigue a cada robot hasta la final
+          </span>
+          <ChevronRight aria-hidden="true" />
+        </Link>
+        <Resultados torneo={torneo} />
+      </div>
+    </div>
+  )
+}
+
+/** Un torneo entero, en directo o ya terminado. */
+export function VistaCuadro({ torneo, titulo }: { torneo: Torneo; titulo?: string }) {
   return (
     <section className="apartado">
-      <div className="titulo-torneo">
-        <Titulo texto={torneo.nombre} />
-        {/* En dos líneas también en directo: al terminar, el cuadro no se mueve */}
-        <div className="tenue">
-          <p>{enCurso(torneo) ? 'En directo' : `Finalizado, ${fecha(torneo.fecha_creacion)}`}</p>
-          <p>
-            {torneo.disputados} de {torneo.total} combates
-          </p>
-        </div>
+      <div className="titulo">
+        <Titulo texto={titulo ?? torneo.nombre} />
+        <Estado torneo={torneo} />
       </div>
-      <Destacado torneo={torneo} />
+      {titulo && <h2>{torneo.nombre}</h2>}
+      {enCurso(torneo) ? (
+        <Progreso torneo={torneo} />
+      ) : (
+        <>
+          <p className="tenue">
+            {celebrado(torneo)} · {torneo.disputados} de {torneo.total} combates
+          </p>
+          <Destacado torneo={torneo} />
+        </>
+      )}
       <Cuadro torneo={torneo} />
     </section>
   )
 }
 
-/** Mide siempre lo mismo: al cambiar no mueve el cuadro que se está leyendo (RF-403). */
+const celebrado = (torneo: Torneo) => `Finalizado, ${fecha(torneo.fecha_creacion)}`
+
+function Estado({ torneo }: { torneo: Torneo }) {
+  return enCurso(torneo) ? (
+    <span className="marca marca-directo">En directo</span>
+  ) : (
+    <span className="marca">Terminado</span>
+  )
+}
+
+/** Cuántos combates van, sin contar los pases de ronda (RF-405). */
+export function Progreso({ torneo: { disputados, total } }: { torneo: Torneo }) {
+  return (
+    <div className="progreso">
+      <p>
+        {disputados} de {total} combates
+      </p>
+      <progress value={disputados} max={total} aria-hidden="true" />
+    </div>
+  )
+}
+
+/** Mide siempre lo mismo: al cambiar no mueve lo que se está leyendo (RF-403). */
 function Destacado({ torneo }: { torneo: Torneo }) {
   const campeon = campeonDe(torneo)
   const siguiente = combateEn(torneo, torneo.siguiente)
@@ -40,7 +106,7 @@ function Destacado({ torneo }: { torneo: Torneo }) {
             <Trophy aria-hidden="true" /> Campeón
           </p>
           <div className="destacado-robot">
-            <FotoRobot url={campeon.foto_url} urgente />
+            <FotoRobot url={campeon.foto_url} dibujo={campeon.dibujo} urgente />
             <span className="nombre" title={campeon.nombre}>
               {campeon.nombre}
             </span>
@@ -48,16 +114,29 @@ function Destacado({ torneo }: { torneo: Torneo }) {
         </>
       ) : siguiente ? (
         <>
-          <p className="destacado-titulo">Siguiente combate</p>
+          <p className="destacado-titulo">
+            Siguiente combate, {nombreDeRonda(torneo, siguiente).toLowerCase()}
+          </p>
           <div className="duelo">
             {rivales.map((robot, i) => (
-              <div key={i} className="destacado-robot">
-                {i > 0 && <span className="solo-lectores">contra</span>}
-                <FotoRobot url={robot?.foto_mini_url ?? null} urgente />
-                <span className="nombre" title={robot?.nombre}>
-                  {robot?.nombre}
-                </span>
-              </div>
+              <Fragment key={i}>
+                {i > 0 && (
+                  <span className="contra">
+                    <span aria-hidden="true">VS</span>{' '}
+                    <span className="solo-lectores">contra</span>{' '}
+                  </span>
+                )}
+                <div className="destacado-robot">
+                  <FotoRobot
+                    url={robot?.foto_mini_url ?? null}
+                    dibujo={robot?.dibujo ?? 0}
+                    urgente
+                  />
+                  <span className="nombre" title={robot?.nombre}>
+                    {robot?.nombre}
+                  </span>
+                </div>
+              </Fragment>
             ))}
           </div>
         </>

@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import type { Torneo, TorneoResumen } from '../lib/cuadro'
 import { ana } from '../personas'
@@ -84,14 +84,26 @@ describe('empezar donde toca (HU-3.5)', () => {
     await titulo('Nuevo torneo')
   })
 
-  it('el menú marca dónde se está', async () => {
-    abrir('/torneo/nuevo')
-    await titulo('Nuevo torneo')
-    const menu = screen.getByRole('navigation', { name: 'Gestión' })
-    const activos = within(menu)
-      .getAllByRole('link')
-      .filter((a) => a.getAttribute('aria-current') === 'page')
-    expect(activos.map((a) => a.textContent)).toEqual(['Nuevo'])
+  it.each([
+    ['/torneo', 'Nochebuena', 'En curso'],
+    ['/preparar', 'Preparar', 'Preparar'],
+    ['/torneo/nuevo', 'Nuevo torneo', 'Preparar'],
+    ['/cartel', 'Cartel con QR', 'Preparar'],
+  ])('en %s se marca dónde se está', async (ruta, encabezado, activo) => {
+    abrir(ruta)
+    await titulo(encabezado)
+    const pestanas = within(screen.getByRole('navigation', { name: 'Dirigir' }))
+    const activas = pestanas.getAllByRole('link').filter((a) => a.hasAttribute('aria-current'))
+    expect(activas.map((a) => a.textContent)).toEqual([activo])
+  })
+
+  it('desde «Preparar» se llega a todo (RF-615)', async () => {
+    abrir('/preparar')
+    await titulo('Preparar')
+    const enlaces = within(screen.getByRole('main')).getAllByRole('listitem')
+    expect(enlaces.map((l) => within(l).getByRole('link').getAttribute('href'))).toEqual(
+      ['torneo/nuevo', 'robots', 'torneos', 'cartel'].map((r) => `/clubes/1/gestion/${r}`),
+    )
   })
 })
 
@@ -101,9 +113,8 @@ describe('marcar (HU-3.2)', () => {
     abrir('/torneo')
     await titulo('Nochebuena')
     expect(combate(1, 0).textContent).toContain('Siguiente combate')
-    expect(boton('Siguiente: Ana contra Bob')).toBeTruthy()
     pulsar(1, 0, /Ana/)
-    await screen.findByRole('button', { name: 'Siguiente: Cid contra Dea' })
+    await screen.findByText('Ganador: Ana')
     expect(enviado).toEqual([
       {
         operacion: `POST ${T}/7/marcar`,
@@ -115,7 +126,7 @@ describe('marcar (HU-3.2)', () => {
     )
     expect(combate(1, 0).textContent).not.toContain('Siguiente combate')
     expect(combate(1, 1).textContent).toContain('Siguiente combate')
-    expect(screen.getByText('1 de 3 combates disputados')).toBeTruthy()
+    expect(screen.getByText('1 de 3 combates')).toBeTruthy()
     expect(screen.getByText('Ganador: Ana')).toBeTruthy()
     // La respuesta trae el cuadro: no se vuelve a pedir
     expect(leidas.filter((l) => l.endsWith('/en-directo'))).toHaveLength(1)
@@ -150,8 +161,10 @@ describe('marcar (HU-3.2)', () => {
     expect(boton('Finalizar torneo').className).toContain('boton-suave')
     pulsar(1, 1, /Cid/)
     expect(await screen.findByText('¡Cid gana el torneo!')).toBeTruthy()
-    expect(screen.getByText('Campeón: Cid')).toBeTruthy()
     expect(boton('Finalizar torneo').className).toBe('boton')
+    await waitFor(() => {
+      expect(document.querySelector('.elige')?.textContent).toBe(' CampeónCid')
+    })
   })
 
   it('si el cuadro ha cambiado, se dice y se enseña el actual', async () => {
@@ -163,17 +176,73 @@ describe('marcar (HU-3.2)', () => {
     await titulo('Nochebuena')
     pulsar(1, 1, /Dea/)
     expect((await screen.findByRole('alert')).textContent).toBe('El cuadro ha cambiado')
-    expect(await screen.findByText('1 de 3 combates disputados')).toBeTruthy()
+    expect(await screen.findByText('1 de 3 combates')).toBeTruthy()
+  })
+})
+
+describe('los dos botones grandes (HU-6.3, RF-614)', () => {
+  const grandes = () =>
+    within(screen.getByRole('group', { name: 'Combate que toca' })).getAllByRole('button')
+  const grande = (nombre: RegExp) =>
+    grandes().find((b) => nombre.test(b.textContent)) as HTMLElement
+  const pasar = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+  const abrirParado = async () => {
+    vi.useFakeTimers()
+    abrir('/torneo')
+    for (let i = 0; i < 6; i++) await pasar(0)
+  }
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
-  it('el botón fijo lleva al siguiente combate', async () => {
-    const llevar = vi.fn()
-    HTMLElement.prototype.scrollIntoView = llevar
-    abrir('/torneo')
-    await titulo('Nochebuena')
-    fireEvent.click(boton(/^Siguiente:/))
-    expect(document.activeElement).toBe(combate(1, 0))
-    expect(llevar).toHaveBeenCalledOnce()
+  it('una pulsación marca, se ve quién gana y, tras una pausa, llega el siguiente', async () => {
+    alMarcar(torneoDeCuatro('a medias'))
+    await abrirParado()
+    expect(screen.getByText('Toca al ganador, semifinales')).toBeTruthy()
+    fireEvent.click(grande(/Ana/))
+    await pasar(0)
+    expect(enviado).toHaveLength(1)
+    expect(grandes().map((b) => b.textContent)).toEqual([' GanaAna', 'Bob'])
+    await pasar(800)
+    expect(grandes().map((b) => b.textContent)).toEqual(['Cid', 'Dea'])
+    expect(grandes().map((b) => b.getAttribute('aria-disabled'))).toEqual(['false', 'false'])
+  })
+
+  it('la segunda pulsación no marca el combate siguiente', async () => {
+    alMarcar(torneoDeCuatro('a medias'))
+    await abrirParado()
+    fireEvent.click(grande(/Ana/))
+    fireEvent.click(grande(/Ana/))
+    await pasar(0)
+    fireEvent.click(grande(/Ana/))
+    await pasar(700)
+    fireEvent.click(grande(/Ana/))
+    expect(enviado).toHaveLength(1)
+  })
+
+  it('tampoco si acaba de marcar otra persona', async () => {
+    await abrirParado()
+    enDirecto = torneoDeCuatro('a medias')
+    await pasar(2_500)
+    await pasar(0)
+    expect(grandes()[0]?.textContent).toBe(' GanaAna')
+    fireEvent.click(grandes()[0] as HTMLElement)
+    expect(enviado).toEqual([])
+    await pasar(800)
+    fireEvent.click(grande(/Cid/))
+    await pasar(0)
+    expect(enviado[0]?.cuerpo).toMatchObject({ posicion: 1, ganador_id: 3, version: 2 })
+  })
+
+  it('la pausa se acaba aunque sigan llegando lecturas', async () => {
+    await abrirParado()
+    enDirecto = torneoDeCuatro('a medias')
+    await pasar(2_500)
+    await pasar(400)
+    enDirecto = { ...torneoDeCuatro('a medias'), version: 3 }
+    fireEvent(document, new Event('visibilitychange'))
+    await pasar(400)
+    expect(grandes().map((b) => b.textContent)).toEqual(['Cid', 'Dea'])
   })
 })
 

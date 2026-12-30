@@ -1,16 +1,17 @@
+import { X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Confirmar } from '../components/Confirmar'
-import { Cuadro, idDeCombate } from '../components/Cuadro'
+import { Cuadro } from '../components/Cuadro'
+import { ElegirGanador, queToca } from '../components/ElegirGanador'
 import { Titulo } from '../components/Titulo'
 import { EnVivo } from '../components/EnVivo'
+import { Progreso } from '../components/VistaTorneo'
 import { api, mensajeDe } from '../lib/api'
 import { useAvisar } from '../lib/avisos'
 import { useClub } from '../lib/club'
 import {
   campeonDe,
-  combateEn,
-  enfrentamiento,
   quedan,
   resultadosPerdidos,
   type Combate,
@@ -69,7 +70,6 @@ function Dirigir({ torneo, recargar, alCambiar }: Props) {
   // Una referencia, porque la segunda pulsación puede llegar antes de volver a pintar
   const enviando = useRef(false)
 
-  const siguiente = combateEn(torneo, torneo.siguiente)
   const campeon = campeonDe(torneo)?.nombre
 
   const marcar = async (
@@ -108,20 +108,16 @@ function Dirigir({ torneo, recargar, alCambiar }: Props) {
     else void marcar(torneo, combate, robot, false)
   }
 
-  const irAlSiguiente = () => {
-    if (!siguiente) return
-    const sitio = document.getElementById(idDeCombate(siguiente))
-    sitio?.focus({ preventScroll: true })
-    sitio?.scrollIntoView({ block: 'center' })
-  }
-
   return (
-    <section className="apartado">
-      <div className="titulo-torneo">
-        <Titulo texto={torneo.nombre} />
-        <p className="tenue">
-          {torneo.disputados} de {torneo.total} combates disputados
-        </p>
+    <>
+      <section className="apartado">
+        <div className="titulo">
+          <Titulo texto={torneo.nombre} />
+          <span className="marca marca-directo">En directo</span>
+        </div>
+        <p>{queToca(torneo)}</p>
+        <ElegirGanador torneo={torneo} alElegir={elegir} />
+        <Progreso torneo={torneo} />
         <button
           type="button"
           className={campeon ? 'boton' : 'boton boton-suave'}
@@ -131,26 +127,33 @@ function Dirigir({ torneo, recargar, alCambiar }: Props) {
         >
           Finalizar torneo
         </button>
-      </div>
-      {/* Siempre ocupa lo mismo: al marcar, el cuadro no se mueve bajo el dedo */}
-      <div className="barra">
-        {siguiente ? (
-          <button type="button" className="boton-barra" onClick={irAlSiguiente}>
-            Siguiente: {enfrentamiento(torneo, siguiente)}
-          </button>
-        ) : (
-          <p className="boton-barra">Campeón: {campeon}</p>
-        )}
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-      </div>
+      </section>
       <p className="solo-lectores" role="status">
         {anuncio}
       </p>
-      <Cuadro torneo={torneo} alElegir={elegir} />
+      <section className="apartado">
+        <h2>Corregir o adelantar un combate</h2>
+        <p className="tenue">Toca en el cuadro al robot que ganó.</p>
+        <Cuadro torneo={torneo} alElegir={elegir} />
+      </section>
+      {/* Fijo: se ve también al corregir abajo, y no mueve los botones */}
+      <div className="fallo-fijo">
+        {error && (
+          <div>
+            <p role="alert">{error}</p>
+            <button
+              type="button"
+              className="boton-icono"
+              aria-label="Cerrar aviso"
+              onClick={() => {
+                setError(undefined)
+              }}
+            >
+              <X aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
       {corrigiendo && (
         <Confirmar
           titulo={`¿Dar por ganador a ${corrigiendo.robot.nombre}?`}
@@ -201,6 +204,6 @@ function Dirigir({ torneo, recargar, alCambiar }: Props) {
           <p>Ya no se podrá cambiar nada.</p>
         </Confirmar>
       )}
-    </section>
+    </>
   )
 }

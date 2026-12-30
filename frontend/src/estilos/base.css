@@ -1,0 +1,152 @@
+/* Los colores de PiarApp v2, con nombre propio. Ningún color suelto fuera de aquí, salvo en el cartel (UX-2) */
+:root {
+  color-scheme: dark;
+  /* En PiarApp es #e83070: ahí el texto blanco no llega a AA, y el contorno del foco tampoco (RF-602) */
+  --fondo: #e51960;
+  --tarjeta: #1c0a13;
+  --realce: #3a1f2b;
+  --boton: #7d1d45;
+  --menu: #a3164b;
+  --menu-activo: #4f0c26;
+  --accion: #d4235f;
+  --texto: #fff;
+  --tenue: #cba9b7;
+  --enlace: #ff9cc3;
+  --ganador: #86f0bd;
+  --toca: #ffd166;
+  --error: #ff8a6b;
+  /* Texto sobre blanco, --ganador, --toca o --error */
+  --sobre-claro: #1c0a13;
+  --velo: rgb(18 4 11 / 72%);
+  --sombra: 0 10px 30px rgb(0 0 0 / 40%);
+  --radio: 26px;
+  --radio-interior: 16px;
+  /* Lo que ocupa el menú abajo: nada fijo ni pegado al borde se pone más abajo */
+  --pie: calc(16px + env(safe-area-inset-bottom));
+  /* Se sirve desde aquí; mientras llega se ve la del sistema */
+  --letra: 'Host Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--fondo);
+}
+
+body {
+  margin: 0;
+  color: var(--texto);
+  font: 500 1rem/1.45 var(--letra);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  overflow-wrap: anywhere;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 1.375rem;
+  line-height: 1.15;
+}
+
+h3 {
+  font-size: 1.0625rem;
+  line-height: 1.25;
+}
+
+a {
+  color: var(--enlace);
+}
+
+button,
+input,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ganador);
+  outline-offset: 2px;
+}
+
+fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.tenue {
+  color: var(--tenue);
+}
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) {
+  h1 {
+    font-size: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
