@@ -1,6 +1,6 @@
 # Constitución de Robots Cerdos Voladores
 
-> **Versión:** 1.0.0 · **Aprobada:** 2026-12-29 · **Origen:** constitución de PiarApp 1.1.1 (commit `699b47a`)
+> **Versión:** 2.0.0 · **Aprobada:** 2026-12-30 (la 1.0.0, el 2026-12-29) · **Origen:** constitución de PiarApp 1.1.1 (commit `699b47a`)
 
 Este documento fija las reglas del proyecto y manda sobre cualquier otra guía, plan o costumbre. Está escrito para personas y para agentes de código.
 
@@ -244,7 +244,7 @@ El club es la unidad que aísla los datos. Cada club de PiarApp tiene su zona, c
 ## 10. Experiencia de uso
 
 - **UX-1.** Primero el móvil: el público mira el cuadro de pie en un pabellón, y quien arbitra marca ganadores con el pulgar.
-- **UX-2.** Colores, radios y tipografía son variables CSS en `:root`. Se parte de la imagen actual (fondo azul noche y ámbar) y del logo del club.
+- **UX-2.** Colores, radios y tipografía son variables CSS en `:root`. Se parte de la imagen de PiarApp v2 y del logo del club. Los valores se copian aquí: un cambio en PiarApp no altera esta web.
 - **UX-3.** Una acción principal por tarjeta o pantalla. La gestión va aparte de lo público.
 - **UX-4.** Los errores de formulario se muestran en el propio formulario y sin perder lo escrito.
 - **UX-5.** Textos cortos, en español y con verbos. Sin códigos ni términos técnicos.
@@ -323,4 +323,6 @@ No se pasa a un punto sin que el anterior funcione y tenga pruebas.
 3. `002` Robots, de extremo a extremo. Sirve de modelo a los demás.
 4. `003` Torneos.
 5. `004` Web pública y directo.
-6. `005` Migración, ensayo de restauración, cambio de dominio y retirada de lo anterior.
+6. `006` Diseño como PiarApp.
+7. `007` Liga en árbol.
+8. `005` Migración, ensayo de restauración, cambio de dominio y retirada de lo anterior.
