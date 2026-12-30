@@ -8,7 +8,7 @@ from app.database.sesion import get_db
 from app.dependencies import ClubId, requiere_admin
 from app.errores import ReglaIncumplida
 from app.models import Robot, Sesion
-from app.schemas.robot import RobotCreate, RobotResponse, RobotUpdate
+from app.schemas.robot import MarcadorResponse, RobotCreate, RobotResponse, RobotUpdate
 from app.services import foto_service, robot_service
 
 RobotId = Annotated[int, Path(ge=1, le=2_147_483_647)]
@@ -30,6 +30,11 @@ def listar_robots(club_id: ClubId, db: Session = Depends(get_db)) -> list[Robot]
 )
 def crear_robot(club_id: ClubId, datos: RobotCreate, db: Session = Depends(get_db)) -> Robot:
     return robot_service.crear(db, club_id, datos)
+
+
+@router.get("/{robot_id}/marcador", response_model=MarcadorResponse)
+def marcador_de_robot(club_id: ClubId, robot_id: RobotId, db: Session = Depends(get_db)) -> MarcadorResponse:
+    return robot_service.marcador(db, club_id, robot_id)
 
 
 @router.patch("/{robot_id}", response_model=RobotResponse, dependencies=[Depends(requiere_admin)])

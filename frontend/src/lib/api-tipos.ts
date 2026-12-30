@@ -141,6 +141,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/clubes/{club_id}/robots/{robot_id}/marcador": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Marcador De Robot */
+        get: operations["marcador_de_robot_api_clubes__club_id__robots__robot_id__marcador_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/clubes/{club_id}/robots/{robot_id}": {
         parameters: {
             query?: never;
@@ -356,6 +373,15 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** MarcadorResponse */
+        MarcadorResponse: {
+            /** Victorias */
+            victorias: number;
+            /** Derrotas */
+            derrotas: number;
+            /** Titulos */
+            titulos: number;
+        };
         /** NombreLibre */
         NombreLibre: {
             /** Nombre */
@@ -371,6 +397,8 @@ export interface components {
             foto_url: string | null;
             /** Foto Mini Url */
             foto_mini_url: string | null;
+            /** Dibujo */
+            dibujo: number;
         };
         /** RobotCreate */
         RobotCreate: {
@@ -803,6 +831,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RobotResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    marcador_de_robot_api_clubes__club_id__robots__robot_id__marcador_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: number;
+                robot_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarcadorResponse"];
                 };
             };
             /** @description Validation Error */

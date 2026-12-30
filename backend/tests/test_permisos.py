@@ -25,6 +25,7 @@ PUBLICAS = {
     "GET /api/clubes",
     "GET /api/clubes/{club_id}",
     "GET /api/clubes/{club_id}/robots",
+    "GET /api/clubes/{club_id}/robots/{robot_id}/marcador",
     "GET /api/clubes/{club_id}/torneos",
     "GET /api/clubes/{club_id}/torneos/en-directo",
     "GET /api/clubes/{club_id}/torneos/{torneo_id}",
