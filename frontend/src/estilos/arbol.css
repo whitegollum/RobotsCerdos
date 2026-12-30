@@ -19,15 +19,17 @@
   min-width: 0;
 }
 
-/* Siempre dos líneas: al cambiar de combate, el árbol no se mueve */
-.ahora p {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
+/* Dos líneas aunque sobre una: al cambiar de combate, el árbol no se mueve */
 .ahora .nombre {
+  display: -webkit-box;
+  height: 2.75rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-box-pack: center;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   font-size: 1.125rem;
+  line-height: 1.375rem;
 }
 
 .ahora .nombre + p {
@@ -45,8 +47,16 @@
   display: none;
 }
 
+/* Es para un monitor: en un móvil, los mandos taparían medio árbol */
+.en-vivo:not(.proyectado) .solo-monitor {
+  display: none;
+}
+
 .mandos .pestanas {
   flex: 1 1 100%;
+  /* Con la letra grande pasan a otra fila */
+  grid-template-columns: repeat(auto-fit, minmax(3rem, 1fr));
+  grid-auto-flow: row;
   width: auto;
   background: var(--realce);
   border-radius: 24px;
@@ -370,9 +380,11 @@
   position: fixed;
   z-index: 14;
   inset: 0;
+  /* Lo que no quepa se desplaza: el árbol no se recorta */
+  grid-auto-rows: max-content;
   align-content: start;
   gap: 10px;
-  padding: 14px 32px 0;
+  padding: 14px 16px 0;
   overflow: auto;
   background: var(--tarjeta);
   /* La barra no cambia el ancho del árbol de una rama a otra */
@@ -391,7 +403,7 @@
 .proyectado .mandos {
   position: absolute;
   top: 24px;
-  right: 48px;
+  right: 32px;
 }
 
 .proyectado .ahora {
@@ -404,6 +416,7 @@
 
 .proyectado .ahora .nombre {
   font-size: 1.5rem;
+  line-height: 1.2;
 }
 
 .ahora-torneo {
@@ -422,5 +435,20 @@
 
   .mandos .pestanas {
     flex: 0 1 520px;
+  }
+}
+
+@media (min-width: 700px) {
+  .ahora p,
+  .ahora .nombre {
+    display: block;
+    height: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .en-vivo:not(.proyectado) .solo-monitor {
+    display: inline-flex;
   }
 }

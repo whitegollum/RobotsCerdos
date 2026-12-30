@@ -105,7 +105,7 @@ describe('el árbol', () => {
   })
 
   it('32 sitios caben de alto en un proyector de 720 píxeles', () => {
-    expect(arboles(32, 1216, { alto: 620 })[0]?.alto).toBeLessThanOrEqual(620)
+    expect(arboles(32, 1233, { alto: 577 })[0]?.alto).toBeLessThanOrEqual(577)
   })
 })
 

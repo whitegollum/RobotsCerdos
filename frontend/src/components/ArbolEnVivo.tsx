@@ -112,6 +112,8 @@ export function ArbolEnVivo({ torneo, recibido, conCabecera = false, alElegir }:
         return igual ? previa : nueva
       })
     }
+    // Ya, y no cuando avise el navegador: si no, los mandos aparecen después y empujan el árbol
+    medir()
     const vigia = new ResizeObserver(medir)
     vigia.observe(elemento)
     window.addEventListener('resize', medir)
@@ -259,7 +261,11 @@ export function ArbolEnVivo({ torneo, recibido, conCabecera = false, alElegir }:
           </button>
         )}
         {conCabecera && (sePuede || completa) && (
-          <button type="button" className="boton boton-suave" onClick={completa ? salir : entrar}>
+          <button
+            type="button"
+            className="boton boton-suave solo-monitor"
+            onClick={completa ? salir : entrar}
+          >
             {completa ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
             {completa ? 'Salir' : 'Pantalla completa'}
           </button>

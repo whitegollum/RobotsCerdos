@@ -19,7 +19,7 @@ La misma web de sorteos que hay hoy en `cerdosvoladores.pages.dev`, rehecha con 
 
 ## Cómo seguimos
 
-1. Se construye y despliega [007](007-liga-arbol/plan.md).
+1. Se despliega [007](007-liga-arbol/plan.md), ya construida.
 2. Se planifica y construye [005](005-migracion/spec.md) (D-15).
 
 Cada plan se escribe con lo aprendido en las anteriores (`SDD-2`).

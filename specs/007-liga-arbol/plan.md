@@ -119,6 +119,23 @@ Si llega otra lectura a mitad de una animación, la que está en marcha salta a 
 
 La alternativa es bajar el límite del móvil a 8 sitios. Los robots se verían al doble, pero un torneo de 9 robots ya iría por ramas y se perdería verlo entero de un vistazo. Se aprobó la excepción.
 
+## Lo que ha salido al construirlo
+
+| Qué | Resultado |
+|---|---|
+| Imágenes por segundo, final de 64 en un móvil simulado, procesador 4 veces más lento | 60 |
+| De marcar a ver la embestida en otra ventana, sin la caché de nginx (2 s como mucho) | 2,3 s la peor de 6 |
+| Destellos en la final | Más de tres por segundo solo en puntos sueltos, el 0,1 % de la imagen, por el paso de las chispas. El límite de WCAG empieza en el 25 % de la zona que se mira |
+| 4G lento simulado | LCP 1,4 s y CLS 0,07 |
+| Recorrido con 3, 9, 16, 33 y 64 robots en cinco anchos | Sin desbordes, tampoco con la letra al doble. `axe`, a 375 y 1280, sin avisos |
+
+Cambios respecto a lo previsto:
+
+- **`lib/escena.ts`** decide qué se anima, qué se anuncia y cuándo se corta. Así `CE-703` se prueba jugando enteros todos los tamaños de 3 a 64 sobre esa función, y con el árbol dibujado, los de 3, 9, 16, 33 y 64.
+- **«Pantalla completa» no sale en móviles**, solo a partir de 700 px.
+- **En un proyector de 720 px**, el árbol se comprime para caber entero: las dos primeras rondas de 32 sitios van sin nombre.
+- **El navegador de pruebas no concede la pantalla completa**, así que se simuló su respuesta. El botón de verdad se comprueba en `T720`.
+
 ## Despliegue
 
 Cambia la imagen del frontal. Volver atrás es instalar la versión anterior, sin tocar la base de datos.

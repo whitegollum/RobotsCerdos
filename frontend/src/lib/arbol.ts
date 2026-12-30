@@ -97,7 +97,8 @@ interface Medidas {
 }
 
 function medidasDe(celda: number, letra: number, justo: boolean): Medidas {
-  if (celda >= 150 * letra) {
+  // Con una sola línea, por debajo de 200 se leería «Robot…»
+  if (celda >= (justo ? 200 : 150) * letra) {
     const foto = justo ? 38 : 48
     const lineas = justo ? 1 : 2
     return {
@@ -107,7 +108,7 @@ function medidasDe(celda: number, letra: number, justo: boolean): Medidas {
       foto,
     }
   }
-  if (celda >= 76) {
+  if (celda >= (justo ? 70 : 76)) {
     const ancho = Math.min(celda - 8, 110)
     const foto = Math.min(38, ancho / 2 - 6)
     return { tamano: 'caras', ancho, alto: foto + 14, foto }
@@ -140,7 +141,7 @@ function colocarEn(rama: Rama, espacio: Espacio, letra: number, justo: boolean):
   const foto = justo ? 48 : 62
   const altoMeta = foto + 22 + Math.ceil(40 * letra)
   const ocupado = filas.reduce((suma, f) => suma + f.alto, arriba + abajo + altoMeta)
-  const [menor, mayor] = justo ? [28, 60] : [48, 96]
+  const [menor, mayor] = justo ? [22, 60] : [48, 96]
   const libre = espacio.alto === undefined ? 56 : (espacio.alto - ocupado) / filas.length
   const hueco = Math.max(menor, Math.min(mayor, libre))
 
