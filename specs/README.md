@@ -1,6 +1,6 @@
 # Especificaciones de Robots Cerdos Voladores
 
-> **Fecha:** 2026-12-29 · **Estado:** especificaciones aprobadas; planes de 000 a 004 aprobados; 000 a 004 construidas · **Reglas:** [CONSTITUTION.md](../CONSTITUTION.md)
+> **Fecha:** 2026-12-30 · **Estado:** especificaciones de 001 a 005 aprobadas, 006 y 007 propuestas; planes de 000 a 004 aprobados; 000 a 004 construidas · **Reglas:** [CONSTITUTION.md](../CONSTITUTION.md)
 
 ## Qué se construye
 
@@ -14,10 +14,21 @@ La misma web de sorteos que hay hoy en `cerdosvoladores.pages.dev`, rehecha con 
 | 003 | [Torneos](003-torneos/spec.md) · [plan](003-torneos/plan.md) · [tareas](003-torneos/tasks.md) | Sortear, dirigir el cuadro, corregir, archivar | 002 |
 | 004 | [Web pública](004-web-publica/spec.md) · [plan](004-web-publica/plan.md) · [tareas](004-web-publica/tasks.md) | Ver el torneo en directo, robots e histórico | 003 |
 | 005 | [Migración](005-migracion/spec.md) | Traer los datos actuales y retirar lo anterior | 001 a 004 |
+| 006 | [Diseño como PiarApp](006-diseno/spec.md) · [mockup](006-diseno/mockup.html) | El mismo aspecto que PiarApp y un solo menú | 004 |
+| 007 | [Liga en árbol](007-liga-arbol/spec.md) | El cuadro como árbol, con explosión y bajada del ganador | 003, 006 |
 
 ## Cómo seguimos
 
-1. Se escribe el plan de [005](005-migracion/spec.md), con lo aprendido en las anteriores (`SDD-2`).
+1. Se aprueban o corrigen [006](006-diseno/spec.md) y [007](007-liga-arbol/spec.md), con las decisiones pendientes.
+2. Se escriben los planes que falten, con lo aprendido en las anteriores (`SDD-2`), en el orden que fije D-15.
+
+## Decisiones pendientes
+
+| N.º | Pregunta | Propuesta | Afecta a |
+|---|---|---|---|
+| D-13 | ¿Qué es la liga? | El torneo del club visto en árbol, sin jornadas ni puntos. Una liga con clasificación sería otra especificación | 007, y sustituye a D-7 |
+| D-14 | ¿El cuadro solo está en Liga? | Sí. «Torneo» responde a quién combate ahora, y Liga, a cómo va todo | 006, 007 |
+| D-15 | ¿Diseño antes o después de la migración? | Antes: el público cambia de web una sola vez. A cambio, la actual sigue en marcha más tiempo | 005, 006, 007 |
 
 ## Decisiones tomadas (2026-12-29)
 
@@ -49,7 +60,7 @@ La misma web de sorteos que hay hoy en `cerdosvoladores.pages.dev`, rehecha con 
 | Nuevo sorteo, cuadro, marcar y corregir ganador, archivar, borrar | 003 |
 | Torneo actual, robots e histórico públicos | 004 |
 | Cartel con QR (mejora 11, sin hacer) | 004, prioridad 3 |
-| Liga (mejora 10, sin hacer) | Se mantiene el apartado, vacío (004). Su contenido tendrá su propia especificación |
+| Liga (mejora 10, sin hacer) | Se mantiene el apartado, vacío (004). En árbol, propuesta en 007. Jornadas y puntos, sin especificar |
 
 ### Fallos de hoy que las especificaciones corrigen
 
