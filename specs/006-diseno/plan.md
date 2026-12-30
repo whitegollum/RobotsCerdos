@@ -1,6 +1,6 @@
 # 006 · Plan del diseño como PiarApp
 
-> **Estado:** pendiente de aprobar · **Fecha:** 2026-12-30 · **Especificación:** [spec.md](spec.md) · **Tareas:** [tasks.md](tasks.md)
+> **Estado:** aprobado · **Aprobado:** 2026-12-30 · **Especificación:** [spec.md](spec.md) · **Tareas:** [tasks.md](tasks.md)
 
 ## Enfoque
 
