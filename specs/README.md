@@ -1,6 +1,6 @@
 # Especificaciones de Robots Cerdos Voladores
 
-> **Fecha:** 2026-12-30 · **Estado:** especificaciones aprobadas; planes de 000 a 004, 006 y 007 aprobados; 000 a 004 y 006 construidas · **Reglas:** [CONSTITUTION.md](../CONSTITUTION.md)
+> **Fecha:** 2026-12-30 · **Estado:** especificaciones aprobadas; planes de 000 a 004, 006 y 007 aprobados; 000 a 004, 006 y 007 construidas · **Reglas:** [CONSTITUTION.md](../CONSTITUTION.md)
 
 ## Qué se construye
 
@@ -19,8 +19,7 @@ La misma web de sorteos que hay hoy en `cerdosvoladores.pages.dev`, rehecha con 
 
 ## Cómo seguimos
 
-1. Se despliega [007](007-liga-arbol/plan.md), ya construida.
-2. Se planifica y construye [005](005-migracion/spec.md) (D-15).
+Solo queda [005](005-migracion/spec.md) (D-15): se planifica y se construye.
 
 Cada plan se escribe con lo aprendido en las anteriores (`SDD-2`).
 

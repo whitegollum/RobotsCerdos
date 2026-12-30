@@ -1,6 +1,6 @@
 # 004 · Web pública y directo
 
-> **Estado:** construida · **Fecha:** 2026-12-29 · **Aprobada:** 2026-12-29 · **Depende de:** 003 · **Cambios aprobados el 2026-12-30:** HU-4.1, HU-4.4, HU-4.7, RF-403, RF-406 y RF-414, por [006](../006-diseno/spec.md) y [007](../007-liga-arbol/spec.md). Hasta que se construyan, la web hace lo que dice el [plan de 004](plan.md)
+> **Estado:** construida · **Fecha:** 2026-12-29 · **Aprobada:** 2026-12-29 · **Depende de:** 003 · **Cambios aprobados el 2026-12-30:** HU-4.1, HU-4.4, HU-4.7, RF-403, RF-406 y RF-414, por [006](../006-diseno/spec.md) y [007](../007-liga-arbol/spec.md). Ya construidos
 
 ## Por qué
 
