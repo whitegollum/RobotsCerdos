@@ -14,6 +14,8 @@
   --enlace: #ff9cc3;
   --ganador: #86f0bd;
   --toca: #ffd166;
+  /* Las del árbol, sin recorrer. Más claras no se distinguirían de las iluminadas (RF-704) */
+  --via: #96607a;
   --error: #ff8a6b;
   /* Texto sobre blanco, --ganador, --toca o --error */
   --sobre-claro: #1c0a13;

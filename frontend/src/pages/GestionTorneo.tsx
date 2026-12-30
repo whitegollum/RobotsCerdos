@@ -1,8 +1,8 @@
 import { X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { ArbolEnVivo } from '../components/ArbolEnVivo'
 import { Confirmar } from '../components/Confirmar'
-import { Cuadro } from '../components/Cuadro'
 import { ElegirGanador, queToca } from '../components/ElegirGanador'
 import { Titulo } from '../components/Titulo'
 import { EnVivo } from '../components/EnVivo'
@@ -30,6 +30,7 @@ export default function GestionTorneo() {
           <Dirigir
             key={torneo.id}
             torneo={torneo}
+            recibido={recurso.recibido}
             recargar={recurso.recargar}
             alCambiar={recurso.poner}
           />
@@ -48,11 +49,12 @@ export default function GestionTorneo() {
 
 interface Props {
   torneo: Torneo
+  recibido: number | undefined
   recargar: () => void
   alCambiar: (torneo: Torneo) => void
 }
 
-function Dirigir({ torneo, recargar, alCambiar }: Props) {
+function Dirigir({ torneo, recibido, recargar, alCambiar }: Props) {
   const club = useClub()
   const avisar = useAvisar()
   const navegar = useNavigate()
@@ -66,7 +68,6 @@ function Dirigir({ torneo, recargar, alCambiar }: Props) {
   }>()
   const [finalizando, setFinalizando] = useState<Torneo>()
   const [error, setError] = useState<string>()
-  const [anuncio, setAnuncio] = useState('')
   // Una referencia, porque la segunda pulsación puede llegar antes de volver a pintar
   const enviando = useRef(false)
 
@@ -82,17 +83,15 @@ function Dirigir({ torneo, recargar, alCambiar }: Props) {
     enviando.current = true
     setError(undefined)
     try {
-      const nuevo = await api.post<Torneo>(`${ruta}/marcar`, {
-        ronda: combate.ronda,
-        posicion: combate.posicion,
-        ganador_id: robot.id,
-        version,
-        confirmado,
-      })
-      alCambiar(nuevo)
-      const gana = campeonDe(nuevo)?.nombre
-      // Solo para quien no ve la pantalla, donde ya está destacado
-      setAnuncio(gana && !campeon ? `¡${gana} gana el torneo!` : `Ganador: ${robot.nombre}`)
+      alCambiar(
+        await api.post<Torneo>(`${ruta}/marcar`, {
+          ronda: combate.ronda,
+          posicion: combate.posicion,
+          ganador_id: robot.id,
+          version,
+          confirmado,
+        }),
+      )
     } catch (fallo) {
       // Puede que se guardara y se perdiera la respuesta, o que lo cambiara otra persona
       setError(mensajeDe(fallo))
@@ -128,13 +127,10 @@ function Dirigir({ torneo, recargar, alCambiar }: Props) {
           Finalizar torneo
         </button>
       </section>
-      <p className="solo-lectores" role="status">
-        {anuncio}
-      </p>
       <section className="apartado">
         <h2>Corregir o adelantar un combate</h2>
-        <p className="tenue">Toca en el cuadro al robot que ganó.</p>
-        <Cuadro torneo={torneo} alElegir={elegir} />
+        <p className="tenue">Toca un combate y elige al robot que ganó.</p>
+        <ArbolEnVivo torneo={torneo} recibido={recibido} alElegir={elegir} />
       </section>
       {/* Fijo: se ve también al corregir abajo, y no mueve los botones */}
       <div className="fallo-fijo">

@@ -318,6 +318,7 @@ dialog form {
 /* ---------- Avisos ---------- */
 /* Todos por encima del menú */
 .resultado,
+.anuncio,
 .desfase,
 .fallo-fijo {
   position: fixed;
@@ -336,7 +337,11 @@ dialog form {
   z-index: 18;
 }
 
-:is(.resultado, .desfase, .fallo-fijo) > * {
+.anuncio {
+  z-index: 17;
+}
+
+:is(.resultado, .anuncio, .desfase, .fallo-fijo) > * {
   max-width: 100%;
   padding: 12px 20px;
   border-radius: 24px;
@@ -345,9 +350,21 @@ dialog form {
   overflow-wrap: anywhere;
 }
 
-.resultado > p {
+.resultado > p,
+.anuncio > div {
   background: var(--texto);
   color: var(--sobre-claro);
+}
+
+.anuncio > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.anuncio .boton {
+  margin: -4px -10px -4px 0;
+  pointer-events: auto;
 }
 
 /* Tarda un segundo en verse: al desbloquear el móvil, los datos nuevos llegan antes */

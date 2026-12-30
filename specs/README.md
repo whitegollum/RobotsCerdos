@@ -1,6 +1,6 @@
 # Especificaciones de Robots Cerdos Voladores
 
-> **Fecha:** 2026-12-30 · **Estado:** especificaciones aprobadas; planes de 000 a 004 y 006 aprobados; 000 a 004 construidas · **Reglas:** [CONSTITUTION.md](../CONSTITUTION.md)
+> **Fecha:** 2026-12-30 · **Estado:** especificaciones aprobadas; planes de 000 a 004, 006 y 007 aprobados; 000 a 004 y 006 construidas · **Reglas:** [CONSTITUTION.md](../CONSTITUTION.md)
 
 ## Qué se construye
 
@@ -15,12 +15,12 @@ La misma web de sorteos que hay hoy en `cerdosvoladores.pages.dev`, rehecha con 
 | 004 | [Web pública](004-web-publica/spec.md) · [plan](004-web-publica/plan.md) · [tareas](004-web-publica/tasks.md) | Ver el torneo en directo, robots e histórico | 003 |
 | 005 | [Migración](005-migracion/spec.md) | Traer los datos actuales y retirar lo anterior | 001 a 004 |
 | 006 | [Diseño como PiarApp](006-diseno/spec.md) · [plan](006-diseno/plan.md) · [tareas](006-diseno/tasks.md) · [mockup](006-diseno/mockup.html) | El mismo aspecto que PiarApp y un solo menú | 004 |
-| 007 | [Liga en árbol](007-liga-arbol/spec.md) | El cuadro como árbol, con explosión y bajada del ganador | 003, 006 |
+| 007 | [Liga en árbol](007-liga-arbol/spec.md) · [plan](007-liga-arbol/plan.md) · [tareas](007-liga-arbol/tasks.md) | El cuadro como árbol, con explosión y bajada del ganador | 003, 006 |
 
 ## Cómo seguimos
 
-1. Se construye [006](006-diseno/plan.md).
-2. Se planifica y construye [007](007-liga-arbol/spec.md), y después [005](005-migracion/spec.md) (D-15).
+1. Se despliega [007](007-liga-arbol/plan.md), ya construida.
+2. Se planifica y construye [005](005-migracion/spec.md) (D-15).
 
 Cada plan se escribe con lo aprendido en las anteriores (`SDD-2`).
 

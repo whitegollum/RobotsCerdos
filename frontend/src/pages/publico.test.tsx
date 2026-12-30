@@ -330,7 +330,9 @@ describe('liga (D-13, D-14)', () => {
     expect(screen.getByRole('heading', { name: 'Nochebuena' })).toBeTruthy()
     enDirecto = torneoDeCuatro('a medias')
     await sondeo()
-    expect(document.getElementById('combate-1-0')?.textContent).toBe('Ana GanadorBob Eliminado')
+    expect(
+      screen.getByRole('button', { name: 'Semifinales: Ana contra Bob, gana Ana' }),
+    ).toBeTruthy()
   })
 
   it('sin él, el del último finalizado', async () => {
@@ -399,7 +401,8 @@ describe('gestión con otra persona dirigiendo', () => {
   it('se ve lo que marca, y lo que se confirma es lo que se leyó', async () => {
     abrir('/gestion/torneo')
     await titulo('Nochebuena')
-    fireEvent.click(screen.getAllByRole('button', { name: /Bob/ })[0] as HTMLElement)
+    fireEvent.click(screen.getByRole('button', { name: /Ana contra Bob/ }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Bob/ }))
     const dialogo = screen.getByRole('dialog')
     enDirecto = { ...torneoDeCuatro('a medias'), version: 9 }
     await waitFor(
