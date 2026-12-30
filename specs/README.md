@@ -1,10 +1,10 @@
 # Especificaciones de Robots Cerdos Voladores
 
-> **Fecha:** 2026-12-30 · **Estado:** especificaciones aprobadas; planes de 000 a 004, 006 y 007 aprobados; 000 a 004, 006 y 007 construidas · **Reglas:** [CONSTITUTION.md](../CONSTITUTION.md)
+> **Fecha:** 2026-12-31 · **Estado:** especificaciones aprobadas; planes de 000 a 004, 006 y 007 aprobados; 000 a 004, 006 y 007 construidas; 005 descartada · **Reglas:** [CONSTITUTION.md](../CONSTITUTION.md)
 
 ## Qué se construye
 
-La misma web de sorteos que hay hoy en `cerdosvoladores.pages.dev`, rehecha con la arquitectura de PiarApp y **con una zona para cada club**: API propia, base de datos propia y entrada con la cuenta de PiarApp. Se despliega como tres contenedores en el mismo VPS que PiarApp: PostgreSQL, API y frontal. La web actual sigue en su repositorio (`Zeta3D/robots-cerdos-voladores`), con Supabase y Cloudflare Pages, hasta que 005 la retire.
+La misma web de sorteos que hay hoy en `cerdosvoladores.pages.dev`, rehecha con la arquitectura de PiarApp y **con una zona para cada club**: API propia, base de datos propia y entrada con la cuenta de PiarApp. Se despliega como tres contenedores en el mismo VPS que PiarApp: PostgreSQL, API y frontal. La web actual sigue en su repositorio (`Zeta3D/robots-cerdos-voladores`), con Supabase y Cloudflare Pages, y este proyecto no la toca (D-16).
 
 | N.º | Especificación | Qué resuelve | Depende de |
 |---|---|---|---|
@@ -13,19 +13,19 @@ La misma web de sorteos que hay hoy en `cerdosvoladores.pages.dev`, rehecha con 
 | 002 | [Robots](002-robots/spec.md) · [plan](002-robots/plan.md) · [tareas](002-robots/tasks.md) | Fichas reutilizables con foto | 001 |
 | 003 | [Torneos](003-torneos/spec.md) · [plan](003-torneos/plan.md) · [tareas](003-torneos/tasks.md) | Sortear, dirigir el cuadro, corregir, archivar | 002 |
 | 004 | [Web pública](004-web-publica/spec.md) · [plan](004-web-publica/plan.md) · [tareas](004-web-publica/tasks.md) | Ver el torneo en directo, robots e histórico | 003 |
-| 005 | [Migración](005-migracion/spec.md) | Traer los datos actuales y retirar lo anterior | 001 a 004 |
+| 005 | [Migración](005-migracion/spec.md) | **Descartada** (D-16). Traer los datos actuales y retirar lo anterior | 001 a 004 |
 | 006 | [Diseño como PiarApp](006-diseno/spec.md) · [plan](006-diseno/plan.md) · [tareas](006-diseno/tasks.md) · [mockup](006-diseno/mockup.html) | El mismo aspecto que PiarApp y un solo menú | 004 |
 | 007 | [Liga en árbol](007-liga-arbol/spec.md) · [plan](007-liga-arbol/plan.md) · [tareas](007-liga-arbol/tasks.md) | El cuadro como árbol, con explosión y bajada del ganador | 003, 006 |
 
 ## Cómo seguimos
 
-Solo queda [005](005-migracion/spec.md) (D-15): se planifica y se construye.
+No queda ninguna especificación por construir. Las copias diarias automáticas (`DAT-13`) siguen pendientes.
 
 Cada plan se escribe con lo aprendido en las anteriores (`SDD-2`).
 
 ## Decisiones tomadas
 
-D-1 a D-12, el 2026-12-29. D-13 a D-15, el 2026-12-30.
+D-1 a D-12, el 2026-12-29. D-13 a D-15, el 2026-12-30. D-16, el 2026-12-31.
 
 | N.º | Decisión | Afecta a |
 |---|---|---|
@@ -44,6 +44,7 @@ D-1 a D-12, el 2026-12-29. D-13 a D-15, el 2026-12-30.
 | D-13 | La liga es el torneo del club visto en árbol, sin jornadas ni puntos. Una liga con clasificación sería otra especificación | 007 |
 | D-14 | El cuadro solo está en Liga. «Torneo» responde a quién combate ahora, y Liga, a cómo va todo | 004, 006, 007 |
 | D-15 | El diseño y el árbol van antes que la migración: el público cambia de web una sola vez | 005, 006, 007 |
+| D-16 | No se hace la migración: ni se importan los datos de la web anterior, ni se redirigen sus direcciones, ni se retira desde este proyecto. Deja sin efecto lo que D-8, D-10 y D-15 dicen de ella | 004, 005 |
 
 ## De la web actual a esta
 

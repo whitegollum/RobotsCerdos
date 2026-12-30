@@ -1,6 +1,6 @@
 # 005 · Migración y retirada de la web anterior
 
-> **Estado:** aprobada · **Fecha:** 2026-12-29 · **Aprobada:** 2026-12-29 · **Depende de:** 001 a 004
+> **Estado:** descartada el 2026-12-31 (D-16), sin construir. Se conserva como referencia · **Fecha:** 2026-12-29 · **Aprobada:** 2026-12-29 · **Depende de:** 001 a 004
 
 ## Por qué
 

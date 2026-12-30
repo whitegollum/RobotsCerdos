@@ -84,7 +84,7 @@ Como administrador, quiero imprimir un cartel para el pabellón.
 - **RF-406.** En móvil, el cuadro DEBE leerse en vertical, sin desplazamiento horizontal, salvo en «De cerca» (`RF-702`).
 - **RF-407.** Si los datos no están al día, DEBE decirse, con la hora de los últimos.
 - **RF-408.** Las respuestas públicas NO DEBEN incluir datos de quien gestiona.
-- **RF-409.** Las direcciones de la web anterior DEBEN redirigir a su equivalente (ver [005](../005-migracion/spec.md)).
+- **RF-409.** Retirado: no hay redirecciones desde la web anterior (D-16).
 - **RF-410.** «Entrar» DEBE estar visible sin competir con el contenido.
 - **RF-411.** El QR del cartel DEBE generarse en la propia aplicación, sin servicios externos.
 - **RF-412.** Cada zona DEBE mostrar solo datos de su club.
