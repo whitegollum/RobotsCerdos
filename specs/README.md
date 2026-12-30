@@ -25,7 +25,7 @@ Cada plan se escribe con lo aprendido en las anteriores (`SDD-2`).
 
 ## Decisiones tomadas
 
-D-1 a D-12, el 2026-12-29. D-13 a D-15, el 2026-12-30. D-16, el 2026-12-31.
+D-1 a D-12, el 2026-12-29. D-13 a D-15, el 2026-12-30. D-16 y D-17, el 2026-12-31.
 
 | N.º | Decisión | Afecta a |
 |---|---|---|
@@ -45,6 +45,7 @@ D-1 a D-12, el 2026-12-29. D-13 a D-15, el 2026-12-30. D-16, el 2026-12-31.
 | D-14 | El cuadro solo está en Liga. «Torneo» responde a quién combate ahora, y Liga, a cómo va todo | 004, 006, 007 |
 | D-15 | El diseño y el árbol van antes que la migración: el público cambia de web una sola vez | 005, 006, 007 |
 | D-16 | No se hace la migración: ni se importan los datos de la web anterior, ni se redirigen sus direcciones, ni se retira desde este proyecto. Deja sin efecto lo que D-8, D-10 y D-15 dicen de ella | 004, 005 |
+| D-17 | El apartado «Liga» se llama «Combates» en el menú y en su título, porque no es una liga. La dirección sigue siendo `/liga`. Donde las especificaciones dicen «Liga», es este apartado | 004, 006, 007 |
 
 ## De la web actual a esta
 
