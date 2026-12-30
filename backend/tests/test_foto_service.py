@@ -7,6 +7,7 @@ from PIL import Image, ImageCms
 from app.config import settings
 from app.errores import NoEncontrado, ReglaIncumplida
 from app.services import foto_service
+from app.utils.fotos import mini as mini_de
 from tests.imagenes import abrir, bytes_de, cuadrantes, esquinas
 
 DERECHA = ["rojo", "verde", "azul", "blanco"]
@@ -154,7 +155,7 @@ def test_si_no_se_puede_guardar_no_queda_a_medias(fotos: Path, monkeypatch: pyte
 
     monkeypatch.setattr("app.services.foto_service.os.fsync", disco_lleno)
     with pytest.raises(OSError, match="espacio"):
-        foto_service.guardar(b"foto")
+        foto_service.guardar(BUENA)
     assert list(fotos.iterdir()) == []
 
 
@@ -175,6 +176,33 @@ def test_la_carpeta_se_crea_y_se_comprueba(fotos: Path, monkeypatch: pytest.Monk
     monkeypatch.setattr(settings, "carpeta_fotos", ocupada)
     with pytest.raises(OSError):
         foto_service.comprobar_carpeta()
+
+
+def test_la_version_pequena_es_la_misma_foto(fotos: Path) -> None:
+    nombre = foto_service.guardar(foto_service.preparar(bytes_de(cuadrantes(3000, 1500))))
+    mini = abrir((fotos / mini_de(nombre)).read_bytes())
+    assert (mini.size, mini.format, esquinas(mini)) == ((384, 192), "WEBP", DERECHA)
+    pequena = foto_service.guardar(foto_service.preparar(bytes_de(cuadrantes(80, 40))))
+    assert abrir((fotos / mini_de(pequena)).read_bytes()).size == (80, 40)
+
+
+def test_la_version_pequena_conserva_la_transparencia(fotos: Path) -> None:
+    foto = bytes_de(Image.new("RGBA", (600, 600), (0, 0, 0, 0)), "PNG")
+    nombre = foto_service.guardar(foto_service.preparar(foto))
+    assert abrir((fotos / mini_de(nombre)).read_bytes()).getchannel("A").getextrema() == (0, 0)
+
+
+def test_al_arrancar_se_crean_las_pequenas_que_falten(fotos: Path) -> None:
+    sin_mini, con_mini = (foto_service.guardar(foto_service.preparar(BUENA)) for _ in range(2))
+    (fotos / mini_de(sin_mini)).unlink()
+    (fotos / mini_de(con_mini)).write_bytes(b"no se toca")
+    # Ni una foto dañada ni un archivo ajeno lo impiden
+    (fotos / f"{'0' * 32}.webp").write_bytes(b"rota")
+    (fotos / "ajeno.webp").write_bytes(BUENA)
+    foto_service.completar_minis()
+    assert esquinas(abrir((fotos / mini_de(sin_mini)).read_bytes())) == DERECHA
+    assert (fotos / mini_de(con_mini)).read_bytes() == b"no se toca"
+    assert len(list(fotos.iterdir())) == 6
 
 
 def test_las_fotos_de_prueba_son_lo_que_dicen() -> None:

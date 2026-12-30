@@ -8,6 +8,15 @@ map $http_x_forwarded_proto $protocolo {
 limit_req_zone $binary_remote_addr zone=entrada:1m rate=30r/m;
 limit_req_zone $binary_remote_addr zone=subidas:1m rate=30r/m;
 
+# El torneo en directo se pide mucho: lo que contesta la API vale para todos durante un segundo
+proxy_cache_path /tmp/directo keys_zone=directo:1m max_size=10m inactive=10s use_temp_path=off;
+
+# Quien tiene sesión puede estar gestionando: ve siempre lo último
+map $http_cookie $con_sesion {
+    default          0;
+    ~__Host-sesion=  1;
+}
+
 # Sin parámetros: los de la vuelta llevan un código (CFG-6)
 log_format sin_parametros '$remote_addr - [$time_local] "$request_method $uri" $status $body_bytes_sent';
 
@@ -87,6 +96,20 @@ server {
     location @muchas_fotos {
         default_type application/json;
         return 429 '{"detail":"Demasiadas fotos seguidas. Espera un minuto."}';
+    }
+
+    location ~ ^/api/clubes/\d+/torneos/en-directo$ {
+        proxy_cache directo;
+        # Sin parámetros: añadir uno no sirve para saltársela
+        proxy_cache_key $uri;
+        proxy_cache_valid 200 1s;
+        # De muchas a la vez pasa una. Los errores no se guardan ni se tapan con datos viejos
+        proxy_cache_lock on;
+        proxy_cache_lock_timeout 2s;
+        proxy_cache_bypass $con_sesion;
+        proxy_no_cache $con_sesion;
+        proxy_pass http://$api;
+        include /etc/nginx/robots/proxy.conf;
     }
 
     location /api/ {

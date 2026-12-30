@@ -3,6 +3,7 @@ import type { SyntheticEvent } from 'react'
 import { ElegirFoto } from '../components/ElegirFoto'
 import { FichaRobot } from '../components/FichaRobot'
 import { FotoRobot } from '../components/FotoRobot'
+import { Titulo } from '../components/Titulo'
 import { Carga } from '../components/ui'
 import { api, esPasajero, mensajeDe } from '../lib/api'
 import { useAvisar } from '../lib/avisos'
@@ -38,9 +39,7 @@ export default function GestionRobots() {
 
   return (
     <section className="apartado">
-      <h1 ref={titulo} tabIndex={-1}>
-        Robots
-      </h1>
+      <Titulo ref={titulo} texto="Robots" />
       <Anadir
         ruta={ruta}
         alAnadir={(robot, sinSubir) => {
@@ -54,7 +53,7 @@ export default function GestionRobots() {
           <ul className="lista">
             {enOrden(lista).map((robot) => (
               <li key={robot.id} className="fila">
-                <FotoRobot url={robot.foto_url} />
+                <FotoRobot url={robot.foto_mini_url} />
                 <span className="nombre">{robot.nombre}</span>
                 <button
                   type="button"

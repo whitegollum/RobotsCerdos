@@ -2,6 +2,7 @@ import { Link, Navigate, Outlet, useLocation } from 'react-router'
 import { useClub } from '../lib/club'
 import { rolEnClub } from '../lib/permisos'
 import { useSesion } from '../lib/sesion'
+import { Titulo } from './Titulo'
 import { Cargando, Fallo } from './ui'
 
 /** Ruta padre de toda la gestión de un club. La API vuelve a comprobar cada operación. */
@@ -24,7 +25,7 @@ export function SoloAdmin() {
   if (rolEnClub(usuario, club.id) !== 'administrador') {
     return (
       <section className="tarjeta">
-        <h1>No puedes gestionar este club</h1>
+        <Titulo texto="No puedes gestionar este club" />
         <p className="tenue">
           Hace falta ser administrador de {club.nombre}. Pídeselo a quien lo administra, desde
           PiarApp.

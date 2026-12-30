@@ -14,7 +14,12 @@ let respuestas: Record<string, (cuerpo: unknown) => [number, unknown]>
 let enviado: { operacion: string; cuerpo: unknown }[]
 let leidas: string[]
 
-const robots = ['Ana', 'Bob', 'Cid'].map((nombre, i) => ({ id: i + 11, nombre, foto_url: null }))
+const robots = ['Ana', 'Bob', 'Cid'].map((nombre, i) => ({
+  id: i + 11,
+  nombre,
+  foto_url: null,
+  foto_mini_url: null,
+}))
 
 beforeEach(() => {
   enDirecto = torneoDeCuatro()
@@ -319,6 +324,7 @@ describe('nuevo torneo (HU-3.1)', () => {
       id: i + 1,
       nombre: `Robot ${i + 1}`,
       foto_url: null,
+      foto_mini_url: null,
     }))
     respuestas['GET /api/clubes/1/robots'] = () => [200, muchos]
     abrir('/torneo/nuevo')

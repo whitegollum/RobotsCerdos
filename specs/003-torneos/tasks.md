@@ -47,8 +47,8 @@
 
 ## F. En producción
 
-- [ ] **T319** **Tú:** integrar en `main` y ejecutar `./deploy.sh`
-- [ ] **T320** **Tú:** desde tu móvil, crear un torneo de 16 robots de la lista y medir el tiempo (CE-301), y jugarlo entero (CE-302)
-- [ ] **T321** Marcar 003 como construida
+- [x] **T319** **Tú:** integrar en `main` y ejecutar `./deploy.sh`
+- [ ] **T320** **Tú:** desde tu móvil, crear un torneo de 16 robots de la lista y medir el tiempo (CE-301), y jugarlo entero (CE-302). *En producción se ha jugado entero uno de 14 robots y se ha finalizado con su campeón; falta el tiempo que se tarda en crear uno de 16 desde el móvil*
+- [x] **T321** Marcar 003 como construida
 
 **Control final:** un torneo jugado desde el móvil hasta el campeón, finalizado y borrado.

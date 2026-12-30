@@ -1,6 +1,6 @@
 # 003 · Torneos
 
-> **Estado:** aprobada · **Fecha:** 2026-12-29 · **Aprobada:** 2026-12-29 · **Depende de:** 001, 002 · [plan](plan.md) · [tareas](tasks.md) · **Cambio aprobado el 2026-12-29:** RF-311 (D-12)
+> **Estado:** construida · **Fecha:** 2026-12-29 · **Aprobada:** 2026-12-29 · **Depende de:** 001, 002 · [plan](plan.md) · [tareas](tasks.md) · **Cambio aprobado el 2026-12-29:** RF-311 (D-12)
 
 ## Por qué
 

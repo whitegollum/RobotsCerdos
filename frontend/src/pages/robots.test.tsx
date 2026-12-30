@@ -17,8 +17,13 @@ const RARO = `D'Artagnan <b>&amp;</b> "ñ" 🤖`
 beforeEach(() => {
   quien = ana
   robots = [
-    { id: 1, nombre: 'Scorpig', foto_url: '/uploads/robots/s.webp' },
-    { id: 2, nombre: RARO, foto_url: null },
+    {
+      id: 1,
+      nombre: 'Scorpig',
+      foto_url: '/uploads/robots/s.webp',
+      foto_mini_url: '/uploads/robots/s-mini.webp',
+    },
+    { id: 2, nombre: RARO, foto_url: null, foto_mini_url: null },
   ]
   fallos = {}
   llamadas = []
@@ -39,7 +44,7 @@ function responder(operacion: string, cuerpo: unknown): [number, unknown] {
   if (operacion === 'GET /api/clubes/1/robots') return [200, robots]
   const nombre = () => (JSON.parse(cuerpo as string) as { nombre: string }).nombre
   if (operacion === 'POST /api/clubes/1/robots') {
-    const robot = { id: 9, nombre: nombre(), foto_url: null }
+    const robot = { id: 9, nombre: nombre(), foto_url: null, foto_mini_url: null }
     robots = [...robots, robot]
     return [201, robot]
   }
@@ -51,7 +56,11 @@ function responder(operacion: string, cuerpo: unknown): [number, unknown] {
     return [204, null]
   }
   const cambiado = partes[3]
-    ? { ...robot, foto_url: `/uploads/robots/nueva-${robot.id}.webp` }
+    ? {
+        ...robot,
+        foto_url: `/uploads/robots/nueva-${robot.id}.webp`,
+        foto_mini_url: `/uploads/robots/nueva-${robot.id}-mini.webp`,
+      }
     : { ...robot, nombre: nombre() }
   robots = robots.map((r) => (r === robot ? cambiado : r))
   return [200, cambiado]
@@ -97,7 +106,7 @@ describe('lista pública', () => {
     expect(filas.map((f) => f.textContent)).toEqual([RARO, 'Scorpig'])
     expect(filas.map((f) => f.querySelector('img')?.getAttribute('src'))).toEqual([
       undefined,
-      '/uploads/robots/s.webp',
+      '/uploads/robots/s-mini.webp',
     ])
   })
 

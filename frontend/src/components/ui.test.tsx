@@ -6,7 +6,13 @@ import { Carga } from './ui'
 
 const pintar = (parte: Partial<Recurso<string[]>>) => {
   const recargar = vi.fn()
-  const nada = { datos: undefined, error: undefined, cargando: false, poner: vi.fn() }
+  const nada = {
+    datos: undefined,
+    error: undefined,
+    cargando: false,
+    recibido: undefined,
+    poner: vi.fn(),
+  }
   const recurso = { ...nada, recargar, ...parte }
   render(
     <Carga recurso={recurso} vacio="Aún no hay robots">

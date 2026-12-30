@@ -1,6 +1,6 @@
 # Especificaciones de Robots Cerdos Voladores
 
-> **Fecha:** 2026-12-29 · **Estado:** especificaciones aprobadas; planes de 000 a 003 aprobados; 000, 001 y 002 construidas, 003 en construcción · **Reglas:** [CONSTITUTION.md](../CONSTITUTION.md)
+> **Fecha:** 2026-12-29 · **Estado:** especificaciones aprobadas; planes de 000 a 004 aprobados; 000 a 003 construidas, 004 en construcción · **Reglas:** [CONSTITUTION.md](../CONSTITUTION.md)
 
 ## Qué se construye
 
@@ -12,13 +12,13 @@ La misma web de sorteos que hay hoy en `cerdosvoladores.pages.dev`, rehecha con 
 | 001 | [Acceso con PiarApp](001-acceso-piarapp/spec.md) · [petición a PiarApp](001-acceso-piarapp/contracts/peticion-piarapp.md) · [lado de Robots](001-acceso-piarapp/contracts/robots-auth.md) · [plan](001-acceso-piarapp/plan.md) · [tareas](001-acceso-piarapp/tasks.md) | Entrar con la cuenta de PiarApp y usar sus perfiles | 000 y un cambio en PiarApp |
 | 002 | [Robots](002-robots/spec.md) · [plan](002-robots/plan.md) · [tareas](002-robots/tasks.md) | Fichas reutilizables con foto | 001 |
 | 003 | [Torneos](003-torneos/spec.md) · [plan](003-torneos/plan.md) · [tareas](003-torneos/tasks.md) | Sortear, dirigir el cuadro, corregir, archivar | 002 |
-| 004 | [Web pública](004-web-publica/spec.md) | Ver el torneo en directo, robots e histórico | 003 |
+| 004 | [Web pública](004-web-publica/spec.md) · [plan](004-web-publica/plan.md) · [tareas](004-web-publica/tasks.md) | Ver el torneo en directo, robots e histórico | 003 |
 | 005 | [Migración](005-migracion/spec.md) | Traer los datos actuales y retirar lo anterior | 001 a 004 |
 
 ## Cómo seguimos
 
-1. Se construye [003](003-torneos/tasks.md). Incluye lo pendiente de 002: qué pasa con un robot que compite o ha competido.
-2. Los planes de 004 y 005 se escriben al llegar a cada una, con lo aprendido en las anteriores (`SDD-2`).
+1. Se construye [004](004-web-publica/tasks.md).
+2. El de 005 se escribe al llegar a ella, con lo aprendido en las anteriores (`SDD-2`).
 
 ## Decisiones tomadas (2026-12-29)
 

@@ -37,8 +37,10 @@ const nombre = (torneo: Torneo, id: number | null) =>
 export const enfrentamiento = (torneo: Torneo, combate: Combate): string =>
   `${nombre(torneo, combate.rival_1_id)} contra ${nombre(torneo, combate.rival_2_id)}`
 
-export const campeonDe = (torneo: Torneo): string | undefined =>
-  participante(torneo, torneo.campeon_id)?.nombre
+export const campeonDe = (torneo: Torneo): Participante | undefined =>
+  participante(torneo, torneo.campeon_id)
+
+export const enCurso = (torneo: Torneo): boolean => torneo.estado === 'en_directo'
 
 /** Lo que se pierde al corregir un combate, para confirmarlo (RF-312). */
 export const resultadosPerdidos = (torneo: Torneo, combate: Combate): string[] =>

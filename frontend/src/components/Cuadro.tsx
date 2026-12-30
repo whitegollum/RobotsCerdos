@@ -20,10 +20,10 @@ interface Props {
 export const idDeCombate = ({ ronda, posicion }: Pick<Combate, 'ronda' | 'posicion'>) =>
   `combate-${ronda}-${posicion}`
 
-/** Las rondas, una debajo de otra. Las columnas para pantalla grande son de 004. */
+/** Las rondas, una debajo de otra o, en pantalla grande, en columnas. */
 export function Cuadro({ torneo, alElegir }: Props) {
   return (
-    <>
+    <div className="cuadro">
       {rondasDe(torneo).map(({ nombre, combates }) => (
         <section key={nombre} className="ronda">
           <h2>{nombre}</h2>
@@ -41,7 +41,7 @@ export function Cuadro({ torneo, alElegir }: Props) {
           </ul>
         </section>
       ))}
-    </>
+    </div>
   )
 }
 
@@ -88,11 +88,13 @@ function Rival({ robot, gana = false, alElegir }: PropsRival) {
   if (!robot) return <div className="rival tenue">Por decidir</div>
   const contenido = (
     <>
-      <FotoRobot url={robot.foto_url} />
-      <span className="nombre">{robot.nombre}</span>
+      <FotoRobot url={robot.foto_mini_url} />
+      <span className="nombre" title={robot.nombre}>
+        {robot.nombre}
+      </span>
       {gana && (
         <span className="ganador">
-          <Trophy aria-hidden="true" /> Ganador
+          <Trophy aria-hidden="true" /> <span className="solo-lectores">Ganador</span>
         </span>
       )}
     </>

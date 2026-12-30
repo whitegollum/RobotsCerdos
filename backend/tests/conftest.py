@@ -107,11 +107,13 @@ def base_migrada() -> Iterator[None]:
 
 
 @pytest.fixture
-def db(base_migrada: None) -> Iterator[Session]:
+def db(base_migrada: None, monkeypatch: pytest.MonkeyPatch) -> Iterator[Session]:
     """Sesión cuyos cambios se deshacen al terminar, aunque el código haga commit."""
     with engine.connect() as conexion:
         transaccion = conexion.begin()
         with Session(conexion, join_transaction_mode="create_savepoint") as sesion:
+            # En otro hilo no se vería lo que hay en esta transacción
+            monkeypatch.setattr(club_service, "_en_segundo_plano", lambda: club_service._renovar(sesion))
             yield sesion
         transaccion.rollback()
 

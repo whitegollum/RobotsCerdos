@@ -4,7 +4,7 @@ from typing import Annotated
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from app.models import EstadoTorneo
-from app.schemas.robot import FotoUrl, NombreRobot
+from app.schemas.robot import FotoMiniUrl, FotoUrl, NombreRobot
 from app.utils import nombres
 
 LARGO_MAXIMO = 80
@@ -63,6 +63,7 @@ class ParticipanteResponse(BaseModel):
     id: int
     nombre: str
     foto_url: FotoUrl
+    foto_mini_url: FotoMiniUrl
 
 
 class TorneoResponse(BaseModel):

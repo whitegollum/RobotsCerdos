@@ -19,7 +19,7 @@ from app.models import Robot
 from app.schemas.robot import RobotCreate
 from app.services import foto_service, robot_service
 from tests.conftest import EntrarComo, Reloj
-from tests.imagenes import abrir, bytes_de, cuadrantes, esquinas
+from tests.imagenes import abrir, bytes_de, cuadrantes, esquinas, guardadas
 from tests.piarapp_simulado import PiarAppSimulado
 
 ROBOTS = "/api/clubes/1/robots"
@@ -61,7 +61,7 @@ async def test_se_crea_y_lo_ve_cualquiera(cliente: AsyncClient, entrar_como: Ent
     r = await cliente.post(ROBOTS, json={"nombre": "  Babe01 "})
     assert r.status_code == 201
     robot = r.json()
-    assert robot == {"id": robot["id"], "nombre": "Babe01", "foto_url": None}
+    assert robot == {"id": robot["id"], "nombre": "Babe01", "foto_url": None, "foto_mini_url": None}
     await crear(cliente, "Álvaro")
     entrar_como(VISITANTE)
     assert [x["nombre"] for x in await lista(cliente)] == ["Babe01", "Álvaro"]
@@ -195,7 +195,11 @@ async def test_la_foto_se_ve_sin_entrar(cliente: AsyncClient, entrar_como: Entra
     robot_id = await crear(cliente)
     direccion = await poner_foto(cliente, robot_id)
     entrar_como(VISITANTE)
-    assert (await lista(cliente))[0]["foto_url"] == direccion
+    robot = (await lista(cliente))[0]
+    assert robot["foto_url"] == direccion
+    mini = direccion.replace(".webp", "-mini.webp")
+    assert robot["foto_mini_url"] == mini
+    assert (await cliente.get(mini)).status_code == 200
     r = await cliente.get(direccion)
     assert (r.status_code, r.headers["content-type"]) == (200, "image/webp")
     assert r.headers["cache-control"] == "public, max-age=31536000, immutable"
@@ -218,10 +222,10 @@ async def test_solo_quedan_los_archivos_en_uso(
     de_dos = await poner_foto(cliente, dos)
     segunda = await poner_foto(cliente, uno, OTRA_FOTO)
     assert primera != segunda
-    assert {f"/uploads/robots/{f.name}" for f in fotos.iterdir()} == {segunda, de_dos}
+    assert {f"/uploads/robots/{f}" for f in guardadas(fotos)} == {segunda, de_dos}
     assert (await cliente.get(primera)).status_code == 404
     await cliente.delete(f"{ROBOTS}/{uno}")
-    assert [f"/uploads/robots/{f.name}" for f in fotos.iterdir()] == [de_dos]
+    assert [f"/uploads/robots/{f}" for f in guardadas(fotos)] == [de_dos]
 
 
 @pytest.mark.parametrize(
@@ -246,7 +250,7 @@ async def test_si_se_rechaza_sigue_la_anterior(
     assert (r.status_code, r.json()["detail"]) == (400, motivo)
     assert (await lista(cliente))[0]["foto_url"] == anterior
     assert (await cliente.get(anterior)).status_code == 200
-    assert len(list(fotos.iterdir())) == 1
+    assert len(guardadas(fotos)) == 1
 
 
 async def test_justo_10_mb_se_admite(cliente: AsyncClient, entrar_como: EntrarComo) -> None:
@@ -289,7 +293,7 @@ async def test_si_falla_la_base_no_queda_el_archivo_nuevo(
         with pytest.raises(ConnectionError):
             robot_service.cambiar_foto(db, 1, robot_id, OTRA_FOTO)
     db.rollback()
-    assert [f"/uploads/robots/{f.name}" for f in fotos.iterdir()] == [anterior]
+    assert [f"/uploads/robots/{f}" for f in guardadas(fotos)] == [anterior]
     assert (await lista(cliente))[0]["foto_url"] == anterior
 
 
@@ -304,6 +308,18 @@ def test_no_arranca_si_no_puede_guardar_fotos(fotos: Path, monkeypatch: pytest.M
 
     with pytest.raises(OSError):
         asyncio.run(arrancar())
+
+
+def test_al_arrancar_se_completan_las_fotos(fotos: Path) -> None:
+    nombre = foto_service.guardar(foto_service.preparar(FOTO))
+    pequena = nombre.replace(".webp", "-mini.webp")
+    (fotos / pequena).unlink()
+
+    async def arrancar() -> None:
+        async with arranque(app):
+            assert guardadas(fotos) == {nombre}
+
+    asyncio.run(arrancar())
 
 
 # ---------- A la vez, con conexiones reales ----------
@@ -342,4 +358,4 @@ def test_dos_fotos_a_la_vez_dejan_solo_una(club_real: int, fotos: Path) -> None:
         with ThreadPoolExecutor(2) as hilos:
             list(hilos.map(cambiar, (FOTO, OTRA_FOTO)))
         with SessionLocal() as db:
-            assert [f.name for f in fotos.iterdir()] == [db.get_one(Robot, robot_id).foto]
+            assert list(guardadas(fotos)) == [db.get_one(Robot, robot_id).foto]

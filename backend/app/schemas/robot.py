@@ -2,7 +2,7 @@ from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
-from app.utils import nombres
+from app.utils import fotos, nombres
 
 LARGO_MAXIMO = 60
 
@@ -26,8 +26,13 @@ def _direccion(foto: str | None) -> str | None:
     return f"/uploads/robots/{foto}" if foto else None
 
 
-# Se rellena con el nombre del archivo
+def _direccion_mini(foto: str | None) -> str | None:
+    return _direccion(fotos.mini(foto)) if foto else None
+
+
+# Se rellenan con el nombre del archivo
 FotoUrl = Annotated[str | None, AfterValidator(_direccion)]
+FotoMiniUrl = Annotated[str | None, AfterValidator(_direccion_mini)]
 
 
 class RobotResponse(BaseModel):
@@ -36,3 +41,5 @@ class RobotResponse(BaseModel):
     id: int
     nombre: str
     foto_url: Annotated[FotoUrl, Field(validation_alias="foto")]
+    # Para listas y cuadros
+    foto_mini_url: Annotated[FotoMiniUrl, Field(validation_alias="foto")]

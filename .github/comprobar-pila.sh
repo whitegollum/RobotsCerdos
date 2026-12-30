@@ -104,14 +104,16 @@ Image.effect_noise((3000, 2000), 80).convert('RGB').save(sys.stdout.buffer, 'JPE
 [ "$(stat -c %s "$fotos/buena.jpg")" -gt 1500000 ] || fallo "La foto de prueba es tan pequeña que no comprueba nada"
 id=$(gestionar -H 'Content-Type: application/json' -d '{"nombre":"Babe01"}' "$robots" | grep -oE '"id":[0-9]+' | cut -d: -f2)
 [ -n "$id" ] || fallo "No se puede añadir un robot"
-foto=$(gestionar -T "$fotos/buena.jpg" "$robots/$id/foto" | grep -oE '/uploads/robots/[0-9a-f]{32}\.webp') || fallo "No se puede subir una foto"
+foto=$(gestionar -T "$fotos/buena.jpg" "$robots/$id/foto" | grep -oE '/uploads/robots/[0-9a-f]{32}\.webp' | head -1) || fallo "No se puede subir una foto"
 curl -fsS -D "$fotos/cabeceras" -o "$fotos/recibida" "$web$foto" || fallo "La foto no se ve"
 tr -d '\r' <"$fotos/cabeceras" >"$fotos/limpias"
 for c in 'content-type: image/webp' 'content-security-policy: sandbox' 'x-content-type-options: nosniff' \
   'x-frame-options: DENY' 'cache-control: public, max-age=31536000, immutable'; do
   [ "$(grep -ic "^${c%%:*}:" "$fotos/limpias")" = 1 ] && grep -qi "^$c$" "$fotos/limpias" || fallo "La foto no lleva «$c» una vez"
 done
-bien "una foto se sube y se ve, con sus cabeceras"
+curl -fsS -o "$fotos/pequena" "$web${foto%.webp}-mini.webp" || fallo "La foto pequeña no se ve"
+[ "$(stat -c %s "$fotos/pequena")" -lt "$(stat -c %s "$fotos/recibida")" ] || fallo "La foto pequeña no es más pequeña"
+bien "una foto se sube y se ve en sus dos tamaños, con sus cabeceras"
 
 subir() { gestionar -w ' %{http_code}' -T "$1" "$robots/$id/foto"; }
 truncate -s 10600000 "$fotos/algo-grande"
@@ -136,18 +138,39 @@ s = t["siguiente"]
 c = next(c for c in t["combates"] if (c["ronda"], c["posicion"]) == (s["ronda"], s["posicion"]))
 print(t["id"], json.dumps({**s, "ganador_id": c["rival_1_id"], "version": t["version"]}))'
 gestionar -H 'Content-Type: application/json' -d "{\"nombre\":\"Copa\",\"robot_ids\":[$id],\"nuevos\":[\"Uno\",\"Dos\"]}" "$torneos" >/dev/null
+curl -fsS $web/api/clubes | grep -q '"nombre":"De prueba".*"en_directo":true' || fallo "La portada no señala el torneo en directo"
+
+# La API anota cada petición que le llega: así se ve cuántas pasan de nginx
+lecturas() { leer_registro robots-api; grep -c 'torneos/en-directo' "$registro" || true; }
+export torneos
+antes=$(lecturas)
+seq 200 | xargs -P 50 -I{} curl -fsS -o /dev/null "$torneos/en-directo?n={}" || fallo "Fallan las lecturas del directo"
+publicas=$(($(lecturas) - antes))
+[ "$publicas" -ge 1 ] && [ "$publicas" -le 20 ] || fallo "De 200 lecturas a la vez llegan $publicas a la API"
+antes=$(lecturas)
+for _ in $(seq 10); do gestionar -f -o /dev/null "$torneos/en-directo"; done
+propias=$(($(lecturas) - antes))
+[ "$propias" = 10 ] || fallo "Con sesión llegan $propias de 10 lecturas a la API"
+bien "de 200 lecturas del directo llegan $publicas a la API; con sesión, todas"
+
+# Con sesión, que se salta la caché: siempre el cuadro de después de marcar
 for _ in 1 2; do
-  read -r torneo marca < <(curl -fsS "$torneos/en-directo" | python3 -c "$marcar_siguiente") || fallo "No se puede crear o seguir un torneo"
+  read -r torneo marca < <(gestionar -f "$torneos/en-directo" | python3 -c "$marcar_siguiente") || fallo "No se puede crear o seguir un torneo"
   gestionar -f -o /dev/null -H 'Content-Type: application/json' -d "$marca" "$torneos/$torneo/marcar" || fallo "No se puede marcar un ganador"
 done
 gestionar -f -o /dev/null -H 'Content-Type: application/json' -d '{"version":3}' "$torneos/$torneo/finalizar" || fallo "No se puede finalizar un torneo"
+sleep 3
 [ "$(curl -fsS "$torneos/en-directo")" = null ] || fallo "El torneo finalizado sigue en directo"
 curl -fsS "$torneos" | grep -qE '"nombre":"Copa".*"campeon":"(Babe01|Uno|Dos)"' || fallo "El torneo finalizado no aparece con su campeón"
 bien "un torneo se crea, se juega y se finaliza"
 
 "${local_[@]}" stop robots-db >/dev/null
 [ "$(curl -s -o /dev/null -w '%{http_code}' $web/api/health)" = 503 ] || fallo "Sin base de datos no da 503"
-bien "sin base de datos, 503"
+# Lo guardado hace un momento aún vale: se espera a que caduque
+sleep 3
+codigo=$(curl -s -o /dev/null -w '%{http_code}' "$torneos/en-directo")
+[ "$codigo" -ge 500 ] || fallo "Sin base de datos, el directo responde $codigo"
+bien "sin base de datos, 503, también en el directo"
 "${local_[@]}" down -v
 
 echo "--- Producción"
