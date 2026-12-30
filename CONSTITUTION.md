@@ -1,6 +1,6 @@
 # Constitución de Robots Cerdos Voladores
 
-> **Versión:** 2.0.0 · **Aprobada:** 2026-12-30 (la 1.0.0, el 2026-12-29) · **Origen:** constitución de PiarApp 1.1.1 (commit `699b47a`)
+> **Versión:** 3.0.0 · **Aprobada:** 2026-12-31 (la 1.0.0, el 2026-12-29; la 2.0.0, el 2026-12-30) · **Origen:** constitución de PiarApp 1.1.1 (commit `699b47a`)
 
 Este documento fija las reglas del proyecto y manda sobre cualquier otra guía, plan o costumbre. Está escrito para personas y para agentes de código.
 
@@ -191,7 +191,7 @@ El club es la unidad que aísla los datos. Cada club de PiarApp tiene su zona, c
 - **DAT-9.** Los instantes se guardan en UTC con zona. `utcnow()` y `now()` sin zona están prohibidos.
 - **DAT-10.** Las tablas de robots y torneos llevan `fecha_creacion` y `fecha_actualizacion`.
 - **DAT-12.** Conexión con `pool_pre_ping` y `pool_recycle`.
-- **DAT-13.** Hay copia diaria de la base de datos y de las fotos, y la restauración se ensaya antes de retirar el sistema anterior.
+- **DAT-13.** Hay copia diaria de la base de datos y de las fotos, y la restauración se ensaya.
 - **DAT-14.** El histórico no cambia solo: un torneo finalizado conserva los nombres y las fotos que tenía al cerrarse.
 - **DAT-15.** Todo cambio en el cuadro bloquea el torneo mientras se aplica, y rechaza con 409 lo que llega de una pantalla desactualizada.
 
@@ -233,7 +233,7 @@ El club es la unidad que aísla los datos. Cada club de PiarApp tiene su zona, c
 - **WEB-7.** Toda acción bloquea su botón mientras se ejecuta y avisa del resultado. Lo irreversible pide confirmación diciendo qué se pierde.
 - **WEB-9.** El estado compartido va en contextos pequeños: sesión, avisos y club actual. Lo demás es local.
 - **WEB-10.** Las rutas se declaran en `App.tsx`; las de gestión cuelgan de una ruta padre `SoloAdmin` y se cargan con `lazy`.
-- **WEB-11.** Las URL que salen en QR son un contrato: no cambian sin redirección. Incluye las de la web anterior.
+- **WEB-11.** Las URL que salen en QR son un contrato: no cambian sin redirección.
 - **WEB-12.** Los datos en vivo se consultan por sondeo, solo con la pestaña visible y también al volver a ella. Si se pierde la conexión, se indica. WebSocket solo si el sondeo no basta.
 - **WEB-14.** TypeScript en modo `strict`. Los tipos de la API DEBERÍAN generarse desde OpenAPI.
 - **WEB-15.** Las reglas y las fechas se extraen a funciones puras en `lib/`, y ahí se prueban.
@@ -325,4 +325,3 @@ No se pasa a un punto sin que el anterior funcione y tenga pruebas.
 5. `004` Web pública y directo.
 6. `006` Diseño como PiarApp.
 7. `007` Liga en árbol.
-8. `005` Migración, ensayo de restauración, cambio de dominio y retirada de lo anterior.
