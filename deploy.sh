@@ -7,7 +7,6 @@ set -euo pipefail
 # La carpeta del propio script: así nunca despliega otro proyecto
 PROYECTO="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 COPIAS="${ROBOTS_COPIAS:-$(dirname "$PROYECTO")/robots-copias}"
-COPIAS_A_CONSERVAR=10
 
 error() { echo "ERROR: $1" >&2; exit 1; }
 
@@ -55,6 +54,7 @@ desplegar() {
     echo "AVISO: los contenedores funcionan, pero $direccion no responde." >&2
     echo "La primera vez, el certificado puede tardar un minuto. Si sigue igual, revisa el DNS y Traefik." >&2
   fi
+  avisar_si_faltan_copias
 }
 
 copiar_datos() {
@@ -63,23 +63,14 @@ copiar_datos() {
     return
   fi
   docker compose up -d --wait robots-db
-  mkdir -p "$COPIAS"
-  chmod 700 "$COPIAS"
-  local copia
-  copia="$COPIAS/robots-$(date +%Y%m%d-%H%M%S)"
-  # Se escribe con otro nombre para que una copia a medias no parezca buena
-  (umask 077 && docker compose exec -T robots-db \
-    sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' >"$copia.dump.parcial" \
-    && docker compose run --rm --no-deps -T robots-api tar -C /datos/fotos -cf - . >"$copia-fotos.tar.parcial") \
-    || error "no se ha podido hacer la copia. No se ha cambiado la versión en marcha"
-  mv "$copia.dump.parcial" "$copia.dump"
-  mv "$copia-fotos.tar.parcial" "$copia-fotos.tar"
-  echo "Guardada en $copia.dump y $copia-fotos.tar"
-  # El nombre lleva la fecha: orden alfabético inverso es de más nueva a más antigua
-  local tipo
-  for tipo in 'robots-*.dump' 'robots-*-fotos.tar'; do
-    find "$COPIAS" -maxdepth 1 -name "$tipo" | sort -r | tail -n "+$((COPIAS_A_CONSERVAR + 1))" | xargs -r rm --
-  done
+  "$PROYECTO/copiar.sh" despliegue || error "sin copia no se despliega. No se ha cambiado la versión en marcha"
+}
+
+# Si cron deja de hacerlas, nadie se entera: se mira en cada despliegue
+avisar_si_faltan_copias() {
+  if [ -z "$(find "$COPIAS/diarias" -name 'robots-*.dump' -mtime -2 2>/dev/null)" ]; then
+    echo "AVISO: no hay ninguna copia diaria de los dos últimos días. Mira «Copias de seguridad» en docs/despliegue.md" >&2
+  fi
 }
 
 desplegar

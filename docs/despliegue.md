@@ -61,7 +61,7 @@ La contraseña de la base de datos se fija la primera vez. Cambiarla después en
 ./deploy.sh
 ```
 
-Trae `main`, construye las imágenes, guarda en `../robots-copias` una copia de la base de datos y otra de las fotos, y arranca. Conserva las 10 últimas copias. Descarta los cambios hechos a mano en los archivos del repositorio, pero no toca `.env`.
+Trae `main`, construye las imágenes, guarda en `../robots-copias` una copia de la base de datos y otra de las fotos, y arranca. Conserva las 10 últimas copias de despliegue. Descarta los cambios hechos a mano en los archivos del repositorio, pero no toca `.env`.
 
 Si las imágenes no se construyen o la copia falla, sigue en marcha la versión anterior.
 
@@ -85,14 +85,49 @@ Solo se pierde la columna `dibujo`; robots, torneos y resultados quedan igual. `
 
 ## Copias de seguridad
 
-`deploy.sh` hace una en cada despliegue. Para guardar otra, fuera de la carpeta del proyecto:
+| Cuándo | Dónde | Cuántas se conservan |
+|---|---|---|
+| En cada despliegue | `../robots-copias` | 10 |
+| Cada noche, a las 4:17 | `../robots-copias/diarias` | 14 |
+
+Cada copia son dos archivos con la misma fecha: la base de datos (`.dump`) y las fotos (`-fotos.tar`). Se comprueba que se pueden leer antes de darlas por buenas, y las antiguas solo se borran después.
+
+### Programar la copia diaria
+
+Una sola vez, en la carpeta del proyecto y con el usuario que despliega. Primero, comprueba que funciona:
 
 ```bash
-docker compose exec -T robots-db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > ../robots-$(date +%F).dump
-docker compose exec -T robots-api tar -C /datos/fotos -cf - . > ../robots-$(date +%F)-fotos.tar
+./copiar.sh diaria
 ```
 
-Recuperar la base de datos y las fotos, siempre las dos de la misma fecha. **Sustituye los datos actuales:**
+Después, prográmala. Repetirlo no la duplica:
+
+```bash
+echo "17 4 * * * $(id -un) $PWD/copiar.sh diaria >> $(dirname "$PWD")/robots-copias/diarias.log 2>&1" | sudo tee /etc/cron.d/robots-copias
+systemctl is-active cron
+```
+
+El segundo comando debe responder `active`. Al día siguiente, mira que hay una copia nueva:
+
+```bash
+tail ../robots-copias/diarias.log
+```
+
+Si las copias dejan de hacerse, `deploy.sh` lo avisa al terminar. Entre despliegues, solo se ve en ese registro. Para dejar de hacerlas: `sudo rm /etc/cron.d/robots-copias`.
+
+### Guardarlas fuera del servidor
+
+Las copias están en el mismo servidor que los datos: si se pierde, se pierden las dos. De vez en cuando, descárgalas a tu equipo, con el mismo usuario que las hace:
+
+```bash
+scp -r USUARIO@SERVIDOR:/RUTA/robots-copias/diarias .
+```
+
+Contienen nombres de personas y datos de sesión: guárdalas en un sitio privado. El `.env` no va en la copia; guarda sus valores en tu gestor de contraseñas.
+
+### Recuperar una copia
+
+Siempre los dos archivos de la misma fecha. **Sustituye los datos actuales.** Las diarias están en `../robots-copias/diarias`:
 
 ```bash
 docker compose stop robots-api
@@ -100,7 +135,5 @@ docker compose exec -T robots-db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POST
 docker compose run --rm --no-deps -T robots-api sh -c 'rm -f /datos/fotos/*.webp && tar -C /datos/fotos -xf -' < ../robots-copias/robots-AAAAMMDD-HHMMSS-fotos.tar
 docker compose up -d --wait
 ```
-
-Aún no hay copias diarias automáticas.
 
 `docker compose down` conserva los datos. `docker compose down -v` **los borra**, también las fotos.

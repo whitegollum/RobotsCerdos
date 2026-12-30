@@ -213,7 +213,8 @@ hay_torneo() {
 hay_torneo || fallo "No se ha guardado el torneo de prueba"
 en_api() { "${produccion[@]}" exec -T robots-api "$@"; }
 en_api sh -c 'echo una-foto >/datos/fotos/prueba.webp'
-bash "$despliegue/robots/deploy.sh" || fallo "El segundo despliegue falla"
+bash "$despliegue/robots/deploy.sh" 2>"$registro" || { cat "$registro"; fallo "El segundo despliegue falla"; }
+grep -q 'no hay ninguna copia diaria' "$registro" || fallo "deploy.sh no avisa de que faltan las copias diarias"
 [ "$(en_base 'SELECT nombre FROM clubes WHERE id = 77')" = Copiado ] || fallo "Desplegar borra datos"
 hay_torneo || fallo "Desplegar borra los torneos"
 [ "$(en_api cat /datos/fotos/prueba.webp)" = una-foto ] || fallo "Desplegar borra las fotos"
@@ -222,7 +223,29 @@ copia=$(find "$ROBOTS_COPIAS" -name 'robots-*.dump')
 copia_fotos=${copia%.dump}-fotos.tar
 [ -s "$copia_fotos" ] || fallo "deploy.sh no ha copiado las fotos"
 
-# La restauración que explica docs/despliegue.md
+# La diaria, como la lanza cron: sin terminal, casi sin entorno y desde otra carpeta
+diaria() { (cd / && env -i PATH=/usr/bin:/bin HOME="$HOME" LOGNAME="$USER" ROBOTS_COPIAS="$ROBOTS_COPIAS" "$despliegue/robots/copiar.sh" diaria </dev/null); }
+diarias=$ROBOTS_COPIAS/diarias
+mkdir -p "$diarias"
+for dia in $(seq 10 30); do touch "$diarias/robots-202001$dia-041700.dump" "$diarias/robots-202001$dia-041700-fotos.tar"; done
+touch "$diarias/robots-20200131-041700.dump.parcial"
+"${produccion[@]}" stop robots-db
+diaria && fallo "Sin base de datos, la copia diaria dice que ha ido bien"
+[ "$(find "$diarias" -name 'robots-*.dump' | wc -l)" = 21 ] || fallo "Una copia fallida borra las anteriores"
+[ -z "$(find "$diarias" -name '*.parcial')" ] || fallo "Una copia fallida deja restos"
+"${produccion[@]}" up -d --wait
+diaria || fallo "La copia diaria falla"
+for tipo in 'robots-*.dump' 'robots-*-fotos.tar'; do
+  [ "$(find "$diarias" -name "$tipo" | wc -l)" = 14 ] || fallo "No se conservan 14 copias diarias"
+done
+[ -s "$copia" ] || fallo "La copia diaria borra las de los despliegues"
+[ "$(stat -c %a "$diarias")" = 700 ] || fallo "Cualquiera puede leer las copias"
+copia=$(find "$diarias" -name 'robots-*.dump' | sort | tail -1)
+copia_fotos=${copia%.dump}-fotos.tar
+[ "$(stat -c %a "$copia")" = 600 ] && [ -s "$copia" ] && [ -s "$copia_fotos" ] || fallo "La copia diaria no es válida"
+bien "la copia diaria se hace, conserva 14 y no borra nada si falla"
+
+# La restauración que explica docs/despliegue.md, con la copia diaria
 en_base "DELETE FROM torneos; DELETE FROM clubes"
 hay_torneo && fallo "La prueba de la copia no comprueba nada"
 en_api sh -c 'rm /datos/fotos/prueba.webp; echo posterior >/datos/fotos/otra.webp'

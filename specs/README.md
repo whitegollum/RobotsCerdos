@@ -19,7 +19,7 @@ La misma web de sorteos que hay hoy en `cerdosvoladores.pages.dev`, rehecha con 
 
 ## Cómo seguimos
 
-No queda ninguna especificación por construir. Las copias diarias automáticas (`DAT-13`) siguen pendientes.
+No queda ninguna especificación por construir. Las copias diarias (`DAT-13`) las hace `copiar.sh`, una vez [programadas en el servidor](../docs/despliegue.md#programar-la-copia-diaria).
 
 Cada plan se escribe con lo aprendido en las anteriores (`SDD-2`).
 
