@@ -63,6 +63,8 @@ describe('colores', () => {
     ['ganador', 'accion'],
     ['toca', 'tarjeta'],
     ['tenue', 'tarjeta'],
+    ['via', 'tarjeta'],
+    ['ganador', 'via'],
   ])('%s se distingue de %s (RF-602)', (senal, fondo) => {
     expect(contraste(senal, fondo)).toBeGreaterThanOrEqual(3)
   })

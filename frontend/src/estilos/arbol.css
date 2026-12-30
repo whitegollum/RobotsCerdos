@@ -1,0 +1,426 @@
+.en-vivo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+/* ---------- Quién combate ahora ---------- */
+.ahora {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  background: var(--realce);
+  border-radius: 20px;
+}
+
+.ahora > div {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Siempre dos líneas: al cambiar de combate, el árbol no se mueve */
+.ahora p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ahora .nombre {
+  font-size: 1.125rem;
+}
+
+.ahora .nombre + p {
+  color: var(--toca);
+  font-size: 0.875rem;
+}
+
+.mandos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mandos:empty {
+  display: none;
+}
+
+.mandos .pestanas {
+  flex: 1 1 100%;
+  width: auto;
+  background: var(--realce);
+  border-radius: 24px;
+}
+
+.pestanas button {
+  min-height: 46px;
+  padding: 0 4px;
+  border-radius: 20px;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.pestanas button[aria-pressed='true'] {
+  background: var(--accion);
+}
+
+/* ---------- El árbol ---------- */
+/* De borde a borde de la tarjeta: en un móvil hace falta todo el ancho */
+.lona {
+  min-height: 420px;
+  margin-inline: -18px;
+  overflow: hidden;
+}
+
+.lona.cerca {
+  overflow-x: auto;
+  scrollbar-color: var(--via) transparent;
+}
+
+.arbol {
+  position: relative;
+}
+
+.arbol > svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.via {
+  fill: none;
+  stroke: var(--via);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.via.luz {
+  stroke: var(--ganador);
+  stroke-width: 4;
+}
+
+/* La enciende la animación, a la vez que baja el ganador */
+.via[data-camino] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  visibility: hidden;
+}
+
+.duo {
+  position: absolute;
+  background: var(--realce);
+  border-radius: 18px;
+  text-align: center;
+}
+
+/* Se toca toda la celda, pero no se pega a la de al lado */
+.duo.pila {
+  background-clip: padding-box;
+  border: solid transparent;
+  border-width: 0 1.5px;
+}
+
+.duo:hover {
+  filter: brightness(1.2);
+}
+
+.duo:focus-visible {
+  z-index: 1;
+  outline-offset: -3px;
+}
+
+/* Hacia dentro: por fuera, en un móvil, lo taparía el de al lado */
+.duo.siguiente {
+  background-color: var(--boton);
+  box-shadow: inset 0 0 0 3px var(--toca);
+}
+
+.toca {
+  position: absolute;
+  top: -0.75rem;
+  left: 50%;
+  padding: 1px 10px;
+  background: var(--toca);
+  color: var(--sobre-claro);
+  border-radius: 99px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  transform: translateX(-50%);
+}
+
+.duo .rival {
+  position: absolute;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+
+.pila .rival {
+  margin-left: -1.5px;
+}
+
+.duo .nombre {
+  display: -webkit-box;
+  max-width: 100%;
+  padding: 0 5px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: 0.8125rem;
+  line-height: 1rem;
+}
+
+.proyectado .duo .nombre {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+.duo .rival.pierde {
+  color: var(--tenue);
+}
+
+.cara {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--foto);
+  height: var(--foto);
+}
+
+.cara .foto {
+  width: 100%;
+}
+
+.gana .cara .foto {
+  box-shadow: 0 0 0 3px var(--ganador);
+}
+
+.pierde .cara .foto {
+  filter: grayscale(1);
+  opacity: 0.38;
+}
+
+.sello {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  background: var(--ganador);
+  color: var(--sobre-claro);
+  border-radius: 50%;
+}
+
+.pierde .sello {
+  background: var(--via);
+}
+
+.sello svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 3;
+}
+
+.hueco {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  color: var(--tenue);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--via);
+  font-weight: 700;
+}
+
+.pasa {
+  display: grid;
+  gap: 4px;
+  place-content: center;
+  justify-items: center;
+  height: 100%;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+
+.caras .pasa {
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 7px;
+}
+
+/* ---------- El final del camino ---------- */
+.meta {
+  position: absolute;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  align-content: start;
+  justify-items: center;
+  padding: 8px 12px;
+  background: var(--realce);
+  border-radius: 24px;
+  text-align: center;
+}
+
+.meta p {
+  max-width: 100%;
+}
+
+.meta .nombre {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.meta .que {
+  display: block;
+  color: var(--tenue);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.meta.campeon {
+  background: var(--toca);
+  color: var(--sobre-claro);
+}
+
+.meta.campeon .que {
+  color: inherit;
+}
+
+/* ---------- Animaciones ---------- */
+.lienzo {
+  position: fixed;
+  z-index: 4;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.volador {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.volador .foto {
+  position: absolute;
+  width: var(--foto);
+  box-shadow: 0 0 0 4px var(--texto);
+  transform: translate(-50%, -50%);
+}
+
+.ala {
+  position: absolute;
+  top: -19px;
+  left: calc(var(--foto) / 2 - 7px);
+  width: 34px;
+  height: 30px;
+  transform-origin: 0 70%;
+  animation: aleteo 0.16s ease-in-out infinite alternate;
+}
+
+.ala.izquierda {
+  --lado: -1;
+
+  right: calc(var(--foto) / 2 - 7px);
+  left: auto;
+  transform-origin: 100% 70%;
+}
+
+.ala.izquierda svg {
+  transform: scaleX(-1);
+}
+
+.ala svg {
+  display: block;
+  width: 100%;
+}
+
+@keyframes aleteo {
+  from {
+    transform: rotate(calc(var(--lado, 1) * -26deg));
+  }
+
+  to {
+    transform: rotate(calc(var(--lado, 1) * 24deg));
+  }
+}
+
+/* ---------- En el pabellón ---------- */
+/* Por debajo de los avisos, para que se sepa si se queda sin conexión */
+.proyectado {
+  position: fixed;
+  z-index: 14;
+  inset: 0;
+  align-content: start;
+  gap: 10px;
+  padding: 14px 32px 0;
+  overflow: auto;
+  background: var(--tarjeta);
+  /* La barra no cambia el ancho del árbol de una rama a otra */
+  scrollbar-gutter: stable;
+}
+
+.proyectado .lona {
+  min-height: 0;
+  margin-inline: 0;
+}
+
+.proyectado .lienzo {
+  z-index: 15;
+}
+
+.proyectado .mandos {
+  position: absolute;
+  top: 24px;
+  right: 48px;
+}
+
+.proyectado .ahora {
+  padding-right: 150px;
+}
+
+.proyectado .ahora p {
+  font-size: 1.125rem;
+}
+
+.proyectado .ahora .nombre {
+  font-size: 1.5rem;
+}
+
+.ahora-torneo {
+  max-width: 30%;
+  font-weight: 700;
+}
+
+.marco:has(.proyectado) > :not(main) {
+  visibility: hidden;
+}
+
+@media (min-width: 900px) {
+  .lona {
+    margin-inline: -14px;
+  }
+
+  .mandos .pestanas {
+    flex: 0 1 520px;
+  }
+}

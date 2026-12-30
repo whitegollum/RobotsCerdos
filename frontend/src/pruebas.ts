@@ -27,5 +27,29 @@ URL.revokeObjectURL = () => undefined
 // jsdom no se desplaza
 window.scrollTo = () => undefined
 window.scrollBy = () => undefined
+Element.prototype.scrollBy = () => undefined
 
 afterEach(cleanup)
+
+// jsdom no coloca nada en la página. Todo mide lo que diga una prueba, o lo que un móvil
+export const pantalla = { ancho: 347 }
+Object.defineProperty(HTMLElement.prototype, 'clientWidth', { get: () => pantalla.ancho })
+globalThis.ResizeObserver = class {
+  constructor(private readonly avisar: ResizeObserverCallback) {}
+  observe() {
+    this.avisar([], this)
+  }
+  unobserve() {
+    // Nada que dejar de mirar
+  }
+  disconnect() {
+    // Nada que dejar de mirar
+  }
+}
+// Sin animaciones, salvo en las pruebas que las comprueban
+window.matchMedia = (media) =>
+  Object.assign(new EventTarget(), { media, matches: true }) as unknown as MediaQueryList
+
+afterEach(() => {
+  pantalla.ancho = 347
+})

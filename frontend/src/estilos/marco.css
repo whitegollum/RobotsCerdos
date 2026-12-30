@@ -261,8 +261,8 @@ main:focus {
     grid-column: 2;
   }
 
-  /* Con 64 robots son seis columnas: necesitan todo el ancho */
-  .marco:has(.cuadro) {
+  /* La primera ronda de 32 sitios necesita todo el ancho */
+  .marco:has(.en-vivo) {
     max-width: 1840px;
   }
 

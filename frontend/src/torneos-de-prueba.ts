@@ -82,3 +82,76 @@ export const torneoDeTres = (): Torneo => ({
   siguiente: { ronda: 1, posicion: 1 },
   total: 2,
 })
+
+const conAvance = (torneo: Torneo): Torneo => {
+  const rondas = Math.max(...torneo.combates.map((c) => c.ronda))
+  const pendiente = torneo.combates.find(
+    (c) => c.rival_1_id !== null && c.rival_2_id !== null && c.ganador_id === null,
+  )
+  const jugados = torneo.combates.filter((c) => c.ganador_id !== null && !c.es_pase).length
+  return {
+    ...torneo,
+    siguiente: pendiente ? { ronda: pendiente.ronda, posicion: pendiente.posicion } : null,
+    campeon_id: torneo.combates.find((c) => c.ronda === rondas)?.ganador_id ?? null,
+    disputados: jugados,
+    version: torneo.version + 1,
+  }
+}
+
+/** Recién sorteado, con los pases de ronda que tocan repartidos por el cuadro. */
+export function torneoDe(robots: number): Torneo {
+  const primera = 2 ** (Math.ceil(Math.log2(robots)) - 1)
+  const pases = primera * 2 - robots
+  const combates: Combate[] = []
+  let id = 0
+  for (let ronda = 1, cuantos = primera; cuantos >= 1; ronda++, cuantos /= 2) {
+    for (let posicion = 0; posicion < cuantos; posicion++) {
+      if (ronda > 1) {
+        const previos = [0, 1].map(
+          (i) =>
+            combates.find((c) => c.ronda === ronda - 1 && c.posicion === posicion * 2 + i)
+              ?.ganador_id ?? null,
+        )
+        combates.push(combate(ronda, posicion, [previos[0] ?? null, previos[1] ?? null]))
+        continue
+      }
+      // Salteados: así también coinciden dos pases en el mismo combate siguiente
+      const pasa = (posicion * 5 + 1) % primera < pases
+      const uno = ++id
+      combates.push(combate(1, posicion, [uno, pasa ? null : ++id], pasa ? uno : null))
+    }
+  }
+  return conAvance({
+    ...torneoDeCuatro(),
+    version: 0,
+    participantes: Array.from({ length: robots }, (_, i) => ({
+      id: i + 1,
+      nombre: `Robot ${i + 1}`,
+      foto_url: null,
+      foto_mini_url: null,
+      dibujo: i + 1,
+    })),
+    combates,
+    total: robots - 1,
+  })
+}
+
+/** Gana uno del combate que toca. */
+export function marcarSiguiente(torneo: Torneo, gana: 0 | 1 = 0): Torneo {
+  const { siguiente } = torneo
+  if (!siguiente) return torneo
+  const toca = torneo.combates.find(
+    (c) => c.ronda === siguiente.ronda && c.posicion === siguiente.posicion,
+  )
+  const ganador_id = (gana === 0 ? toca?.rival_1_id : toca?.rival_2_id) ?? null
+  return conAvance({
+    ...torneo,
+    combates: torneo.combates.map((c) => {
+      if (c === toca) return { ...c, ganador_id }
+      if (c.ronda !== siguiente.ronda + 1 || c.posicion !== siguiente.posicion >> 1) return c
+      return siguiente.posicion % 2 === 0
+        ? { ...c, rival_1_id: ganador_id }
+        : { ...c, rival_2_id: ganador_id }
+    }),
+  })
+}

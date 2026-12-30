@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
-import type { Torneo, TorneoResumen } from '../lib/cuadro'
+import type { Combate, Torneo, TorneoResumen } from '../lib/cuadro'
 import { ana } from '../personas'
 import { torneoDeCuatro, torneoDeTres } from '../torneos-de-prueba'
 
@@ -59,9 +59,13 @@ const abrir = (apartado = '') => {
 const boton = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>('button', { name })
 const titulo = (name: string) => screen.findByRole('heading', { level: 1, name })
 const combate = (ronda: number, posicion: number) =>
-  document.getElementById(`combate-${ronda}-${posicion}`) as HTMLElement
+  within(document.getElementById(`combate-${ronda}-${posicion}`) as HTMLElement).getByRole('button')
+const loQueDice = (ronda: number, posicion: number) =>
+  combate(ronda, posicion).getAttribute('aria-label')
+/** Abre un combate del árbol y elige a uno de los dos. */
 const pulsar = (ronda: number, posicion: number, nombre: RegExp) => {
-  fireEvent.click(within(combate(ronda, posicion)).getByRole('button', { name: nombre }))
+  fireEvent.click(combate(ronda, posicion))
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: nombre }))
 }
 /** Lo que devolverá la API al marcar. */
 const alMarcar = (torneo: Torneo) => {
@@ -112,22 +116,20 @@ describe('marcar (HU-3.2)', () => {
     alMarcar(torneoDeCuatro('a medias'))
     abrir('/torneo')
     await titulo('Nochebuena')
-    expect(combate(1, 0).textContent).toContain('Siguiente combate')
+    expect(loQueDice(1, 0)).toBe('Semifinales: Ana contra Bob, siguiente combate')
     pulsar(1, 0, /Ana/)
-    await screen.findByText('Ganador: Ana')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await screen.findByText('Gana Ana')
     expect(enviado).toEqual([
       {
         operacion: `POST ${T}/7/marcar`,
         cuerpo: { ronda: 1, posicion: 0, ganador_id: 1, version: 1, confirmado: false },
       },
     ])
-    expect(within(combate(1, 0)).getByRole('button', { pressed: true }).textContent).toBe(
-      'Ana Ganador',
-    )
-    expect(combate(1, 0).textContent).not.toContain('Siguiente combate')
-    expect(combate(1, 1).textContent).toContain('Siguiente combate')
+    expect(loQueDice(1, 0)).toBe('Semifinales: Ana contra Bob, gana Ana')
+    expect(loQueDice(1, 1)).toBe('Semifinales: Cid contra Dea, siguiente combate')
+    expect(loQueDice(2, 0)).toBe('Final: Ana contra Por decidir')
     expect(screen.getByText('1 de 3 combates')).toBeTruthy()
-    expect(screen.getByText('Ganador: Ana')).toBeTruthy()
     // La respuesta trae el cuadro: no se vuelve a pedir
     expect(leidas.filter((l) => l.endsWith('/en-directo'))).toHaveLength(1)
   })
@@ -138,7 +140,7 @@ describe('marcar (HU-3.2)', () => {
     await titulo('Nochebuena')
     pulsar(1, 0, /Ana/)
     pulsar(1, 0, /Ana/)
-    await screen.findByText('Ganador: Ana')
+    await screen.findByText('Gana Ana')
     pulsar(1, 0, /Ana/)
     expect(enviado).toHaveLength(1)
   })
@@ -147,10 +149,20 @@ describe('marcar (HU-3.2)', () => {
     enDirecto = torneoDeTres()
     abrir('/torneo')
     await titulo('Nochebuena')
-    expect(within(combate(1, 0)).queryByRole('button')).toBeNull()
-    expect(combate(1, 0).textContent).toBe('AnaPasa de ronda sin combatir')
-    expect(within(combate(2, 0)).queryByRole('button')).toBeNull()
-    expect(combate(2, 0).textContent).toContain('Por decidir')
+    expect(loQueDice(1, 0)).toBe('Semifinales: Ana pasa de ronda sin combatir')
+    expect(combate(1, 0).textContent).toBe('Pasa de ronda')
+    for (const [ronda, dice] of [
+      [1, 'Pasa de ronda sin combatir'],
+      [2, 'Aún no se sabe quiénes serán los rivales'],
+    ] as const) {
+      fireEvent.click(combate(ronda, 0))
+      const ficha = within(screen.getByRole('dialog'))
+      expect(ficha.getByText(dice)).toBeTruthy()
+      expect(ficha.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
+        'Cerrar',
+      ])
+      fireEvent.click(boton('Cerrar'))
+    }
   })
 
   it('anuncia al campeón y ofrece finalizar', async () => {
@@ -160,7 +172,7 @@ describe('marcar (HU-3.2)', () => {
     await titulo('Nochebuena')
     expect(boton('Finalizar torneo').className).toContain('boton-suave')
     pulsar(1, 1, /Cid/)
-    expect(await screen.findByText('¡Cid gana el torneo!')).toBeTruthy()
+    expect(await screen.findByText(/¡Cid gana el torneo!$/)).toBeTruthy()
     expect(boton('Finalizar torneo').className).toBe('boton')
     await waitFor(() => {
       expect(document.querySelector('.elige')?.textContent).toBe(' CampeónCid')
@@ -249,11 +261,12 @@ describe('los dos botones grandes (HU-6.3, RF-614)', () => {
 describe('corregir (HU-3.3)', () => {
   it('sin nada que perder, directamente', async () => {
     enDirecto = torneoDeCuatro('a medias')
-    alMarcar(torneoDeCuatro('a medias'))
+    const [primero, ...demas] = enDirecto.combates
+    alMarcar({ ...enDirecto, combates: [{ ...primero, ganador_id: 2 } as Combate, ...demas] })
     abrir('/torneo')
     await titulo('Nochebuena')
     pulsar(1, 0, /Bob/)
-    await screen.findByText('Ganador: Bob')
+    await screen.findByText('Se ha corregido un resultado')
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 

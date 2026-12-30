@@ -11,7 +11,7 @@ import {
   type Torneo,
 } from '../lib/cuadro'
 import { fecha } from '../lib/fechas'
-import { Cuadro } from './Cuadro'
+import { ArbolEnVivo } from './ArbolEnVivo'
 import { FotoRobot } from './FotoRobot'
 import { Resultados } from './Resultados'
 import { Titulo } from './Titulo'
@@ -45,8 +45,15 @@ export function VistaTorneo({ torneo }: { torneo: Torneo }) {
   )
 }
 
-/** Un torneo entero, en directo o ya terminado. */
-export function VistaCuadro({ torneo, titulo }: { torneo: Torneo; titulo?: string }) {
+interface PropsCuadro {
+  torneo: Torneo
+  recibido?: number | undefined
+  /** En Liga. En el histórico, el del torneo. */
+  titulo?: string
+}
+
+/** Un torneo entero en árbol, en directo o ya terminado. */
+export function VistaCuadro({ torneo, recibido, titulo }: PropsCuadro) {
   return (
     <section className="apartado">
       <div className="titulo">
@@ -64,7 +71,7 @@ export function VistaCuadro({ torneo, titulo }: { torneo: Torneo; titulo?: strin
           <Destacado torneo={torneo} />
         </>
       )}
-      <Cuadro torneo={torneo} />
+      <ArbolEnVivo torneo={torneo} recibido={recibido} conCabecera={titulo !== undefined} />
     </section>
   )
 }

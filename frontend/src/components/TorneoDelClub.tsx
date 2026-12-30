@@ -8,7 +8,7 @@ import { EnVivo } from './EnVivo'
 
 interface Props {
   /** El que está en directo, o el que lo estaba y terminó con la página abierta. */
-  ver: (torneo: Torneo) => ReactNode
+  ver: (torneo: Torneo, recibido?: number) => ReactNode
   /** Cuando no hay ninguno que seguir. */
   sin: (aviso?: string) => ReactNode
 }
@@ -22,7 +22,13 @@ export function TorneoDelClub({ ver, sin }: Props) {
   return (
     <EnVivo recurso={recurso}>
       {(torneo) =>
-        torneo ? ver(torneo) : visto ? <Terminado visto={visto} ver={ver} sin={sin} /> : sin()
+        torneo ? (
+          ver(torneo, recurso.recibido)
+        ) : visto ? (
+          <Terminado visto={visto} ver={ver} sin={sin} />
+        ) : (
+          sin()
+        )
       }
     </EnVivo>
   )
@@ -33,5 +39,5 @@ function Terminado({ visto, ver, sin }: Props & { visto: Torneo }) {
   const recurso = useApi<Torneo>(`/clubes/${club.id}/torneos/${visto.id}`, { cadaMs: 30_000 })
   return recurso.error?.estado === 404
     ? sin(`«${visto.nombre}» se ha borrado.`)
-    : ver(recurso.datos ?? visto)
+    : ver(recurso.datos ?? visto, recurso.recibido)
 }

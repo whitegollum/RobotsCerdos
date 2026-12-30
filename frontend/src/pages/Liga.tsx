@@ -10,7 +10,7 @@ import { useApi } from '../lib/useApi'
 export default function Liga() {
   return (
     <TorneoDelClub
-      ver={(torneo) => <VistaCuadro torneo={torneo} titulo="Liga" />}
+      ver={(torneo, recibido) => <VistaCuadro torneo={torneo} recibido={recibido} titulo="Liga" />}
       sin={(aviso) => <Ultimo aviso={aviso} />}
     />
   )
