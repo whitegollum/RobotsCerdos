@@ -2,7 +2,7 @@
 
 Web para sortear, dirigir y ver en directo los torneos de combates de robots de cada club. Se entra con la cuenta de PiarApp.
 
-**Estado:** en construcción. La web en uso sigue siendo la anterior hasta que se complete la [migración](specs/005-migracion/spec.md).
+**Estado:** en producción, en [robots.cerdosvoladores.org](https://robots.cerdosvoladores.org). Los datos de la web anterior no se importan (D-16).
 
 ## Documentación
 

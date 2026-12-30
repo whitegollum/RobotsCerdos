@@ -1,6 +1,6 @@
 # 007 · Liga en árbol
 
-> **Estado:** aprobada · **Fecha:** 2026-12-30 · **Aprobada:** 2026-12-30 · **Depende de:** 003, 006 · **Mockup:** [mockup.html](../006-diseno/mockup.html), pantalla «Liga»
+> **Estado:** construida · **Fecha:** 2026-12-30 · **Aprobada:** 2026-12-30 · **Depende de:** 003, 006 · **Mockup:** [mockup.html](../006-diseno/mockup.html), pantalla «Liga»
 
 ## Por qué
 

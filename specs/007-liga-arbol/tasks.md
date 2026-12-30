@@ -45,7 +45,7 @@
 
 ## F. En producción
 
-- [ ] **T719** **Tú:** integrar en `main` y ejecutar `./deploy.sh`
+- [x] **T719** **Tú:** integrar en `main` y ejecutar `./deploy.sh`
 - [ ] **T720** **Tú:** ver una victoria en tu móvil y, si puedes, en un iPhone. En un ordenador, «Pantalla completa»
 - [ ] **T721** **Tú:** enseñárselo a alguien ajeno: ¿quién combate y contra quién irá el ganador? (CE-704)
-- [ ] **T722** Marcar 007 como construida
+- [x] **T722** Marcar 007 como construida (2026-12-30). `T720` y `T721` siguen sin confirmar
